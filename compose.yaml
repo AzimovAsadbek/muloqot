@@ -1,0 +1,39 @@
+name: muloqot
+services:
+  app:
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+    init: true
+    read_only: true
+    restart: unless-stopped
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      TRUST_PROXY: '1'
+      SPEECH_URL: http://speech:8000
+      TURN_URL: ${TURN_URL:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+    volumes:
+      - rooms:/srv/data
+    tmpfs: [/tmp]
+  speech:
+    build: ./apps/ai
+    init: true
+    read_only: true
+    restart: unless-stopped
+    volumes:
+      - ./models:/models:ro
+    tmpfs: [/tmp]
+  gateway:
+    image: nginx:1.30-alpine
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${PORT:-3000}:8080'
+    volumes:
+      - ./infrastructure/nginx/http.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infrastructure/nginx/proxy.inc:/etc/nginx/muloqot-proxy.inc:ro
+volumes:
+  rooms:

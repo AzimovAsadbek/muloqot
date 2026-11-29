@@ -1,0 +1,31 @@
+# Running and operating MULOQOT AI
+
+## Development
+
+The quick start in the README runs Nginx, the API/static client and the CPU speech worker. Only the gateway binds a host port, on loopback. Use the exact origin in APP_ORIGIN when opening the site. If you select a different PORT, include that port in APP_ORIGIN. Set SPEECH_URL only for a native API process. Compose uses its private service name. A missing model disables ASR while keeping the voice and room available.
+
+## Production configuration
+
+Use a single host with a persistent local encrypted disk. Install Docker Compose v2.24.4 or later for the production overlay. Provide a certificate chain and private key named fullchain.pem and privkey.pem in a private directory outside the checkout. Restrict key access, maintain renewal and reload the gateway after renewal.
+
+Set APP_ORIGIN to the public HTTPS URL, TLS_DIR to the certificate directory and optional HTTPS_PORT and HTTPS_BIND to the listening port and address. Use TURN_URL with a reachable authenticated coturn relay and TURN_SECRET with at least 32 random characters from a secret store. Use a dedicated relay identity and a fresh secret per environment. Keep .env and certificate files out of Git. The public client never receives the shared secret. Choose the application, database and relay regions with counsel.
+
+```sh
+python3 apps/ai/fetch_model.py
+docker compose -f compose.yaml -f compose.production.yaml config --quiet
+docker compose -f compose.yaml -f compose.production.yaml up --build -d --wait
+```
+
+The overlay replaces the loopback HTTP port with TLS, sets NODE_ENV=production and enables Secure cookies and HSTS. Audio/video is disabled in production if relay configuration is absent. For coturn, adapt [the example](../infrastructure/turnserver.conf.example) for its public address, realm, certificates, listening and relay ports. Restrict relay access to public peers using firewall rules that block private, special-use and operator network destinations. Limit relay bandwidth, monitor allocations and test from two independent networks. A TURN URL with transport=tcp can help on restrictive networks. The current client accepts one configured TURN URL. The speech worker and API must remain private behind the gateway.
+
+## Health and observability
+
+GET /healthz verifies the application and SQLite read path. GET /api/v1/capabilities reports both speech engines and media configuration. The worker’s /health is private. Monitor readiness, container restarts, free disk, CPU, memory, 429/5xx counts and speech-route duration. The API writes structured route-level logs without payloads or credentials. Keep operational logs short-lived and access-controlled. Capture-to-caption delay and conversation completion require separate, consented pilot measurements.
+
+## Updates, retention and recovery
+
+Build and verify a candidate image before a maintenance window. Finish or let active rooms expire before draining the single instance. On startup the API applies new SQL migrations in transactions. Review schema compatibility before rolling back binaries. Pin the tested image digests in the operator deployment and retain the previous compatible image. Re-run health, guest join, audio and revocation smoke checks after each update.
+
+Published source, dependency locks, the model checksum and separately protected runtime settings are the recovery materials. Back up operator configuration and secrets encrypted with independent access and periodically rehearse restoring them. Exclude temporary conversations, raw media and the SQLite volume from long-term backups. The named volume survives a routine restart. Loss of the disk ends its temporary conversations. Restore configuration onto a clean volume, let migrations recreate the schema, verify speech and invite participants to create new rooms. If a future contract requires transcript backups, document its lawful basis, deletion process and retention before enabling it.
+
+No public infrastructure, DNS entries, external accounts or paid speech services are provisioned by these commands.
