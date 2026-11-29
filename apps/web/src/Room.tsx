@@ -35,6 +35,7 @@ const clock = new Intl.DateTimeFormat('uz', { hour: '2-digit', minute: '2-digit'
 export function Room({
   id,
   guest,
+  profile,
   caps,
   initialInvite,
   rememberInvite,
@@ -43,13 +44,14 @@ export function Room({
 }: {
   id: string;
   guest: Guest;
+  profile: (guest: Guest) => void;
   caps: Capabilities;
   initialInvite: string;
   rememberInvite: (code: string) => void;
   home: () => void;
   settings: () => void;
 }) {
-  const { state, error, connection, send, media, refresh } = useRoom(id);
+  const { state, error, connection, send, media, refresh } = useRoom(id, profile);
   const [invite, setInvite] = useState(initialInvite),
     [dialog, setDialog] = useState<'invite' | 'exit' | 'remove' | 'delete' | null>(null);
   const [target, setTarget] = useState(''),
@@ -63,6 +65,10 @@ export function Room({
   const [busy, setBusy] = useState(false),
     [fault, setFault] = useState(''),
     [modalError, setModalError] = useState('');
+  const [announcementIds, setAnnouncementIds] = useState<string[]>([]);
+  const pendingAnnouncements = useRef(new Set<string>());
+  const announcementTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(announcementTimer.current), []);
   const composer = useRef<HTMLTextAreaElement>(null),
     requestId = useRef({ key: '', id: '' }),
     list = useRef<HTMLOListElement>(null),
@@ -89,9 +95,20 @@ export function Room({
   useEffect(() => {
     if (!state) return;
     const ids = new Set(state.messages.map((m) => m.id));
-    if (seen.current && guest.preferences.autoRead && caps.synthesis) {
-      for (const m of state.messages)
-        if (!seen.current.has(m.id) && m.authorId !== guest.id) void readRef.current(m.body, true);
+    if (seen.current) {
+      const added = state.messages.filter((m) => !seen.current!.has(m.id));
+      if (added.length) {
+        for (const message of added) pendingAnnouncements.current.add(message.id);
+        // Allow list mutations to reach assistive technology before the spoken update.
+        if (!announcementTimer.current)
+          announcementTimer.current = setTimeout(() => {
+            setAnnouncementIds([...pendingAnnouncements.current]);
+            pendingAnnouncements.current.clear();
+            announcementTimer.current = undefined;
+          }, 250);
+      }
+      if (guest.preferences.autoRead && caps.synthesis)
+        for (const m of added) if (m.authorId !== guest.id) void readRef.current(m.body, true);
     }
     seen.current = ids;
     if (stick.current && list.current) list.current.scrollTop = list.current.scrollHeight;
@@ -123,26 +140,42 @@ export function Room({
     type: SendMessage['kind'],
     confidence: number | null = null,
     clientId: string = crypto.randomUUID(),
+    previous?: string,
   ) {
-    await api('/rooms/' + id + '/messages', 'POST', { body, kind: type, confidence, clientId });
+    const path = '/rooms/' + id + '/messages';
+    const saved = await api<{ id: string; body?: string }>(path, 'POST', {
+      body,
+      kind: type,
+      confidence,
+      clientId,
+    });
+    if (
+      type === 'caption' &&
+      previous !== undefined &&
+      saved.body === previous &&
+      previous !== body
+    )
+      await api(path + '/' + saved.id, 'PATCH', { body });
     await refresh();
   }
   function submit() {
     if (!draft.trim() || busy) return;
+    const originFocus = document.activeElement;
     void action(async () => {
-      if (editing) await api('/rooms/' + id + '/messages/' + editing.id, 'PATCH', { body: draft });
-      else {
+      if (editing) {
+        await api('/rooms/' + id + '/messages/' + editing.id, 'PATCH', { body: draft });
+        await refresh();
+      } else {
         const key = kind + '|' + draft;
         if (requestId.current.key !== key) requestId.current = { key, id: crypto.randomUUID() };
         await publish(draft, kind, null, requestId.current.id);
       }
-      setDraft('');
+      setDraft((current) => (current === draft ? '' : current));
       setEditing(null);
       setKind('text');
       requestId.current = { key: '', id: '' };
       stick.current = true;
-      await refresh();
-      composer.current?.focus();
+      if (document.activeElement === originFocus) composer.current?.focus();
     });
   }
   if (!state)
@@ -164,7 +197,7 @@ export function Room({
       </button>
       <div className="room-heading">
         <div>
-          <div className="status">
+          <div className="status" role="status">
             <span className={'dot' + (open ? '' : ' waiting')} />
             {connection} <span>·</span> {state.members.length}/5 kishi
           </div>
@@ -226,70 +259,78 @@ export function Room({
                 Suhbatni boshlang. Matn yozing yoki quyidagi iboralardan foydalaning.
               </p>
             )}
-            <ol
-              className="messages"
-              ref={list}
-              role="log"
-              aria-label="Suhbat xabarlari"
-              aria-live="polite"
-              aria-relevant="additions text"
-              onScroll={(e) => {
-                const el = e.currentTarget;
-                stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-              }}
-            >
-              {state.messages.map((m) => (
-                <li key={m.id} className={m.authorId === guest.id ? 'own' : ''}>
-                  <div className="msg-meta">
-                    <strong>{m.authorName}</strong>
-                    <time dateTime={new Date(m.createdAt).toISOString()}>
-                      {clock.format(m.createdAt)}
-                    </time>
-                    {m.kind === 'caption' && <span>Subtitr</span>}
-                    {m.editedAt && <span>Tahrirlangan</span>}
-                  </div>
-                  <p>{m.body}</p>
-                  <div className="msg-actions">
-                    {caps.synthesis && (
-                      <button
-                        className="icon"
-                        aria-label={'Tinglash: ' + m.body.slice(0, 35)}
-                        onClick={() =>
-                          guest.preferences.speechConsent ? void playback.read(m.body) : settings()
-                        }
-                      >
-                        <Volume2 />
-                      </button>
-                    )}
-                    {m.authorId === guest.id && (
-                      <>
+            <div className="sr-only" aria-live="polite" aria-atomic="false">
+              <span key={announcementIds.at(-1)}>
+                {state.messages
+                  .filter((m) => announcementIds.includes(m.id))
+                  .map((m) => m.authorName + '. ' + m.body)
+                  .join(' ')}
+              </span>
+            </div>
+            <div role="log" aria-label="Suhbat xabarlari" aria-live="off">
+              <ol
+                className="messages"
+                ref={list}
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+                }}
+              >
+                {state.messages.map((m) => (
+                  <li key={m.id} className={m.authorId === guest.id ? 'own' : ''}>
+                    <div className="msg-meta">
+                      <strong>{m.authorName}</strong>
+                      <time dateTime={new Date(m.createdAt).toISOString()}>
+                        {clock.format(m.createdAt)}
+                      </time>
+                      {m.kind === 'caption' && <span>Subtitr</span>}
+                      {m.editedAt && <span>Tahrirlangan</span>}
+                    </div>
+                    <p>{m.body}</p>
+                    <div className="msg-actions">
+                      {caps.synthesis && (
                         <button
                           className="icon"
-                          aria-label={'Tahrirlash: ' + m.body.slice(0, 35)}
-                          onClick={() => {
-                            setEditing(m);
-                            setDraft(m.body);
-                            composer.current?.focus();
-                          }}
+                          aria-label={'Tinglash: ' + m.body.slice(0, 35)}
+                          onClick={() =>
+                            guest.preferences.speechConsent
+                              ? void playback.read(m.body)
+                              : settings()
+                          }
                         >
-                          <Pencil />
+                          <Volume2 />
                         </button>
-                        <button
-                          className="icon"
-                          aria-label={'O‘chirish: ' + m.body.slice(0, 35)}
-                          onClick={() => {
-                            setDeleting(m);
-                            show('delete');
-                          }}
-                        >
-                          <Trash2 />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
+                      )}
+                      {m.authorId === guest.id && (
+                        <>
+                          <button
+                            className="icon"
+                            aria-label={'Tahrirlash: ' + m.body.slice(0, 35)}
+                            onClick={() => {
+                              setEditing(m);
+                              setDraft(m.body);
+                              composer.current?.focus();
+                            }}
+                          >
+                            <Pencil />
+                          </button>
+                          <button
+                            className="icon"
+                            aria-label={'O‘chirish: ' + m.body.slice(0, 35)}
+                            onClick={() => {
+                              setDeleting(m);
+                              show('delete');
+                            }}
+                          >
+                            <Trash2 />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
             <div className="composer">
               <label htmlFor="message">{editing ? 'Xabarni tahrirlash' : 'Xabaringiz'}</label>
               <textarea
@@ -418,8 +459,9 @@ export function Room({
             id={id}
             available={caps.transcription}
             consent={guest.preferences.speechConsent}
+            connected={open}
             settings={settings}
-            publish={(s, c) => publish(s, 'caption', c)}
+            publish={(s, c, key, previous) => publish(s, 'caption', c, key, previous)}
           />
           <p className="hint retention">
             Xona {clock.format(state.room.expiresAt)} gacha ochiq. Oxirgi 200 ta xabar saqlanadi.

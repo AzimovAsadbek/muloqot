@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Video, Mic, PhoneOff } from 'lucide-react';
-import type { ClientEvent, Member, ServerEvent } from '@muloqot/contracts';
+import type { ClientEvent, Member } from '@muloqot/contracts';
+import type { MediaEvent } from './useRoom';
 import { api, explain } from './api';
 import { Call, type RemoteVideo } from './call';
 import { ErrorText } from './Dialog';
@@ -42,10 +43,12 @@ export function MediaPanel({
   connected: boolean;
   members: Member[];
   send: (e: ClientEvent) => void;
-  channel: RefObject<(e: ServerEvent | 'disconnect') => void>;
+  channel: RefObject<(e: MediaEvent) => void>;
 }) {
   const active = useRef<Call | null>(null),
     mounted = useRef(true),
+    wanted = useRef(false),
+    attempt = useRef(0),
     sendRef = useRef(send);
   sendRef.current = send;
   const [inCall, setInCall] = useState(false),
@@ -53,6 +56,9 @@ export function MediaPanel({
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   function stop(notify: boolean) {
+    attempt.current++;
+    if (notify) wanted.current = false;
+    setBusy(false);
     active.current?.close();
     active.current = null;
     setInCall(false);
@@ -68,7 +74,10 @@ export function MediaPanel({
     mounted.current = true;
     channel.current = (e) => {
       if (e === 'disconnect') stop(false);
-      else if (e.type === 'error') {
+      else if (e === 'connected') {
+        if (wanted.current) void join();
+      } else if (e.type === 'error') {
+        wanted.current = false;
         setError(explain(new Error(e.code)));
         stop(false);
       } else {
@@ -78,25 +87,31 @@ export function MediaPanel({
     };
     return () => {
       mounted.current = false;
+      wanted.current = false;
+      attempt.current++;
       active.current?.close();
       active.current = null;
       channel.current = () => {};
     };
-  }, [channel]);
+  }, [channel, id]);
   async function join() {
     if (active.current) return;
+    wanted.current = true;
+    const current = ++attempt.current;
     setBusy(true);
     setError('');
     try {
       const ice = await api<RTCConfiguration>('/rooms/' + id + '/ice');
-      if (!mounted.current) return;
+      if (!mounted.current || current !== attempt.current) return;
       active.current = new Call(ice, sendRef.current, setPeers, setError);
       sendRef.current({ type: 'call-join' });
     } catch (e) {
+      if (!mounted.current || current !== attempt.current) return;
+      wanted.current = false;
       stop(false);
       setError(explain(e));
     } finally {
-      if (mounted.current) setBusy(false);
+      if (mounted.current && current === attempt.current) setBusy(false);
     }
   }
   async function toggle(kind: 'audio' | 'video') {

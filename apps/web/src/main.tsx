@@ -199,6 +199,7 @@ function App() {
               id={roomMatch[1]}
               guest={guest}
               caps={caps}
+              profile={setGuest}
               initialInvite={
                 freshInvite.current.id === roomMatch[1] ? freshInvite.current.invite : ''
               }

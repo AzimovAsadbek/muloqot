@@ -8,25 +8,47 @@ export function Captions({
   id,
   available,
   consent,
+  connected,
   publish,
   settings,
 }: {
   id: string;
   available: boolean;
   consent: boolean;
-  publish: (body: string, confidence: number | null) => Promise<void>;
+  connected: boolean;
+  publish: (
+    body: string,
+    confidence: number | null,
+    key: string,
+    previous?: string,
+  ) => Promise<void>;
   settings: () => void;
 }) {
   const controller = useRef<AbortController | null>(null),
     [active, setActive] = useState(false),
+    [listening, setListening] = useState(false),
     [busy, setBusy] = useState(false);
-  const [pending, setPending] = useState<Transcript | null>(null),
+  const [pending, setPending] = useState<(Transcript & { key: string; attempted?: string }) | null>(
+      null,
+    ),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
+  const trigger = useRef<HTMLButtonElement>(null),
+    review = useRef<HTMLTextAreaElement>(null);
+  const reviewFocus = useRef(false),
+    returnFocus = useRef(false);
+  const reviewing = pending !== null;
+  useEffect(() => {
+    if (reviewing && reviewFocus.current) review.current?.focus();
+    if (!reviewing && returnFocus.current) trigger.current?.focus();
+    returnFocus.current = false;
+    reviewFocus.current = false;
+  }, [reviewing]);
   const stop = () => {
     controller.current?.abort();
     controller.current = null;
     setActive(false);
+    setListening(false);
   };
   useEffect(() => {
     if (!consent) {
@@ -34,8 +56,9 @@ export function Captions({
       setPending(null);
     }
     return stop;
-  }, [id, consent]);
+  }, [id, consent, connected]);
   async function start() {
+    if (!connected) return;
     if (!consent) {
       settings();
       return;
@@ -58,23 +81,28 @@ export function Captions({
           .then(async () => {
             if (c.signal.aborted) return;
             const r = await request('/rooms/' + id + '/speech/transcribe', 'POST', blob, c.signal),
-              t: Transcript = await r.json();
+              result: Transcript = await r.json(),
+              t = { ...result, key: crypto.randomUUID() };
             if (c.signal.aborted) return;
             if (!t.text) {
               setNotice('Nutq aniqlanmadi. Qayta gapiring yoki yozing.');
               return;
             }
             if (t.confidence === null || t.confidence < CAPTION_THRESHOLD) {
+              reviewFocus.current = document.activeElement === trigger.current;
               setPending(t);
               stop();
               setNotice('Ishonch past. Yuborishdan oldin subtitrni tekshiring.');
               return;
             }
             try {
-              await publish(t.text, t.confidence);
+              await publish(t.text, t.confidence, t.key);
               setNotice('Subtitr yuborildi.');
             } catch (e) {
-              setPending(t);
+              if (!c.signal.aborted) {
+                reviewFocus.current = document.activeElement === trigger.current;
+                setPending({ ...t, attempted: t.text });
+              }
               throw e;
             }
           })
@@ -88,6 +116,7 @@ export function Captions({
             queued--;
           });
       }, c.signal);
+      if (!c.signal.aborted) setListening(true);
     } catch {
       if (!c.signal.aborted) {
         setError(explain(new Error('not_allowed')));
@@ -111,12 +140,19 @@ export function Captions({
           onSubmit={async (e) => {
             e.preventDefault();
             if (!pending.text.trim()) return;
+            const form = e.currentTarget;
+            setError('');
             setBusy(true);
             try {
-              await publish(pending.text, pending.confidence);
+              await publish(pending.text, pending.confidence, pending.key, pending.attempted);
+              returnFocus.current =
+                form.contains(document.activeElement) || document.activeElement === document.body;
               setPending(null);
               setNotice('Subtitr yuborildi.');
             } catch (e) {
+              setPending((current) =>
+                current ? { ...current, attempted: current.attempted ?? pending.text } : null,
+              );
               setError(explain(e));
             } finally {
               setBusy(false);
@@ -126,6 +162,8 @@ export function Captions({
           <label>
             Subtitrni tekshiring
             <textarea
+              ref={review}
+              readOnly={busy}
               value={pending.text}
               maxLength={1000}
               onChange={(e) => setPending({ ...pending, text: e.target.value })}
@@ -135,7 +173,9 @@ export function Captions({
             <button disabled={busy}>Subtitrni yuborish</button>
             <button
               type="button"
+              disabled={busy}
               onClick={() => {
+                returnFocus.current = true;
                 setPending(null);
                 setNotice('');
               }}
@@ -146,7 +186,8 @@ export function Captions({
         </form>
       ) : (
         <button
-          disabled={!available}
+          ref={trigger}
+          disabled={!available || !connected}
           aria-pressed={active}
           onClick={() => (active ? stop() : void start())}
         >
@@ -155,7 +196,7 @@ export function Captions({
         </button>
       )}
       <div className="hint" role="status">
-        {active ? 'Mikrofon tinglamoqda. ' : ''}
+        {active ? (listening ? 'Mikrofon tinglamoqda. ' : 'Mikrofon tayyorlanmoqda. ') : ''}
         {notice}
       </div>
       <ErrorText text={error} />

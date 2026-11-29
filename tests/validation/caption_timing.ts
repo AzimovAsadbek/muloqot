@@ -1,0 +1,117 @@
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import type { Page } from '@playwright/test';
+
+declare global {
+  interface Window {
+    labSpeechEnd: number;
+    labCaptionAt: number;
+  }
+}
+
+function watch(page: Page, remote: boolean) {
+  return page.evaluate((remote) => {
+    window.labCaptionAt = 0;
+    const log = document.querySelector('[role=log]')!,
+      before = log.querySelectorAll('li').length;
+    const observer = new MutationObserver(() => {
+      if (
+        log.querySelectorAll('li').length > before ||
+        (!remote && document.querySelector('aside form textarea'))
+      ) {
+        window.labCaptionAt = performance.timeOrigin + performance.now();
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.querySelector('main')!, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  }, remote);
+}
+
+export async function captionTiming(sender: Page, receiver: Page, manifest: string) {
+  const local: number[] = [],
+    remote: number[] = [];
+  const rows = (await readFile(manifest, 'utf8')).trim().split('\n');
+  let reviewed = 0;
+  for (const row of rows) {
+    const file = resolve(dirname(manifest), JSON.parse(row).audio);
+    const data = (await readFile(file)).toString('base64');
+    const suitable = await sender.evaluate(async (encoded) => {
+      const ctx = new AudioContext({ sampleRate: 16000 });
+      const wav = await ctx.decodeAudioData(
+        Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)).buffer,
+      );
+      const pcm = wav.getChannelData(0);
+      let first = -1,
+        last = -1,
+        gap = 0;
+      for (let i = 0; i + 128 <= pcm.length; i += 128) {
+        let power = 0;
+        for (let j = i; j < i + 128; j++) power += pcm[j] * pcm[j];
+        if (power / 128 <= 0.000075) continue;
+        if (first < 0) first = i;
+        if (last >= 0) gap = Math.max(gap, i - last);
+        last = i + 128;
+      }
+      if (first < 0 || gap > 0.45 * 16000 || last - first > 4.8 * 16000) {
+        await ctx.close();
+        return false;
+      }
+      navigator.mediaDevices.getUserMedia = async () => {
+        await ctx.resume();
+        const destination = ctx.createMediaStreamDestination(),
+          source = ctx.createBufferSource();
+        source.buffer = wav;
+        source.connect(destination);
+        const start = ctx.currentTime + 0.4;
+        window.labSpeechEnd =
+          performance.timeOrigin +
+          performance.now() +
+          (start - ctx.currentTime + last / 16000) * 1000;
+        source.start(start);
+        source.onended = () => setTimeout(() => void ctx.close(), 800);
+        return destination.stream;
+      };
+      return true;
+    }, data);
+    if (!suitable) continue;
+    await Promise.all([watch(sender, false), watch(receiver, true)]);
+    const response = sender.waitForResponse((r) => r.url().endsWith('/speech/transcribe'));
+    await sender.getByRole('button', { name: 'Subtitrni boshlash' }).click();
+    const result = await response;
+    if (!result.ok()) throw Error('Worker failed in caption timing run');
+    const transcript = await result.json();
+    if (!transcript.text) throw Error('No transcript for timing trial');
+    await sender.waitForFunction(() => window.labCaptionAt > 0);
+    const end = await sender.evaluate(() => window.labSpeechEnd);
+    local.push((await sender.evaluate(() => window.labCaptionAt)) - end);
+    if (transcript.confidence === null || transcript.confidence < 0.78) {
+      reviewed++;
+      await sender.locator('aside form').getByRole('button', { name: 'Bekor qilish' }).click();
+    } else {
+      await receiver.waitForFunction(() => window.labCaptionAt > 0);
+      remote.push((await receiver.evaluate(() => window.labCaptionAt)) - end);
+      await sender.getByRole('button', { name: 'Subtitrni to‘xtatish' }).click();
+    }
+    if (local.length === 12) break;
+  }
+  if (local.length !== 12 || !remote.length || !reviewed) throw Error('Incomplete timing sample');
+  const summary = (a: number[]) => {
+    const s = [...a].sort((x, y) => x - y);
+    return {
+      n: s.length,
+      p50_ms: Math.round(s[Math.ceil(s.length / 2) - 1]),
+      p95_ms: Math.round(s[Math.ceil(s.length * 0.95) - 1]),
+    };
+  };
+  console.log(
+    JSON.stringify({
+      recorded_speech_to_first_visible: summary(local),
+      automatic_to_receiver: summary(remote),
+      private_reviews: reviewed,
+    }),
+  );
+}

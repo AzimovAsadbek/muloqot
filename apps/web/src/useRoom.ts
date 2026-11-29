@@ -1,30 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ClientEvent, RoomState, ServerEvent } from '@muloqot/contracts';
+import type { ClientEvent, Guest, RoomState, ServerEvent } from '@muloqot/contracts';
 import { api, ApiError, explain } from './api';
 
-export function useRoom(id: string) {
+export type MediaEvent = ServerEvent | 'disconnect' | 'connected';
+export function useRoom(id: string, profile: (guest: Guest) => void) {
   const [state, setState] = useState<RoomState | null>(null),
     [connection, setConnection] = useState('Ulanmoqda'),
     [error, setError] = useState('');
   const sock = useRef<WebSocket | null>(null),
-    media = useRef<(event: ServerEvent | 'disconnect') => void>(() => {});
+    media = useRef<(event: MediaEvent) => void>(() => {});
   const reload = useRef<() => Promise<void>>(async () => {});
   useEffect(() => {
     let active = true,
-      generation = 0,
       retry = 400,
       timer: ReturnType<typeof setTimeout>,
       revoked = false;
-    const refresh = async () => {
-      const seq = ++generation;
+    let inFlight: Promise<void> | undefined,
+      dirty = false;
+    const snapshot = async () => {
       try {
         const result = await api<RoomState>('/rooms/' + id);
-        if (active && !revoked && seq === generation) {
+        if (active && !revoked) {
           setState(result);
           setError('');
         }
       } catch (e) {
-        if (active && seq === generation) {
+        if (active && !revoked) {
           setError(explain(e));
           if (e instanceof ApiError && [401, 404].includes(e.status)) {
             revoked = true;
@@ -34,6 +35,21 @@ export function useRoom(id: string) {
         }
       }
     };
+    const refresh = () => {
+      dirty = true;
+      if (!inFlight)
+        inFlight = (async () => {
+          try {
+            while (active && !revoked && dirty) {
+              dirty = false;
+              await snapshot();
+            }
+          } finally {
+            inFlight = undefined;
+          }
+        })();
+      return inFlight;
+    };
     reload.current = refresh;
     const open = () => {
       if (!active || revoked) return;
@@ -41,22 +57,26 @@ export function useRoom(id: string) {
         location.origin.replace(/^http/, 'ws') + '/api/v1/rooms/' + id + '/events',
       );
       sock.current = ws;
-      ws.onopen = () => {
-        if (active) {
-          retry = 400;
-          setConnection('Ulangan');
-        }
-      };
+      let ready = false;
       ws.onmessage = (e) => {
-        if (!active) return;
+        if (!active || revoked) return;
         const event: ServerEvent = JSON.parse(e.data);
+        if (event.type === 'profile') {
+          profile(event.guest);
+          return;
+        }
         if (event.type === 'sync') {
+          if (!ready) {
+            ready = true;
+            retry = 400;
+            setConnection('Ulangan');
+            media.current('connected');
+          }
           void refresh();
           return;
         }
         if (event.type === 'revoked') {
           revoked = true;
-          generation++;
           setState(null);
           setError(explain(new Error('room_unavailable')));
           return;
@@ -88,7 +108,7 @@ export function useRoom(id: string) {
       sock.current?.close();
       sock.current = null;
     };
-  }, [id]);
+  }, [id, profile]);
   function send(event: ClientEvent) {
     if (sock.current?.readyState !== WebSocket.OPEN) throw new Error('offline');
     sock.current.send(JSON.stringify(event));

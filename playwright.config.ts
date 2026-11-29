@@ -26,6 +26,7 @@ export default defineConfig({
       NODE_ENV: 'test',
       SPEECH_URL: process.env.TEST_SPEECH_URL || '',
       TURN_URL: '',
+      TURN_URLS: '',
       TURN_SECRET: '',
     },
   },
