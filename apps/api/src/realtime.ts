@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { WebSocket } from 'ws';
-import { clientEvent, type Peer, type ServerEvent } from '@muloqot/contracts';
+import { clientEvent, type Guest, type Peer, type ServerEvent } from '@muloqot/contracts';
 import { Store } from './store.ts';
 
 interface Connection extends Peer {
@@ -36,7 +36,12 @@ export class RoomEvents {
     c.inCall = false;
     for (const p of this.roomPeers(c)) this.send(p, { type: 'peer-left', id: c.id });
   }
-  attach(socket: WebSocket, roomId: string, guestId: string, expiresAt: number, calls: boolean) {
+  profile(guest: Guest) {
+    for (const c of this.clients.values())
+      if (c.guestId === guest.id && this.valid(c)) this.send(c, { type: 'profile', guest });
+  }
+  attach(socket: WebSocket, roomId: string, guest: Guest, expiresAt: number, calls: boolean) {
+    const guestId = guest.id;
     if ([...this.clients.values()].filter((c) => c.guestId === guestId).length >= 8) {
       socket.close(1008, 'connection_limit');
       return;
@@ -115,6 +120,7 @@ export class RoomEvents {
           this.send(target, { type: 'signal', from: c.id, signal: input.signal });
       }
     });
+    this.send(c, { type: 'profile', guest });
     this.send(c, { type: 'sync' });
   }
   private valid(c: Connection) {

@@ -140,13 +140,13 @@ export function routes(app: FastifyInstance, store: Store, events: RoomEvents, c
     const m = messageInput.parse(req.body);
     if (m.kind === 'caption' && !guest.preferences.speechConsent)
       throw new Fault(403, 'speech_consent_required');
-    const prior = store.one<{ id: string }>(
-      'SELECT id FROM messages WHERE room_id=? AND author_id=? AND client_id=?',
+    const prior = store.one<{ id: string; body: string }>(
+      'SELECT id,body FROM messages WHERE room_id=? AND author_id=? AND client_id=?',
       room.id,
       guest.id,
       m.clientId,
     );
-    if (prior) return prior;
+    if (prior) return m.kind === 'caption' ? prior : { id: prior.id };
     const id = randomUUID();
     store.transaction(() => {
       store.run(

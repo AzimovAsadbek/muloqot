@@ -1,6 +1,7 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,8 +13,8 @@ import { buildApp } from '../src/app.ts';
 import { configuration } from '../src/config.ts';
 import { Store } from '../src/store.ts';
 
-async function setup(t: TestContext) {
-  const cfg = { ...configuration({}), database: ':memory:' };
+async function setup(t: TestContext, env: NodeJS.ProcessEnv = {}) {
+  const cfg = { ...configuration(env), database: ':memory:' };
   const { app, store } = await buildApp(cfg);
   t.after(async () => {
     await app.close();
@@ -28,7 +29,7 @@ async function setup(t: TestContext) {
   const guest = async (name = 'Mehmon') => {
     const res = await call('POST', '/guests', '', { name, consent: true });
     assert.equal(res.statusCode, 201);
-    return { cookie: 'muloqot=' + res.cookies[0].value, id: res.json().guest.id };
+    return { cookie: res.cookies[0].name + '=' + res.cookies[0].value, id: res.json().guest.id };
   };
   const host = await guest('Xona egasi');
   const created = await call('POST', '/rooms', host.cookie, { title: 'Sinov xonasi' });
@@ -172,4 +173,158 @@ test('disk migrations can reopen, and retention clears dependent rows', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('room reads exclude expired authors before the next retention sweep', async (t) => {
+  const { call, guest, host, roomPath, invite, store } = await setup(t);
+  const member = await guest();
+  await call('POST', '/rooms/join', member.cookie, { invite });
+  await call('POST', roomPath + '/messages', member.cookie, {
+    body: 'Vaqtinchalik',
+    kind: 'text',
+    clientId: randomUUID(),
+  });
+  store.run('UPDATE guests SET expires_at=? WHERE id=?', Date.now() - 1, member.id);
+  const state = (await call('GET', roomPath, host.cookie)).json();
+  assert.equal(state.members.length, 1);
+  assert.deepEqual(state.messages, []);
+  store.prune();
+  assert.equal(store.one<{ n: number }>('SELECT count(*) AS n FROM messages')?.n, 0);
+});
+
+test('withdrawal or removal during speech withholds the delayed result', async (t) => {
+  for (const operation of ['synthesize', 'transcribe']) {
+    const entered = Promise.withResolvers<void>(),
+      release = Promise.withResolvers<void>();
+    const provider = createServer(async (_req, res) => {
+      entered.resolve();
+      await release.promise;
+      res.end(
+        operation === 'synthesize'
+          ? Buffer.alloc(64)
+          : JSON.stringify({ text: 'Sinov', confidence: 1 }),
+      );
+    });
+    provider.listen(0, '127.0.0.1');
+    await once(provider, 'listening');
+    t.after(() => provider.close());
+    const address = provider.address();
+    assert.ok(address && typeof address === 'object');
+    const { call, guest, host, invite, roomPath, app, cfg } = await setup(t, {
+      SPEECH_URL: 'http://127.0.0.1:' + address.port,
+    });
+    const member = await guest();
+    await call('POST', '/rooms/join', member.cookie, { invite });
+    await call('PATCH', '/me', member.cookie, {
+      name: 'Sinov',
+      preferences: { ...defaults, speechConsent: true },
+    });
+    const request = app
+      .inject({
+        method: 'POST',
+        url: '/api/v1' + roomPath + '/speech/' + operation,
+        headers: {
+          origin: cfg.origin,
+          cookie: member.cookie,
+          'content-type': operation === 'transcribe' ? 'audio/wav' : 'application/json',
+        },
+        payload: operation === 'transcribe' ? Buffer.alloc(64) : { text: 'Sinov', rate: 1 },
+      })
+      .then((r) => r);
+    try {
+      await entered.promise;
+      if (operation === 'synthesize')
+        await call('PATCH', '/me', member.cookie, { name: 'Sinov', preferences: defaults });
+      else await call('DELETE', roomPath + '/members/' + member.id, host.cookie);
+    } finally {
+      release.resolve();
+    }
+    const r = await request;
+    assert.equal(r.statusCode, operation === 'synthesize' ? 403 : 404);
+    assert.deepEqual(Object.keys(r.json()), ['error']);
+  }
+});
+
+test('production cookies and time-limited TURN credentials cover both transports', async (t) => {
+  const secret = randomBytes(32).toString('hex');
+  const urls = ['turn:relay.example:3478?transport=udp', 'turns:relay.example:443?transport=tcp'];
+  const { call, roomPath, host, store, guest } = await setup(t, {
+    NODE_ENV: 'production',
+    APP_ORIGIN: 'https://room.example',
+    TURN_URLS: urls.join(','),
+    TURN_SECRET: secret,
+  });
+  const fresh = await call('POST', '/guests', '', { name: 'Test', consent: true });
+  const cookie = fresh.cookies[0];
+  assert.equal(cookie.name, '__Host-muloqot');
+  assert.equal(cookie.path, '/');
+  assert.equal(cookie.domain, undefined);
+  assert.equal(cookie.secure && cookie.httpOnly, true);
+  assert.equal(cookie.sameSite, 'Strict');
+  assert.equal((await call('GET', roomPath + '/ice', (await guest()).cookie)).statusCode, 404);
+  const deadline = Date.now() + 45000;
+  store.run('UPDATE guests SET expires_at=? WHERE id=?', deadline, host.id);
+  const ice = (await call('GET', roomPath + '/ice', host.cookie)).json();
+  assert.equal(ice.iceTransportPolicy, 'relay');
+  const turn = ice.iceServers[0];
+  assert.deepEqual(turn.urls, urls);
+  assert.equal(turn.username, Math.floor(deadline / 1000) + ':' + host.id);
+  assert.equal(turn.credential, createHmac('sha1', secret).update(turn.username).digest('base64'));
+  for (const value of [
+    'https://other.example',
+    'turn:user@relay.example',
+    'turn:a?transport=other',
+    'turn:a:70000',
+  ])
+    assert.throws(() => configuration({ TURN_URLS: value, TURN_SECRET: secret }), /TURN/);
+  assert.doesNotThrow(() => configuration({ TURN_URL: 'turn:[::1]:3478', TURN_SECRET: secret }));
+});
+
+test('a preference update reaches only sockets of the same guest', async (t) => {
+  const { app, call, guest, host, roomPath, invite, cfg } = await setup(t);
+  const member = await guest();
+  await call('POST', '/rooms/join', member.cookie, { invite });
+  const base = await app.listen({ host: '127.0.0.1', port: 0 });
+  const url = base.replace(/^http/, 'ws') + '/api/v1' + roomPath + '/events';
+  async function watch(cookie: string) {
+    const socket = new WebSocket(url, { headers: { origin: cfg.origin, cookie } });
+    const profiles: string[] = [];
+    const updated = Promise.withResolvers<void>(),
+      after = Promise.withResolvers<void>();
+    let mark = false;
+    socket.on('message', (data) => {
+      const msg = JSON.parse(data.toString());
+      if (msg.type === 'profile') {
+        profiles.push(msg.guest.id);
+        if (msg.guest.preferences.speechConsent) updated.resolve();
+      }
+      if (mark && msg.type === 'sync') after.resolve();
+    });
+    t.after(() => socket.terminate());
+    await once(socket, 'open');
+    return {
+      profiles,
+      updated: updated.promise,
+      mark: () => {
+        mark = true;
+        return after.promise;
+      },
+    };
+  }
+  const own = await watch(host.cookie),
+    other = await watch(member.cookie);
+  await call('PATCH', '/me', host.cookie, {
+    name: 'Xona egasi',
+    preferences: { ...defaults, speechConsent: true },
+  });
+  await own.updated;
+  const end = other.mark();
+  await call('POST', roomPath + '/messages', host.cookie, {
+    body: 'Tekshiruv',
+    kind: 'text',
+    clientId: randomUUID(),
+  });
+  await end;
+  assert.deepEqual([...new Set(own.profiles)], [host.id]);
+  assert.deepEqual(other.profiles, [member.id]);
 });

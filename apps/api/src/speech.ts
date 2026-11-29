@@ -27,9 +27,12 @@ export function registerSpeech(app: FastifyInstance, store: Store, cookie: strin
       '/rooms/:id/speech/' + operation,
       { config: { rateLimit: { max: 40, timeWindow: '1 minute' } } },
       async (req, reply) => {
-        const guest = store.guest(req.cookies[cookie]);
-        store.room(req.params.id, guest.id);
-        if (!guest.preferences.speechConsent) throw new Fault(403, 'speech_consent_required');
+        const authorize = () => {
+          const guest = store.guest(req.cookies[cookie]);
+          store.room(req.params.id, guest.id);
+          if (!guest.preferences.speechConsent) throw new Fault(403, 'speech_consent_required');
+        };
+        authorize();
         if (!url) throw new Fault(503, 'speech_unavailable');
         const asr = operation === 'transcribe';
         let body: Uint8Array<ArrayBuffer> | string;
@@ -57,8 +60,12 @@ export function registerSpeech(app: FastifyInstance, store: Store, cookie: strin
           );
         }
         if (asr) {
-          const b: Transcript = await res.json();
+          const b: Transcript = await res.json().catch(() => {
+            throw new Fault(502, 'speech_unavailable');
+          });
+          authorize();
           if (
+            !b ||
             typeof b.text !== 'string' ||
             (b.confidence !== null &&
               (typeof b.confidence !== 'number' || b.confidence < 0 || b.confidence > 1))
@@ -66,7 +73,11 @@ export function registerSpeech(app: FastifyInstance, store: Store, cookie: strin
             throw new Fault(502, 'speech_unavailable');
           return { text: b.text.slice(0, 1000), confidence: b.confidence };
         }
-        return reply.type('audio/wav').send(Buffer.from(await res.arrayBuffer()));
+        const audio = await res.arrayBuffer().catch(() => {
+          throw new Fault(502, 'speech_unavailable');
+        });
+        authorize();
+        return reply.type('audio/wav').send(Buffer.from(audio));
       },
     );
   }

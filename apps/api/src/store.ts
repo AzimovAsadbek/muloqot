@@ -101,8 +101,9 @@ export class Store {
     );
     const messages = this.all<Message>(
       `SELECT m.id,author_id AS authorId,g.name AS authorName,body,kind,confidence,m.created_at AS createdAt,edited_at AS editedAt
-      FROM messages m JOIN guests g ON g.id=m.author_id WHERE m.room_id=? ORDER BY seq DESC LIMIT ?`,
+      FROM messages m JOIN guests g ON g.id=m.author_id WHERE m.room_id=? AND g.expires_at>? ORDER BY seq DESC LIMIT ?`,
       room.id,
+      Date.now(),
       HISTORY_LIMIT,
     ).reverse();
     return { room, members, messages };

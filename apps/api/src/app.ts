@@ -29,7 +29,7 @@ export async function buildApp(config: Settings, logging = false) {
     secure: config.production,
     sameSite: 'strict' as const,
   };
-  const calls = Boolean(config.turnUrl) || !config.production;
+  const calls = config.turnUrls.length > 0 || !config.production;
   await app.register(cookies);
   await app.register(rateLimit, {
     max: 240,
@@ -155,7 +155,9 @@ export async function buildApp(config: Settings, logging = false) {
             );
         });
         if (guest.name !== data.name) events.changed();
-        return { guest: store.guest(req.cookies[cookie]) };
+        const updated = store.guest(req.cookies[cookie]);
+        events.profile(updated);
+        return { guest: updated };
       });
       api.delete('/me', (req, reply) => {
         const guest = store.guest(req.cookies[cookie]);
@@ -169,14 +171,20 @@ export async function buildApp(config: Settings, logging = false) {
         const guest = store.guest(req.cookies[cookie]);
         const room = store.room(req.params.id, guest.id);
         if (!calls) throw new Fault(503, 'media_unavailable');
-        if (!config.turnUrl) return { iceServers: [], iceTransportPolicy: 'all' };
+        if (!config.turnUrls.length) return { iceServers: [], iceTransportPolicy: 'all' };
         const expiry = Math.floor(
           Math.min(Date.now() + 3600000, room.expiresAt, guest.expiresAt) / 1000,
         );
         const username = expiry + ':' + guest.id,
           credential = createHmac('sha1', config.turnSecret).update(username).digest('base64');
         return {
-          iceServers: [{ urls: config.turnUrl, username, credential }],
+          iceServers: [
+            {
+              urls: config.turnUrls.length === 1 ? config.turnUrls[0] : config.turnUrls,
+              username,
+              credential,
+            },
+          ],
           iceTransportPolicy: 'relay',
         };
       });
@@ -192,13 +200,7 @@ export async function buildApp(config: Settings, logging = false) {
         (socket, req) => {
           const guest = store.guest(req.cookies[cookie]);
           const room = store.room(req.params.id, guest.id);
-          events.attach(
-            socket,
-            room.id,
-            guest.id,
-            Math.min(guest.expiresAt, room.expiresAt),
-            calls,
-          );
+          events.attach(socket, room.id, guest, Math.min(guest.expiresAt, room.expiresAt), calls);
         },
       );
     },

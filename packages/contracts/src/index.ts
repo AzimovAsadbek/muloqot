@@ -101,6 +101,7 @@ export interface Peer {
   guestId: string;
 }
 export type ServerEvent =
+  | { type: 'profile'; guest: Guest }
   | { type: 'sync' }
   | { type: 'revoked' }
   | { type: 'error'; code: string }
