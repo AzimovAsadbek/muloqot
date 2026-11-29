@@ -5,3 +5,9 @@ The interface targets WCAG 2.2 AA. Use a light paper background, deep ink text, 
 The start screen offers create and join. The entry form asks for a display name and explains room retention. The room puts the conversation first and groups invitations, people, optional media and private reading preferences around it. Spoken output and device access each need a deliberate action. A guest can correct the draft of an uncertain caption. Use plain Uzbek labels, explicit connection text, native forms, visible focus, a skip link, a single message announcement region and buttons with accessible names. Show the entire video frame so hands and facial expressions remain visible.
 
 The acceptance pass covers keyboard entry, room creation and joining, message delivery and editing, narrow reflow, increased text size, color contrast and announced status changes. Native-speaker usability, VoiceOver and TalkBack sessions belong to the pilot evaluation.
+
+## Checks on the implemented interface
+
+At a 320 CSS-pixel viewport, Playwright checks the landing page, room entry dialog and conversation room with axe’s WCAG A/AA tags. Keyboard testing found that the room form initially focused the close button. It now focuses the first input and returns focus to its opener on Escape. A narrow-screen check also found that the signed-in header overflowed. The compact profile control now keeps its accessible name while fitting the viewport.
+
+The tests verify that one guest can enlarge text while another keeps their original setting. The chat log is the live announcement region, preventing a duplicate announcement from the caption band. The visual browser check and automated rules do not establish full WCAG conformance. A native screen-reader pass and participatory tests are pending.

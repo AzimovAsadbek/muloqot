@@ -1,0 +1,10 @@
+node_modules
+dist
+data
+models
+.venv
+package-lock.json
+test-results
+playwright-report
+.ruff_cache
+infrastructure/nginx/*.inc

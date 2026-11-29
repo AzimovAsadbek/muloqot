@@ -20,5 +20,10 @@ __pycache__/
 *.p12
 *.wav
 *.webm
+*.flac
+*.ogg
+*.mp3
+*.mp4
+*.jsonl
 *.log
 .DS_Store

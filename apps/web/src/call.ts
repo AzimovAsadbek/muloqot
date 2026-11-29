@@ -1,0 +1,154 @@
+import type { ClientEvent, Peer, ServerEvent, Signal } from '@muloqot/contracts';
+interface Link {
+  connection: RTCPeerConnection;
+  queue: Promise<void>;
+  candidates: RTCIceCandidateInit[];
+  guestId: string;
+  stream: MediaStream;
+}
+export interface RemoteVideo {
+  id: string;
+  guestId: string;
+  stream: MediaStream;
+}
+type Kind = 'audio' | 'video';
+
+export class Call {
+  readonly local = new MediaStream();
+  private links = new Map<string, Link>();
+  private config: RTCConfiguration;
+  private send: (e: ClientEvent) => void;
+  private update: (streams: RemoteVideo[]) => void;
+  private fail: (message: string) => void;
+  private closed = false;
+  constructor(
+    config: RTCConfiguration,
+    send: (e: ClientEvent) => void,
+    update: (p: RemoteVideo[]) => void,
+    fail: (m: string) => void,
+  ) {
+    this.config = config;
+    this.send = send;
+    this.update = update;
+    this.fail = fail;
+  }
+  private emit() {
+    this.update([...this.links].map(([id, l]) => ({ id, guestId: l.guestId, stream: l.stream })));
+  }
+  private link(peer: Peer) {
+    const connection = new RTCPeerConnection(this.config);
+    const link: Link = {
+      connection,
+      queue: Promise.resolve(),
+      candidates: [],
+      guestId: peer.guestId,
+      stream: new MediaStream(),
+    };
+    this.links.set(peer.id, link);
+    connection.ontrack = (e) => {
+      link.stream.addTrack(e.track);
+      this.emit();
+    };
+    connection.onicecandidate = (e) => {
+      if (e.candidate && !this.closed)
+        this.send({
+          type: 'signal',
+          to: peer.id,
+          signal: {
+            type: 'ice',
+            candidate: e.candidate.toJSON() as RTCIceCandidateInit & { candidate: string },
+          },
+        });
+    };
+    connection.onconnectionstatechange = () => {
+      if (connection.connectionState === 'failed')
+        this.fail('Media ulanmadi. Qo‘ng‘iroqdan chiqib qayta kiring.');
+    };
+    this.emit();
+    return link;
+  }
+  private async applyTracks(link: Link) {
+    for (const transceiver of link.connection.getTransceivers()) {
+      transceiver.direction = 'sendrecv';
+      const track = this.local.getTracks().find((t) => t.kind === transceiver.receiver.track.kind);
+      await transceiver.sender.replaceTrack(track ?? null);
+    }
+  }
+  private async received(link: Link, from: string, signal: Signal) {
+    const pc = link.connection;
+    if (signal.type === 'ice') {
+      if (pc.remoteDescription) await pc.addIceCandidate(signal.candidate);
+      else link.candidates.push(signal.candidate);
+      return;
+    }
+    await pc.setRemoteDescription(signal);
+    for (const candidate of link.candidates.splice(0)) await pc.addIceCandidate(candidate);
+    if (signal.type === 'offer') {
+      await this.applyTracks(link);
+      await pc.setLocalDescription(await pc.createAnswer());
+      if (!this.closed)
+        this.send({
+          type: 'signal',
+          to: from,
+          signal: { type: 'answer', sdp: pc.localDescription!.sdp },
+        });
+    }
+  }
+  event(event: ServerEvent) {
+    if (this.closed) return;
+    if (event.type === 'call-ready') {
+      for (const peer of event.peers) {
+        const link = this.link(peer),
+          pc = link.connection;
+        for (const kind of ['audio', 'video'] as const)
+          pc.addTransceiver(kind, { direction: 'sendrecv' });
+        link.queue = this.applyTracks(link)
+          .then(async () => {
+            await pc.setLocalDescription(await pc.createOffer());
+            if (!this.closed)
+              this.send({
+                type: 'signal',
+                to: peer.id,
+                signal: { type: 'offer', sdp: pc.localDescription!.sdp },
+              });
+          })
+          .catch(() => this.fail('Media ulanmadi. Qayta kiring.'));
+      }
+    } else if (event.type === 'peer-joined') this.link(event.peer);
+    else if (event.type === 'peer-left') {
+      this.links.get(event.id)?.connection.close();
+      this.links.delete(event.id);
+      this.emit();
+    } else if (event.type === 'signal') {
+      const link = this.links.get(event.from);
+      if (link)
+        link.queue = link.queue
+          .then(() => this.received(link, event.from, event.signal))
+          .catch(() => {
+            if (!this.closed) this.fail('Media ulanishida xatolik. Qayta kiring.');
+          });
+    }
+  }
+  async toggle(kind: Kind) {
+    const current = this.local.getTracks().find((t) => t.kind === kind);
+    if (current) {
+      current.stop();
+      this.local.removeTrack(current);
+    } else {
+      const capture = await navigator.mediaDevices.getUserMedia({ [kind]: true });
+      if (this.closed) {
+        capture.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      this.local.addTrack(capture.getTracks()[0]);
+    }
+    await Promise.all([...this.links.values()].map((l) => this.applyTracks(l)));
+    this.emit();
+  }
+  close() {
+    this.closed = true;
+    for (const l of this.links.values()) l.connection.close();
+    this.links.clear();
+    this.local.getTracks().forEach((t) => t.stop());
+  }
+}

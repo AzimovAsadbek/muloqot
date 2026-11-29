@@ -1,0 +1,14 @@
+{
+  "name": "@muloqot/api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "11.0.0",
+    "@fastify/websocket": "11.3.7",
+    "@muloqot/contracts": "*",
+    "fastify": "5.12.8",
+    "ws": "8.23.1"
+  }
+}
