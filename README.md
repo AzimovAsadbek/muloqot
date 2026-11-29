@@ -51,6 +51,10 @@ The pilot has no validated automatic Uzbek sign-language translator. Signers can
 | tests/browser      | Two-browser, accessibility, WebRTC and speech journeys                  |
 | docs               | Product, design, architecture, operations and validation                |
 
+## Post-MVP validation
+
+Five browsers passed the text-room workflow and could exchange relayed media. Five-party media slowed on TCP and constrained uplinks. The production mobile call limit, supervised accessibility outcomes and native listener scores remain open. The technical audit includes measured timings, public-corpus Uzbek accuracy, priority issues and residual risks. [Technical audit](docs/HARDENING_AUDIT.md) · [Security findings](docs/SECURITY_FINDINGS.md) · [Field protocol](docs/FIELD_VALIDATION.md)
+
 ## Documentation
 
 - [Product vision](docs/PRODUCT_VISION.md), [requirements and pilot metrics](docs/PRD.md), [competitor research](docs/RESEARCH.md) and [roadmap](docs/DEVELOPMENT_ROADMAP.md)

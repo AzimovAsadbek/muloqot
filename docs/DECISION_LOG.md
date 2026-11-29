@@ -8,3 +8,15 @@
 | WebSocket room events and WebRTC mesh        | Two to five participants use at most four peer connections each. A TURN relay supports restrictive networks and conceals peer addresses in production.                            | Test results show unacceptable uplink, battery or group latency. LiveKit is the first SFU candidate. [LiveKit deployment](https://docs.livekit.io/transport/self-hosting/deployment/) |
 | Self-hosted Uzbek speech                     | Vosk can recognize short utterances on CPU. eSpeak NG supplies an explicit Uzbek fallback even on devices without an installed Uzbek voice. Raw audio stays in transient buffers. | Native speakers evaluate accuracy, pronunciation and alternative neural voices.                                                                                                       |
 | Sign language research                       | A signer can communicate by camera immediately. Reliable automatic recognition needs signer-independent validation, nonmanual features and recording rights.                      | A community partner approves a limited vocabulary and a data protocol.                                                                                                                |
+
+## ADR 001 · Keep the mesh under the five-guest cap
+
+Accepted 30 November 2026. The small room still benefits from a single instance and interoperable WebRTC. Preserve the five-person text limit and expose both TURN/UDP and TURN/TCP. Five-party video delivered all directed streams in the unshaped lab but slowed under TCP or constrained uplink. A public mobile media ceiling needs real devices and signer comprehension. Revisit an SFU if representative field calls miss agreed targets on uplink, temperature, latency or comprehension. [Measurements](HARDENING_AUDIT.md)
+
+## ADR 002 · Resume receiving after signaling loss and require fresh capture intent
+
+Accepted 30 November 2026. Retain an explicit call join during a transient outage. Tear down old peer connections and tracks, fetch fresh member-scoped ICE credentials and rejoin on the authenticated socket. Only an explicit action can restart the camera, call microphone or caption microphone. Clearing call intent on an explicit exit prevents a future reconnect from admitting that tab. The API rechecks authorization before returning inference and sends current preferences only to the guest’s own sockets. A worker request already admitted can finish transient processing. [Regression coverage](TESTING.md)
+
+## ADR 003 · Retain the current speech providers pending human scoring
+
+Accepted 30 November 2026. Locally hosted Vosk and eSpeak keep the existing privacy boundary. Recorded benchmarks identify both confident errors and false review prompts. A different threshold or voice would affect communication choices without measured human correction or listener comprehension. Keep the shipped provider and threshold, retain the evaluation tools outside the application runtime, and compare candidates with the supervised protocol before changing the defaults. [Speech evaluation](HARDENING_AUDIT.md) · [Listening protocol](FIELD_VALIDATION.md)

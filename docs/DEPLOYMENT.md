@@ -8,7 +8,7 @@ The quick start in the README runs Nginx, the API/static client and the CPU spee
 
 Use a single host with a persistent local encrypted disk. Install Docker Compose v2.24.4 or later for the production overlay. Provide a certificate chain and private key named fullchain.pem and privkey.pem in a private directory outside the checkout. Restrict key access, maintain renewal and reload the gateway after renewal.
 
-Set APP_ORIGIN to the public HTTPS URL, TLS_DIR to the certificate directory and optional HTTPS_PORT and HTTPS_BIND to the listening port and address. Use TURN_URL with a reachable authenticated coturn relay and TURN_SECRET with at least 32 random characters from a secret store. Use a dedicated relay identity and a fresh secret per environment. Keep .env and certificate files out of Git. The public client never receives the shared secret. Choose the application, database and relay regions with counsel.
+Set APP_ORIGIN to the public HTTPS URL, TLS_DIR to the certificate directory and optional HTTPS_PORT and HTTPS_BIND to the listening port and address. Use TURN_URLS for comma-separated reachable authenticated relay URLs (or TURN_URL for one legacy endpoint) and TURN_SECRET with at least 32 random characters from a secret store. Use a dedicated relay identity and a fresh secret per environment. Keep .env and certificate files out of Git. The public client never receives the shared secret. Choose the application, database and relay regions with counsel.
 
 ```sh
 python3 apps/ai/fetch_model.py
@@ -16,7 +16,7 @@ docker compose -f compose.yaml -f compose.production.yaml config --quiet
 docker compose -f compose.yaml -f compose.production.yaml up --build -d --wait
 ```
 
-The overlay replaces the loopback HTTP port with TLS, sets NODE_ENV=production and enables Secure cookies and HSTS. Audio/video is disabled in production if relay configuration is absent. For coturn, adapt [the example](../infrastructure/turnserver.conf.example) for its public address, realm, certificates, listening and relay ports. Restrict relay access to public peers using firewall rules that block private, special-use and operator network destinations. Limit relay bandwidth, monitor allocations and test from two independent networks. A TURN URL with transport=tcp can help on restrictive networks. The current client accepts one configured TURN URL. The speech worker and API must remain private behind the gateway.
+The overlay replaces the loopback HTTP port with TLS, sets NODE_ENV=production and enables Secure cookies and HSTS. Audio/video is disabled in production if relay configuration is absent. For coturn, adapt [the example](../infrastructure/turnserver.conf.example) for its public address, realm, certificates, listening and relay ports. Restrict relay access to public peers using firewall rules that block private, special-use and operator network destinations. Limit relay bandwidth, monitor allocations and test from two independent networks. Advertise UDP and TCP together, for example `turn:relay.example.org:3478?transport=udp,turn:relay.example.org:3478?transport=tcp`. Add `turns:relay.example.org:443?transport=tcp` only when a dedicated listener and trusted certificate are active there. TURN_URLS takes precedence. The same shared secret must authenticate all advertised endpoints. Validate the selected relay protocol and received frames on each access network. The speech worker and API must remain private behind the gateway.
 
 ## Health and observability
 

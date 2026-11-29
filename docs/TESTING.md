@@ -32,10 +32,38 @@ TEST_SPEECH_URL=http://127.0.0.1:18641 npm run test:e2e
 docker stop muloqot-speech-check
 ```
 
-The browser speech test supplies synthesized Uzbek to a test microphone. The browser runs its own AudioWorklet and the request traverses the consent-checked API to the real worker. Low-confidence text must be reviewed before publication. Without TEST_SPEECH_URL the provider-dependent test is skipped. CI has a separate job that installs the model and runs it. Format and lint Python using ruff 0.17.6.
+The browser speech test supplies synthesized Uzbek to the shipped capture worklet on an offline Web Audio sample clock. This lets a headless runner process the audio without a physical output device. The request traverses the consent-checked API to the real worker. Low-confidence text must be reviewed before publication. Without TEST_SPEECH_URL the provider-dependent test is skipped. CI installs the model and runs it in the speech job. The recorded-speech latency test below uses real-time audio. Format and lint Python using ruff 0.17.6.
 
 For an approved real evaluation, put a JSONL manifest under the ignored data directory, with one audio path relative to the manifest and one reference transcript per row. Each file must be a single 16 kHz mono PCM16 utterance up to ten seconds. Run `python3 apps/ai/evaluate.py --manifest data/evaluation/manifest.jsonl --url http://127.0.0.1:18641`. The utility emits aggregate WER, p50 and p95 service time. Record dataset consent, speaker splits, conditions and denominators separately. Never check a participant's recording or manifest into source control.
 
 ## Manual acceptance
 
 On separate phones, scan an invitation, decline camera permission and continue using AAC. Then consent to captions, correct a misrecognition, disconnect and reconnect, remove a participant and verify they lose access. Check focus order, adjustable text, visible status, full-frame signing and a real screen reader in Uzbek. Verify production TURN from cellular and Wi-Fi networks. These field checks require actual devices and participants.
+
+## Post-MVP validation
+
+The hardening run passed ten API/database tests, eleven Chromium journeys with the real worker enabled, two audio-validation tests and two speech-scoring tests. A separate smoke test verified the patched gateway’s trusted TLS, production cookie, authenticated WebSocket sync, and socket revocation on room closure.
+
+The [technical audit](HARDENING_AUDIT.md) records the baseline, measurements and open field work. The isolated [relay and Orca lab](../tests/validation/relay/README.md) verifies TURN/UDP and TCP fallback, peer counts, media progression, CPU, memory, shaping, outages and emitted assistive-technology speech. Run it separately from the ordinary test suite. The browser suite adds delayed sends, queued snapshots, multi-tab microphone withdrawal, receive-only reconnect, keyboard caption retries, and a mobile-emulated portrait camera with visible corner markers.
+
+### Reproduce the recorded-speech and listening checks
+
+Use private, temporary storage for the downloaded data and outputs. The running speech worker must be reachable over loopback. The selection and listening scripts use optional evaluation-only Python packages. The tested host used Python 3.12, pyarrow 18.1.0, soundfile 0.14.0, scipy 1.15.3 and onnxruntime 1.20.1. The application and CI builds do not download these corpora.
+
+1. Obtain both USC test parquet files from the pinned CC BY 4.0 distribution and the single Common Voice 17 Uzbek test parquet from the pinned CC0 distribution linked in the audit. Supply the original test shards and a new output directory to each selector.
+2. Run each generated manifest against the private worker. Only aggregate metrics are printed. For UI timing, set LAB_CAPTION_MANIFEST to the USC manifest and TEST_SPEECH_URL to that same worker. The Playwright server is disposable and loopback-only.
+3. For the listening panel, fetch only the named ONNX graph and uz-frontend.mjs from the pinned model revision. The script uses Node for the text front end and ONNX Runtime on CPU. It places eight prompts per voice under blinded filenames with a separate facilitator key. Keep the key away from listeners. [Ovoz revision](https://huggingface.co/ali10x/ovoz-tts-v1/tree/6db443b3c1984bcdf5a8f026af08c02c19206851) · [Listening tasks](FIELD_VALIDATION.md)
+
+```sh
+python tests/validation/usc_sample.py "$lab/usc" "$lab/usc-0.parquet" "$lab/usc-1.parquet"
+python tests/validation/cv_accents.py "$lab/cv17-test.parquet" "$lab/cv"
+python apps/ai/evaluate.py --url http://127.0.0.1:18641 --manifest "$lab/usc/manifest.jsonl"
+for group in "$lab"/cv/*; do
+  python apps/ai/evaluate.py --url http://127.0.0.1:18641 --manifest "$group/manifest.jsonl"
+done
+TEST_SPEECH_URL=http://127.0.0.1:18641 LAB_CAPTION_MANIFEST="$lab/usc/manifest.jsonl" npm run test:e2e -- --grep 'field-recording caption timing'
+python tests/validation/voice_panel.py "$lab/voice-model" "$lab/listening" --worker http://127.0.0.1:18641
+python -m unittest discover -s apps/ai -p test_evaluate.py
+```
+
+The standard CI workflow runs the scorer’s regression tests. The licensed human recordings and blinded audio remain outside Git. The synthetic smoke check remains an integration test.

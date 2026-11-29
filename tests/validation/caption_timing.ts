@@ -36,6 +36,15 @@ export async function captionTiming(sender: Page, receiver: Page, manifest: stri
     remote: number[] = [];
   const rows = (await readFile(manifest, 'utf8')).trim().split('\n');
   let reviewed = 0;
+  // Keep both real-time audio clocks running on a headless host without a speaker.
+  await sender.evaluate(() => {
+    const NativeContext = window.AudioContext;
+    window.AudioContext = class extends NativeContext {
+      constructor(options: AudioContextOptions = {}) {
+        super({ ...options, sinkId: { type: 'none' } } as AudioContextOptions);
+      }
+    };
+  });
   for (const row of rows) {
     const file = resolve(dirname(manifest), JSON.parse(row).audio);
     const data = (await readFile(file)).toString('base64');
@@ -64,14 +73,22 @@ export async function captionTiming(sender: Page, receiver: Page, manifest: stri
         await ctx.resume();
         const destination = ctx.createMediaStreamDestination(),
           source = ctx.createBufferSource();
-        source.buffer = wav;
+        const padded = ctx.createBuffer(1, wav.length + 16000, 16000);
+        padded.copyToChannel(pcm, 0);
+        source.buffer = padded;
         source.connect(destination);
-        const start = ctx.currentTime + 0.4;
-        window.labSpeechEnd =
-          performance.timeOrigin +
-          performance.now() +
-          (start - ctx.currentTime + last / 16000) * 1000;
-        source.start(start);
+        window.addEventListener(
+          'lab-speak',
+          () => {
+            const start = ctx.currentTime + 0.1;
+            window.labSpeechEnd =
+              performance.timeOrigin +
+              performance.now() +
+              (start - ctx.currentTime + last / 16000) * 1000;
+            source.start(start);
+          },
+          { once: true },
+        );
         source.onended = () => setTimeout(() => void ctx.close(), 800);
         return destination.stream;
       };
@@ -79,9 +96,12 @@ export async function captionTiming(sender: Page, receiver: Page, manifest: stri
     }, data);
     if (!suitable) continue;
     await Promise.all([watch(sender, false), watch(receiver, true)]);
-    const response = sender.waitForResponse((r) => r.url().endsWith('/speech/transcribe'));
     await sender.getByRole('button', { name: 'Subtitrni boshlash' }).click();
-    const result = await response;
+    await sender.getByRole('status').filter({ hasText: 'Mikrofon tinglamoqda' }).waitFor();
+    const [result] = await Promise.all([
+      sender.waitForResponse((r) => r.url().endsWith('/speech/transcribe'), { timeout: 25000 }),
+      sender.evaluate(() => window.dispatchEvent(new Event('lab-speak'))),
+    ]);
     if (!result.ok()) throw Error('Worker failed in caption timing run');
     const transcript = await result.json();
     if (!transcript.text) throw Error('No transcript for timing trial');

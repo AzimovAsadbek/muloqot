@@ -29,3 +29,5 @@ A guest enters media explicitly and can enable either device separately. The joi
 ## Operating envelope
 
 Run one API process on local disk. WAL allows concurrent short reads, and immediate transactions serialize capacity checks and membership writes. Horizontal scaling requires a shared database and fan-out plus multi-instance admission and revocation. An SFU such as LiveKit reduces per-sender upload for larger groups. Load-test p95 response time, database write contention, TURN traffic and phone battery before raising the five-seat limit. [LiveKit deployment](https://docs.livekit.io/transport/self-hosting/deployment/)
+
+The first authenticated room sync restores an opted-in media call receive-only. The API can advertise multiple authenticated TURN transports. The measured mesh envelope and the decisions on media recovery and local speech are in the [technical audit](HARDENING_AUDIT.md) and [decision log](DECISION_LOG.md).
