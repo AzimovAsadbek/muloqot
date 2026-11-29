@@ -1,0 +1,76 @@
+name: muloqot-mesh-lab
+x-browser: &browser
+  image: muloqot-validation-tools:local
+  init: true
+  shm_size: 192m
+  volumes:
+    - .:/lab:ro
+  command: [sh, /lab/browser.sh]
+services:
+  app:
+    image: muloqot-hardening-app:candidate
+    environment:
+      APP_ORIGIN: https://room.test:8443
+      NODE_ENV: production
+      TRUST_PROXY: '1'
+      DATABASE_PATH: ':memory:'
+      TURN_URLS: turn:relay:3478?transport=udp,turn:relay:3478?transport=tcp
+      TURN_SECRET: ${LAB_TURN_SECRET:?Generate an ephemeral lab secret}
+    networks: [east, west]
+  gateway:
+    image: muloqot-hardening-gateway:candidate
+    volumes:
+      - ../../../infrastructure/nginx/https.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../../../infrastructure/nginx/proxy.inc:/etc/nginx/muloqot-proxy.inc:ro
+      - ${LAB_TLS_DIR:?Private lab certificate directory}:/etc/nginx/tls:ro
+    networks:
+      east: { aliases: [room.test] }
+      west: { aliases: [room.test] }
+    depends_on: [app]
+  relay:
+    image: muloqot-validation-tools:local
+    environment:
+      LAB_TURN_SECRET: ${LAB_TURN_SECRET:?}
+      LAB_UDP: ${LAB_UDP:-on}
+    volumes:
+      - .:/lab:ro
+    command: [sh, /lab/relay.sh]
+    networks:
+      east:
+        ipv4_address: 172.30.218.2
+      west: {}
+  p1:
+    <<: *browser
+    networks: [east]
+  p2:
+    <<: *browser
+    networks: [west]
+  p3:
+    <<: *browser
+    networks: [east]
+  p4:
+    <<: *browser
+    networks: [west]
+  p5:
+    <<: *browser
+    cap_add: [NET_ADMIN]
+    networks: [east]
+  runner:
+    image: muloqot-hardening-app:candidate
+    working_dir: /project
+    volumes:
+      - ../../../node_modules:/project/node_modules:ro
+      - ../../../package.json:/project/package.json:ro
+      - .:/project/tests/validation/relay:ro
+    command: [node, tests/validation/relay/measure.ts]
+    profiles: [measure]
+    networks: [east, west]
+networks:
+  east:
+    internal: true
+    ipam:
+      config: [{ subnet: 172.30.218.0/24 }]
+  west:
+    internal: true
+    ipam:
+      config: [{ subnet: 172.30.219.0/24 }]

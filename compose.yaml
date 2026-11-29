@@ -12,6 +12,7 @@ services:
       TRUST_PROXY: '1'
       SPEECH_URL: http://speech:8000
       TURN_URL: ${TURN_URL:-}
+      TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
     volumes:
       - rooms:/srv/data
@@ -25,7 +26,7 @@ services:
       - ./models:/models:ro
     tmpfs: [/tmp]
   gateway:
-    image: nginx:1.30-alpine
+    build: ./infrastructure/nginx
     depends_on:
       app:
         condition: service_healthy

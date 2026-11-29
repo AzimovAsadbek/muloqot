@@ -17,7 +17,7 @@ from pathlib import Path
 def words(text):
     text = unicodedata.normalize("NFKC", text).casefold()
     text = re.sub("[‘’ʻʼ`]", "'", text)
-    return re.findall(r"[^\W_]+(?:'[^\W_]*)?", text, re.UNICODE)
+    return re.findall(r"[^\W_]+(?:'[^\W_]+)*'?", text, re.UNICODE)
 
 
 def edits(reference, hypothesis):
@@ -77,6 +77,7 @@ def speech_smoke(base):
 def evaluate(base, manifest):
     total_words = total_errors = 0
     latencies = []
+    mismatches = review = auto_mismatch = empty = 0
     for line in manifest.read_text().splitlines():
         item = json.loads(line)
         audio = (manifest.parent / item["audio"]).read_bytes()
@@ -85,7 +86,15 @@ def evaluate(base, manifest):
         latencies.append(time.monotonic() - start)
         reference = words(item["reference"])
         total_words += len(reference)
-        total_errors += edits(reference, words(result["text"]))
+        errors = edits(reference, words(result["text"]))
+        total_errors += errors
+        mismatches += errors > 0
+        if not result["text"].strip():
+            empty += 1
+        elif result["confidence"] is None or result["confidence"] < 0.78:
+            review += 1
+        elif errors:
+            auto_mismatch += 1
     if not total_words:
         raise ValueError("Supply a manifest with reference words")
     print(
@@ -93,6 +102,11 @@ def evaluate(base, manifest):
             {
                 "utterances": len(latencies),
                 "reference_words": total_words,
+                "word_edits": total_errors,
+                "reference_mismatches": mismatches,
+                "empty": empty,
+                "review_prompts": review,
+                "automatic_reference_mismatches": auto_mismatch,
                 "wer": total_errors / total_words,
                 "p50_seconds": statistics.median(latencies),
                 "p95_seconds": sorted(latencies)[math.ceil(len(latencies) * 0.95) - 1],

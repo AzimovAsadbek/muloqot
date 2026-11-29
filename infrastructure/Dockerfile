@@ -1,4 +1,4 @@
-FROM node:24.21.0-alpine3.24 AS build
+FROM node:24.22.3-alpine3.24 AS build
 WORKDIR /srv
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
@@ -11,7 +11,9 @@ COPY packages packages
 COPY tsconfig.json .
 RUN npm run build && npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 
-FROM node:24.21.0-alpine3.24
+FROM alpine:3.24
+RUN apk upgrade --no-cache && apk add --no-cache libstdc++ ca-certificates && addgroup -g 1000 node && adduser -D -u 1000 -G node node
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
 WORKDIR /srv
 COPY --from=build /srv/node_modules node_modules
 COPY --from=build /srv/packages/contracts packages/contracts
