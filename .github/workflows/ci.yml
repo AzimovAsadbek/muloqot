@@ -1,0 +1,51 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.21.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: docker compose config --quiet && docker compose build app
+  speech:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.21.0
+          cache: npm
+      - run: python -m pip install ruff==0.17.6
+      - run: ruff check apps/ai && ruff format --check apps/ai
+      - run: python apps/ai/fetch_model.py
+      - run: docker build -t muloqot-speech:ci apps/ai
+      - run: docker run --rm -v "$PWD/apps/ai/test_service.py:/srv/ai/test_service.py:ro" muloqot-speech:ci python -m unittest -v test_service
+      - run: docker run -d --name speech -p 127.0.0.1:18641:8000 -v "$PWD/models:/models:ro" muloqot-speech:ci
+      - run: curl --fail --retry 12 --retry-connrefused --retry-all-errors --retry-delay 2 http://127.0.0.1:18641/health
+      - run: python apps/ai/evaluate.py --url http://127.0.0.1:18641 --smoke
+      - run: npm ci --ignore-scripts && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --grep 'Uzbek playback'
+        env:
+          TEST_SPEECH_URL: http://127.0.0.1:18641
