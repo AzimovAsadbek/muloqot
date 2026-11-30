@@ -15,6 +15,17 @@ const missing: Capabilities = { calls: false, transcription: false, synthesis: f
 
 import { ModeSelect } from './CommunicationMode';
 
+function BrandLogo() {
+  return (
+    <>
+      <img src="/brand/icon-192.png" width={40} height={40} alt="" />
+      <span>
+        Imkon <b>AI</b>
+      </span>
+    </>
+  );
+}
+
 function App() {
   const [mode, setMode] = useState<CommunicationMode>('text');
   const [path, setPath] = useState(location.pathname),
@@ -160,10 +171,7 @@ function App() {
             }}
             aria-label="Imkon AI bosh sahifasi"
           >
-            <img src="/mark.svg" width={37} height={37} alt="" />
-            <span>
-              Imkon <b>AI</b>
-            </span>
+            <BrandLogo />
           </a>
           <nav aria-label="Asosiy menyu">
             {!roomMatch && (
@@ -236,7 +244,9 @@ function App() {
         )}
       </div>
       <footer className="wrap">
-        <span>Imkon AI</span>
+        <span className="brand">
+          <BrandLogo />
+        </span>
         <span lang="en">Communication Without Barriers</span>
       </footer>
       {(modal === 'create' || modal === 'join') && (

@@ -198,17 +198,20 @@ nav,
 }
 .brand {
   text-decoration: none;
-  color: var(--ink);
+  color: #101828;
   display: inline-flex;
-  gap: 0.55rem;
-  font-weight: 800;
+  gap: 0.4rem;
+  font-weight: 780;
   font-size: 1.55rem;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
   min-height: 44px;
 }
 .brand b {
-  color: #417452;
+  color: #5146e5;
+  font-weight: 760;
   font-size: 0.68em;
+  letter-spacing: 0;
 }
 .header-inner nav {
   gap: 1.15rem;
@@ -452,14 +455,20 @@ small {
 footer {
   border-top: 1px solid var(--line);
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 1.45rem 0 2rem;
   color: var(--soft);
   font-size: 0.86rem;
 }
-footer span:first-child {
-  font-weight: 750;
+footer .brand {
+  min-height: 0;
+  font-size: 1.1rem;
+}
+footer .brand img {
+  width: 30px;
+  height: 30px;
 }
 .surface,
 .room-page {
