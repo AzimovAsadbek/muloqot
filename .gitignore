@@ -27,3 +27,6 @@ __pycache__/
 *.jsonl
 *.log
 .DS_Store
+*.npz
+*.pt
+*.safetensors
