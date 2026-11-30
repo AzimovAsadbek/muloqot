@@ -1,4 +1,4 @@
-# MULOQOT AI
+# Imkon AI
 
 Two classmates should be able to discuss an assignment when one prefers signing and the other prefers text. A family member who types slowly should be able to answer with a saved phrase, and the recipient should choose whether to hear it. The unit of success is a completed exchange between people with different preferences.
 

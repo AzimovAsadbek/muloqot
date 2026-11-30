@@ -1,4 +1,4 @@
-# Running and operating MULOQOT AI
+# Running and operating Imkon AI
 
 ## Development
 
@@ -17,6 +17,16 @@ docker compose -f compose.yaml -f compose.production.yaml up --build -d --wait
 ```
 
 The overlay replaces the loopback HTTP port with TLS, sets NODE_ENV=production and enables Secure cookies and HSTS. Audio/video is disabled in production if relay configuration is absent. For coturn, adapt [the example](../infrastructure/turnserver.conf.example) for its public address, realm, certificates, listening and relay ports. Restrict relay access to public peers using firewall rules that block private, special-use and operator network destinations. Limit relay bandwidth, monitor allocations and test from two independent networks. Advertise UDP and TCP together, for example `turn:relay.example.org:3478?transport=udp,turn:relay.example.org:3478?transport=tcp`. Add `turns:relay.example.org:443?transport=tcp` only when a dedicated listener and trusted certificate are active there. TURN_URLS takes precedence. The same shared secret must authenticate all advertised endpoints. Validate the selected relay protocol and received frames on each access network. The speech worker and API must remain private behind the gateway.
+
+## Existing HTTPS reverse proxy
+
+On a host that already terminates HTTPS, use `compose.host-proxy.yaml` with the base Compose file. Set `APP_ORIGIN` to the public HTTPS origin. The API listens on host loopback port 4068 (`APP_BIND_PORT` overrides it). The speech worker stays on the private Compose network.
+
+```sh
+docker compose -f compose.yaml -f compose.host-proxy.yaml up --build -d --wait
+```
+
+Forward the dedicated hostname to this loopback port. The front proxy must replace the forwarded client address using its verified client IP, pass the WebSocket upgrade headers, and disable access logging of room paths. Allow at least 330 KiB for audio requests and 75 seconds of idle time for WebSockets.
 
 ## Health and observability
 

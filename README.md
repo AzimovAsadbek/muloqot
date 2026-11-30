@@ -1,8 +1,8 @@
-# MULOQOT AI
+# Imkon AI
 
 **Communication Without Barriers**
 
-MULOQOT AI is an Uzbek-language communication platform for people who prefer different ways to take part in the same conversation. A guest can sign on camera, type a reply, build a sentence from quick phrases, or use locally hosted Uzbek speech. Each participant chooses their own caption size and spoken output.
+Imkon AI is an Uzbek-language communication platform for people who prefer different ways to take part in the same conversation. A guest can sign on camera, type a reply, build a sentence from quick phrases, or use locally hosted Uzbek speech. Each participant chooses their own caption size and spoken output.
 
 ## Run the complete pilot
 

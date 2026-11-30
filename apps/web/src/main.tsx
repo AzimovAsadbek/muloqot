@@ -155,11 +155,11 @@ function App() {
               e.preventDefault();
               go('/');
             }}
-            aria-label="Muloqot AI bosh sahifasi"
+            aria-label="Imkon AI bosh sahifasi"
           >
             <img src="/mark.svg" width={37} height={37} alt="" />
             <span>
-              Muloqot <b>AI</b>
+              Imkon <b>AI</b>
             </span>
           </a>
           <nav aria-label="Asosiy menyu">
@@ -233,7 +233,7 @@ function App() {
         )}
       </div>
       <footer className="wrap">
-        <span>Muloqot AI</span>
+        <span>Imkon AI</span>
         <span lang="en">Communication Without Barriers</span>
       </footer>
       {(modal === 'create' || modal === 'join') && (

@@ -100,6 +100,8 @@ test('two guests exchange, edit and remove messages with independent preferences
 test('narrow keyboard onboarding and WCAG checks for home, dialog and room', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/');
+  await expect(page).toHaveTitle('Imkon AI · Suhbat maydoni');
+  await expect(page.getByRole('link', { name: 'Imkon AI bosh sahifasi' })).toHaveText('Imkon AI');
   await accessible(page);
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Asosiy mazmunga o‘tish' })).toBeFocused();
