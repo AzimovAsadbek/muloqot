@@ -52,3 +52,5 @@ A separate synthetic control trained the small TCN to transcribe three ordered p
 | Temporal Transformer |      1,884 |                0.520 / 0.966 |
 
 Only the TCN in this timing table received synthetic training. The other forward passes measure execution cost with random initial weights. None of these timings includes camera capture, real-time alignment, translation into Uzbek, rendering or a user's comprehension. Native real-time dialogue and GPU throughput have no measured result.
+
+The private offline player was also opened in Chromium against the actual licensed recordings. It exposed all twelve selections, decoded and played the real source video, labeled a wrong predicted sentence, cleared the video for unmatched input and made zero HTTP requests. The generated player and original media stay outside Git.

@@ -15,3 +15,7 @@ The previous build exposed peer-to-peer sign-friendly video with no automatic si
 | P2                             | Compare causal CTC, gloss-free translation and more expressive rendering as annotation coverage improves.                      | Match against full-sentence retrieval and native human scoring on fixed independent data.                           |
 
 This revision adds private RGB/landmark preprocessing, sequence experiments, an explicit communication preference and a room path for separately approved sentence videos. No existing camera stream is connected to research. [Results](MODEL_EVALUATION_REPORT.md) · [Roadmap](DEVELOPMENT_ROADMAP.md)
+
+## Server verification
+
+The corrected application image ran on the existing server behind a loopback-only staging port with an in-memory database and no production TURN credentials. A private probe created two temporary guests, joined them to the same room, sent a message, checked its unavailable signed rendering, and closed the room and profiles. The staging instance reached the existing speech service. The public pilot continued serving on its existing port; a live room was present during the audit. No public traffic was switched to the experimental engine.

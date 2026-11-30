@@ -31,3 +31,5 @@ python research/signs/decode.py data/sign-research data/sign-research/az-ctc-v1.
 ```
 
 `python research/signs/align.py data/sign-research` converts the authors' inclusive frame ranges to half-open millisecond intervals using original video PTS, including variable cadence and the final frame duration. An independently reviewed speech interval on the same clock enables a per-sentence onset-lag estimate. Without speech bounds it returns null.
+
+To review both directions without a server, run `python research/signs/review.py data/sign-research data/sign-research/az-ctc-v1.npz` and open the generated review.html inside that private directory. Pick a recording to compare the source prompt, retrieval candidate and real neural gloss output. Enter a full original Azerbaijani sentence to play its corresponding signed recording. Unknown text yields an explicit unavailable result. Keep the player beside its originals on the authorized research machine. `node tests/validation/sign-review.mjs data/sign-research/review.html` verifies local playback and checks for outbound HTTP requests.
