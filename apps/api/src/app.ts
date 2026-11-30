@@ -11,6 +11,7 @@ import type { Settings } from './config.ts';
 import { Store, Fault, digest } from './store.ts';
 import { RoomEvents } from './realtime.ts';
 import { routes } from './rooms.ts';
+import { hasReviewedSigns, registerSigns } from './signs.ts';
 import { registerSpeech, speechStatus } from './speech.ts';
 
 export async function buildApp(config: Settings, logging = false) {
@@ -95,7 +96,11 @@ export async function buildApp(config: Settings, logging = false) {
   });
   await app.register(
     async (api) => {
-      api.get('/capabilities', async () => ({ ...(await speechStatus(config.speechUrl)), calls }));
+      api.get('/capabilities', async () => ({
+        ...(await speechStatus(config.speechUrl)),
+        calls,
+        reviewedSigns: await hasReviewedSigns(config.signDirectory),
+      }));
       api.get('/session', (req) => {
         try {
           return { guest: store.guest(req.cookies[cookie]) };
@@ -108,7 +113,7 @@ export async function buildApp(config: Settings, logging = false) {
         '/guests',
         { config: { rateLimit: { max: 25, timeWindow: '1 minute' } } },
         (req, reply) => {
-          const { name } = guestInput.parse(req.body);
+          const { name, mode } = guestInput.parse(req.body);
           try {
             const guest = store.guest(req.cookies[cookie]);
             return { guest };
@@ -125,7 +130,7 @@ export async function buildApp(config: Settings, logging = false) {
               id,
               name,
               digest(token),
-              JSON.stringify(defaults),
+              JSON.stringify({ ...defaults, mode }),
               now,
               now + seconds * 1000,
               now,
@@ -166,6 +171,7 @@ export async function buildApp(config: Settings, logging = false) {
         return reply.clearCookie(cookie, cookieOptions).code(204).send();
       });
       routes(api, store, events, cookie);
+      registerSigns(api, store, cookie, config.signDirectory);
       registerSpeech(api, store, cookie, config.speechUrl);
       api.get<{ Params: { id: string } }>('/rooms/:id/ice', (req) => {
         const guest = store.guest(req.cookies[cookie]);

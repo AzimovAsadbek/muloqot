@@ -1,0 +1,8 @@
+# Signing to Uzbek text and speech
+
+1. For a research recording, verify processing rights, retain original RGB, preserve PTS and extract face, hands and upper-body tracks. Use full-frame input or a reviewed interpreter crop.
+2. Feed a bounded chronological context into a causal temporal convolution. CTC supports multiple ordered tokens per utterance without requiring a fixed frame per sign. An explicit end-of-input closes the research turn. Local DTW compares entire trajectories against known sentence recordings as a diagnostic baseline.
+3. A future local semantic decoder must resolve nonmanual grammar, referents and discourse using paired local signing and Uzbek. Compare a gloss-mediated encoder/decoder with a direct video-to-text model. Unknown turns and low-confidence outputs require private review. The current cross-language models produce candidate source labels or glosses only.
+4. After a validated local model exists, show a private Uzbek draft with uncertainty, allow correction or repetition, and share only the confirmed text. Existing optional TTS can then speak that message using the recipient's preferences. No foreign predictions feed production TTS.
+
+Camera/microphone permission, consent to remote inference, consent to research storage and the choice to publish a turn are distinct. Release speech resources on cancel/disconnect and discard pending inference. A real target turn latency starts at the last signed frame and ends at stable text or audible output. Model forward time alone does not measure this. [Streaming contract](CONTINUOUS_SIGN_MODEL.md) · [Speech worker](AI_ARCHITECTURE.md)

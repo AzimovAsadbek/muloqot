@@ -1,0 +1,11 @@
+# Selecting the local signed variety
+
+The working spoken output is Uzbek (uz). The target signed variety still needs local validation. The internal BCP 47 private-use qualifier `sgn-UZ-x-pilot` identifies one pilot configuration. It makes no claim of standardization, regional equivalence, or mutual intelligibility with Russian, American or Azerbaijani Sign Language. Uzbekistan's policy explicitly names Uzbek sign language. [PQ-407](https://lex.uz/docs/-6248467)
+
+Invite Deaf community organizations to nominate paid or otherwise mutually agreed reviewers when resources and consent are available. Ask signers what they call their variety, which regions and conversational registers they use, and how fingerspelling, numbers, questions, negation, topic marking, locus and role shift vary. Work with a Deaf linguistic lead and an Uzbek interpreter. Obtain separate role and media permissions. Do not infer signing variety or identity from a face.
+
+Start with spontaneous paired tasks such as correcting an appointment time, asking a direction and declining a request. Independently paraphrase in Uzbek and back-sign for a second fluent reviewer. Record disagreements, acceptable variants and cases where gloss drops nonmanual meaning. Publish the variety description, inclusion criteria and decision record only after community review. The present team has no such endorsement.
+
+## Research informing the experiments
+
+Online continuous recognition work motivates causal context and separate interim/final metrics. SpaMo and Sign2GPT study visual-language alignment without gloss supervision. They require parallel language material and evaluation with people who understand the target variety. HandScribe studies translation and gloss generation. The Frontiers analysis calls attention to dataset-specific performance and generalization. No reported score transfers to this pilot. [Online recognition and translation](https://aclanthology.org/2024.emnlp-main.619/) · [SpaMo](https://aclanthology.org/2025.naacl-long.197/) · [Sign2GPT](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4ebba705ffdee81e0a638c99fe066ce2-Abstract-Conference.html) · [HandScribe](https://www.sciencedirect.com/science/article/pii/S107731422600041X) · [Dataset analysis](https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1743223/full)

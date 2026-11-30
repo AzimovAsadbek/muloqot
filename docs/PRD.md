@@ -22,7 +22,7 @@ These are hypotheses for recruitment. No user interviews have been conducted for
 | Must     | Uzbek speech input and output with fallbacks                                                            | Self-hosted audio yields real scored words and a playable WAV. Uncertain speech goes to its speaker for review.             |
 | Should   | Small group audio/video, QR, host controls, responsive layout                                           | Media publishes with permission. Full frames remain visible. A removed participant loses room access.                       |
 | Could    | More natural or multiple Uzbek voices, offline local inference, permanent accounts, Russian and English | Pilot performance and device testing determine investment.                                                                  |
-| Future   | Validated isolated signs, interpreter dispatch and organization administration                          | Community agreement, appropriate data rights, signer-independent evaluation and organization access design precede release. |
+| Future   | Validated continuous signing, interpreter dispatch and organization administration                      | Community agreement, appropriate data rights, signer-independent evaluation and organization access design precede release. |
 
 ## Differentiation and research
 
@@ -41,3 +41,7 @@ A free core for families could be cross-subsidized by organization hosting, supp
 ## Success measures
 
 Proposed pilot targets include at least 90% successful invitation joins, 80% of mixed-mode pairs completing a defined task unaided, and p95 time under two seconds from the end of a spoken utterance to visible text. These are targets. Record denominators, device and network conditions. Also measure setup completion, voluntary early exit, correction rate, WER, TTS time to first sound and a short user-reported ease score. Use separately consented, aggregate pilot observations. The product ships without tracking scripts.
+
+## Continuous signing milestone
+
+The intended two-person task alternates signed input with Uzbek speech, including correction, replay and abstention. The current room supports visual signing over WebRTC and, if an operator loads approved full sentences, recipient-initiated signed playback. The research worker is isolated. Native target validation gates any claim of a complete translator. [Product audit](PRODUCT_AUDIT.md) · [Product flow](DESIGN_SYSTEM.md) · [Release gates](MODEL_EVALUATION.md)

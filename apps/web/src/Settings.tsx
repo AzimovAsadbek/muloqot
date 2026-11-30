@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ModeSelect } from './CommunicationMode';
 import { Dialog, ErrorText } from './Dialog';
 import { api, explain } from './api';
 import type { Guest, Preferences } from '@muloqot/contracts';
@@ -55,6 +56,7 @@ export function Settings({
           Ismingiz
           <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={48} />
         </label>
+        <ModeSelect value={prefs.mode} change={(value) => change('mode', value)} />
         <fieldset>
           <legend>O‘qish va tinglash</legend>
           <label className="check">

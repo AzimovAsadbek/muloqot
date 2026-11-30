@@ -23,6 +23,8 @@ import type { Capabilities, Guest, Message, SendMessage } from '@muloqot/contrac
 import { api, explain } from './api';
 import { Dialog, ErrorText } from './Dialog';
 import { useRoom } from './useRoom';
+import { modeOptions } from './CommunicationMode';
+import { SignOutput } from './SignOutput';
 import { MediaPanel } from './MediaPanel';
 import { Captions } from './Captions';
 import { usePlayback } from './speech';
@@ -224,6 +226,9 @@ export function Room({
           </button>
         </div>
       </div>
+      <a className="how-link" href={'#' + modeOptions[guest.preferences.mode ?? 'text'].target}>
+        {modeOptions[guest.preferences.mode ?? 'text'].action}
+      </a>
       <ErrorText text={error || fault || playback.error} />
       <div className="room-grid">
         <div className="conversation">
@@ -243,7 +248,7 @@ export function Room({
               )}
             </section>
           )}
-          <section className="panel chat">
+          <section id="conversation-panel" tabIndex={-1} className="panel chat">
             <div className="panel-title">
               <MessageSquare />
               <h2>Suhbat</h2>
@@ -454,6 +459,12 @@ export function Room({
             members={state.members}
             send={send}
             channel={media}
+          />
+          <SignOutput
+            key={[id, last?.id, last?.editedAt].join('|')}
+            room={id}
+            message={last}
+            available={Boolean(caps.reviewedSigns)}
           />
           <Captions
             id={id}

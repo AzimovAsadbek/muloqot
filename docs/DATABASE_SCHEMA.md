@@ -12,3 +12,7 @@ The initial schema is in [001_rooms.sql](../apps/api/migrations/001_rooms.sql). 
 | schema_migrations | Migration filename primary key and applied time                                                                             | Persists across guest and room expiry.                                                                                                                                                                     |
 
 An expired room becomes inaccessible at its deadline. A sweep at startup and every 15 seconds removes expired rows and checkpoints the WAL. An offline volume is pruned at the next startup. Configure encrypted storage and exclude the temporary database from long-lived backups. Settings and personal phrases live in the guest row. Audio, video, ICE candidates and inference inputs have no database tables.
+
+## Communication preferences and research records
+
+The guest preferences JSON contains an optional-on-read communication mode. The default for an older row is text. It changes the navigation shortcut. Media and speech consent stay independent. No SQL migration is required. Catalog playback resolves a message by room, author expiry and message ID. The private sign dataset uses filesystem manifests with pseudonyms, source/duplicate groups, split assignments, consent references and artifact digests. No RGB, landmarks, identity key or checkpoint is stored in the room database. [Annotation fields](ANNOTATION_GUIDE.md)

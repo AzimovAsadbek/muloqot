@@ -1,15 +1,16 @@
 import { test, expect, chromium, type Browser, type Page } from '@playwright/test';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
 import { join as joinPath } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { buildApp } from '../../apps/api/src/app.ts';
 import { configuration } from '../../apps/api/src/config.ts';
 import { captionTiming } from '../validation/caption_timing';
 
-async function create(page: Page) {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Xona yaratish', exact: true }).click();
+async function create(page: Page, origin = '/') {
+  await page.goto(origin);
+  await page.getByRole('button', { name: 'Suhbatni boshlash', exact: true }).click();
   await page.getByLabel('Xona nomi').fill('Birga suhbat');
   await page.getByLabel('Ismingiz').fill('Mezbon');
   await page.getByRole('checkbox').check();
@@ -105,7 +106,7 @@ test('narrow keyboard onboarding and WCAG checks for home, dialog and room', asy
   await accessible(page);
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Asosiy mazmunga o‘tish' })).toBeFocused();
-  const createBtn = page.getByRole('button', { name: 'Xona yaratish', exact: true });
+  const createBtn = page.getByRole('button', { name: 'Suhbatni boshlash', exact: true });
   await createBtn.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Xona nomi')).toBeFocused();
@@ -568,6 +569,129 @@ test('touch layout preserves portrait signing frames and large captions in both 
     }
   } finally {
     await camera.close();
+    await app.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('sign preference starts a private room with a framing shortcut and honest translation status', async ({
+  page,
+}) => {
+  const cfg = { ...configuration({}), database: ':memory:' };
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  try {
+    await page.goto(cfg.origin);
+    await expect(
+      page.getByRole('heading', {
+        name: 'Muloqot qilish uchun bir xil tilda gapirish shart emas.',
+      }),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'Qanday ishlaydi?' }).click();
+    await expect(page.getByRole('heading', { name: 'Suhbat qanday ishlaydi?' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Suhbatni boshlash' }).click();
+    await page.getByLabel('Xona nomi').fill('Ishora sinovi');
+    await page.getByLabel('Ismingiz').fill('Sinovchi');
+    await page.getByLabel('Suhbatda qulay usulingiz').selectOption('sign');
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Xonani yaratish' }).click();
+    await expect(
+      page.getByRole('link', { name: 'Imo-ishora uchun kameraga o‘tish' }),
+    ).toHaveAttribute('href', '#camera-panel');
+    await expect(page.getByRole('region', { name: 'Imo-ishora tarjimasi' })).toContainText(
+      'tadqiqot bosqichida',
+    );
+    await expect(page.locator('video')).toHaveCount(0);
+  } finally {
+    await app.close();
+  }
+});
+
+test('a recipient can play a reviewed whole message and editing it clears the rendering', async ({
+  page,
+  browser,
+}) => {
+  // Generated color frames exercise a real decoder without recording a person.
+  await page.goto('/');
+  const bytes = Buffer.from(
+    await page.evaluate(async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d')!;
+      const stream = canvas.captureStream(10);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/mp4;codecs=vp9' });
+      const chunks: BlobPart[] = [];
+      const stopped = new Promise<void>((resolve) =>
+        recorder.addEventListener('stop', () => resolve(), { once: true }),
+      );
+      recorder.ondataavailable = (e) => chunks.push(e.data);
+      recorder.start();
+      for (const color of ['green', 'teal', 'blue']) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 64, 64);
+        await new Promise((resolve) => setTimeout(resolve, 120));
+      }
+      recorder.stop();
+      await stopped;
+      stream.getTracks().forEach((t) => t.stop());
+      return [...new Uint8Array(await new Blob(chunks).arrayBuffer())];
+    }),
+  );
+  const dir = await mkdtemp(joinPath(tmpdir(), 'imkon-reviewed-sign-'));
+  const cfg = { ...configuration({ SIGN_CATALOG_DIR: dir }), database: ':memory:' };
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  const receiver = await browser.newContext();
+  try {
+    await writeFile(joinPath(dir, 'fixture.mp4'), bytes);
+    await writeFile(
+      joinPath(dir, 'catalog.json'),
+      JSON.stringify({
+        version: 'ui-test',
+        language: 'sgn-UZ-x-pilot',
+        entries: [
+          {
+            id: 'fixture',
+            utterances: ['Sinov gapi.'],
+            file: 'fixture.mp4',
+            sha256: createHash('sha256').update(bytes).digest('hex'),
+            consentRef: 'generated-test',
+            displayLicenseRef: 'generated-test',
+            annotator: 'fixture-a',
+            nativeReviewer: 'fixture-b',
+            status: 'approved',
+          },
+        ],
+      }),
+    );
+    await create(page, cfg.origin);
+    await page.getByRole('button', { name: 'Taklif qilish' }).click();
+    const link = await page.getByLabel('Taklif havolasi', { exact: true }).inputValue();
+    await page.keyboard.press('Escape');
+    const other = await receiver.newPage();
+    await other.goto(link);
+    await other.getByLabel('Ismingiz').fill('Qabul qiluvchi');
+    await other.getByRole('checkbox').check();
+    await other.getByRole('button', { name: 'Xonaga kirish' }).click();
+    await page.getByLabel('Xabaringiz').fill('Sinov gapi.');
+    await page.getByRole('button', { name: 'Yuborish', exact: true }).click();
+    await other.getByRole('button', { name: 'So‘nggi xabarni imo-ishorada ko‘rish' }).click();
+    const video = other.getByLabel('Xabarning imo-ishoradagi tarjimasi');
+    await expect(video).toBeVisible();
+    await expect.poll(() => video.evaluate((el) => (el as HTMLVideoElement).videoWidth)).toBe(64);
+    await page.getByRole('button', { name: 'Tahrirlash: Sinov gapi.' }).click();
+    await page.getByLabel('Xabarni tahrirlash').fill('Boshqa gap.');
+    await page.getByRole('button', { name: 'Tahrirni saqlash' }).click();
+    await expect(video).toHaveCount(0);
+    await other.getByRole('button', { name: 'So‘nggi xabarni imo-ishorada ko‘rish' }).click();
+    await expect(
+      other
+        .getByRole('status')
+        .filter({ hasText: 'Bu gap uchun tekshirilgan video hozircha yo‘q.' }),
+    ).toBeVisible();
+  } finally {
+    await receiver.close();
     await app.close();
     await rm(dir, { recursive: true, force: true });
   }

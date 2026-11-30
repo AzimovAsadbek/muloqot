@@ -24,3 +24,11 @@ Accepted 30 November 2026. Locally hosted Vosk and eSpeak keep the existing priv
 ## ADR 004 · Size TURN reservations for the five-person room
 
 Accepted 30 November 2026. A full room has ten peer connections and twenty directed media paths. Candidate gathering across UDP, TCP, audio and video can temporarily require more allocations than the selected paths. The pilot budgets eighty allocations at 200,000 bytes/s each within a 16,000,000 bytes/s aggregate ceiling. This sizing restored the full room after the original reservation admitted only ten allocations. The private mesh lab reads the same limits from the operator example, and CI checks the quotas against the room cap. Revisit the budget when the supported room size, number of concurrent rooms, video quality or access network changes. [Public measurements](HARDENING_AUDIT.md#public-pilot) · [coturn configuration](https://github.com/coturn/coturn/blob/master/examples/etc/turnserver.conf)
+
+## ADR 005 · Preserve the pilot and isolate video research
+
+Accepted 30 November 2026. Keep the working React/Vite, Fastify, SQLite and WebRTC relay while testing continuous signing with a private Python worker. A Next.js/NestJS/PostgreSQL migration would change several verified production paths simultaneously. Reconsider PostgreSQL plus a shared event bus when multiple room processes or cross-machine availability become requirements. For five peer mesh endpoints measure CPU, battery, loss and TURN cost on actual phones. Compare an SFU with the same devices before a migration. Benchmark a dedicated GPU with consented sessions before any paid capacity decision.
+
+## ADR 006 · Use whole signed utterances and language-specific release gates
+
+Accepted 30 November 2026. Start with causal temporal recognition and ordered full-sentence retrieval on a cleared foreign corpus. Use independent locally reviewed complete recordings for any Uzbek signed output. Unknown meanings abstain, permission to display is separate from training, and historical target claims require a frozen signer-independent evaluation. This preserves negation, coarticulation and nonmanual grammar in supported clips and limits output coverage to the reviewed set. [Generation study](SIGN_GENERATION_RESEARCH.md)

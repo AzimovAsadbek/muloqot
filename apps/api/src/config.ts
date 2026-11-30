@@ -6,6 +6,7 @@ export interface Settings {
   database: string;
   production: boolean;
   speechUrl: string;
+  signDirectory: string;
   turnUrls: string[];
   turnSecret: string;
   trustProxy: boolean;
@@ -46,6 +47,7 @@ export function configuration(env = process.env): Settings {
     production,
     database: env.DATABASE_PATH || resolve('data/muloqot.sqlite'),
     speechUrl,
+    signDirectory: env.SIGN_CATALOG_DIR || '',
     turnUrls,
     turnSecret,
     trustProxy: env.TRUST_PROXY === '1',

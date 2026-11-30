@@ -10,3 +10,16 @@
 | Organizations            | Test staff access, branches, tenant boundaries, QR distribution, interpreter escalation and aggregate analytics with a willing partner.                                                             | Procurement, access model and willingness to pay validated before implementing an admin product.                                                             |
 
 The founding use case remains everyday communication between people. Institutional contracts and research partnerships should finance and improve that use case.
+
+## Continuous bidirectional development gates
+
+| Phase                 | Concrete next deliverable                                                                         | Decision to advance                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 1 · Audit             | Existing room and production capability inventory; regression suite.                              | Verified previous call, chat, speech and consent flows.                           |
+| 2 · Language/rights   | Deaf-led variety decision and per-source rights register.                                         | Local linguistic lead, signer permissions and producer grants documented.         |
+| 3 · Data              | Private original RGB, timestamped tracks, aligned meaning tiers and immutable splits.             | Reviewed local corpus, duplicate audit and held-out signers.                      |
+| 4 · Signing to speech | Compare causal CTC, retrieval and a gloss-free video/text encoder; add private target correction. | Native semantic evaluation, calibrated abstention and measured end-to-end timing. |
+| 5 · Speech to signing | Small reviewed full-sentence library; test exact meanings and withheld novel turns.               | Native comprehension and explicit display permission.                             |
+| 6 · Conversation      | Alternate two real users across supported turns.                                                  | Correct referents, interruption, cancellation, consent withdrawal and recovery.   |
+| 7 · Accessible UX     | Signer-led trials on keyboard, mobile devices and assistive technology.                           | Participants complete the tasks independently and can correct errors.             |
+| 8 · Operations        | Isolated deployment, deletion practice, realistic concurrent load, SFU and GPU cost comparison.   | Operating limits, fallback, rights decisions and human acceptance published.      |

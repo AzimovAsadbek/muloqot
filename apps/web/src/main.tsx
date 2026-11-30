@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, LockKeyhole, Settings2 } from 'lucide-react';
-import type { Capabilities, Guest, RoomSummary } from '@muloqot/contracts';
+import type { Capabilities, CommunicationMode, Guest, RoomSummary } from '@muloqot/contracts';
 import { api, explain, inviteCode } from './api';
 import { Dialog, ErrorText } from './Dialog';
 import { Home } from './Home';
@@ -13,7 +13,10 @@ const invited = location.pathname === '/join' ? inviteCode(location.href) : '';
 if (location.pathname === '/join' && location.hash) history.replaceState(null, '', '/join');
 const missing: Capabilities = { calls: false, transcription: false, synthesis: false };
 
+import { ModeSelect } from './CommunicationMode';
+
 function App() {
+  const [mode, setMode] = useState<CommunicationMode>('text');
   const [path, setPath] = useState(location.pathname),
     [guest, setGuest] = useState<Guest | null>(null),
     [loaded, setLoaded] = useState(false),
@@ -122,7 +125,7 @@ function App() {
     setBusy(true);
     try {
       if (!guest) {
-        const r = await api<{ guest: Guest }>('/guests', 'POST', { name, consent });
+        const r = await api<{ guest: Guest }>('/guests', 'POST', { name, consent, mode });
         setGuest(r.guest);
       }
       const r =
@@ -282,6 +285,7 @@ function App() {
                     placeholder="Suhbatda ko‘rinadigan ism"
                   />
                 </label>
+                <ModeSelect value={mode} change={setMode} />
                 <p className="hint">
                   Profil 12 soatgacha, xona va xabarlar 4 soatgacha saqlanadi. Kamera, mikrofon va
                   nutqni qayta ishlashni o‘zingiz yoqasiz.

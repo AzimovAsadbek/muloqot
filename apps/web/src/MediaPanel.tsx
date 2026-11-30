@@ -126,7 +126,7 @@ export function MediaPanel({
     }
   }
   return (
-    <section className="panel media-panel">
+    <section id="camera-panel" tabIndex={-1} className="panel media-panel">
       <div className="panel-title">
         <Video />
         <h2>Audio va video</h2>

@@ -14,3 +14,7 @@ The audited room cap is five for text. Five browser sessions exchanged generated
 | Future modes   | Organization administration, permanent accounts, interpreter dispatch and additional languages are planned.                                                                                                                                       | Buyer and participant interviews and a verified support model.                                                                                  |
 
 A synthetic speech smoke test validates the integration. It cannot establish accuracy, user satisfaction, sign recognition quality or suitability for high-stakes interpretation.
+
+## Sign translation research
+
+No project-approved Uzbek parallel sentence corpus, public clip library, local signer-independent score, human comprehension test or calibrated confidence threshold is available. The room cannot translate arbitrary signing to Uzbek or arbitrary Uzbek into natural signs. Full-utterance playback covers only separately approved exact messages. The foreign benchmark has three prompts and unknown signer independence. CTC and CPU timings do not certify spontaneous boundaries, mobile inference or production capacity. [Measured results](MODEL_EVALUATION_REPORT.md) · [Prioritized open issues](PRODUCT_AUDIT.md)

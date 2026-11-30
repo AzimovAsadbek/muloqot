@@ -9,9 +9,14 @@ export const CAPTION_THRESHOLD = 0.78;
 
 const name = z.string().trim().min(1).max(48);
 const body = z.string().trim().min(1).max(1000);
-export const guestInput = z.object({ name, consent: z.literal(true) }).strict();
+export const communicationMode = z.enum(['text', 'sign', 'speech', 'audio', 'captions']);
+export type CommunicationMode = z.infer<typeof communicationMode>;
+export const guestInput = z
+  .object({ name, consent: z.literal(true), mode: communicationMode.default('text') })
+  .strict();
 export const preferences = z
   .object({
+    mode: communicationMode.default('text'),
     largeText: z.boolean(),
     showCaptions: z.boolean(),
     autoRead: z.boolean(),
@@ -21,6 +26,7 @@ export const preferences = z
   })
   .strict();
 export const defaults: Preferences = {
+  mode: 'text',
   largeText: false,
   showCaptions: true,
   autoRead: false,
@@ -110,6 +116,7 @@ export type ServerEvent =
   | { type: 'peer-left'; id: string }
   | { type: 'signal'; from: string; signal: Signal };
 export interface Capabilities {
+  reviewedSigns?: boolean;
   transcription: boolean;
   synthesis: boolean;
   calls: boolean;

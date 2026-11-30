@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "environment": {
+    "cpu": "Intel Core i9-8950HK",
+    "os": "macOS 15.8.3",
+    "python": "3.11.18",
+    "source": "https://zenodo.org/records/14222948"
+  },
+  "real_signed_sentences": {
+    "model": "azsld-temporal-retrieval-v1",
+    "language": "Azerbaijani Sign Language (sgn-AZ-x-azsld)",
+    "system": "x86_64",
+    "clips_by_prompt": {
+      "1": 4,
+      "2": 4,
+      "3": 4
+    },
+    "recording_days": 8,
+    "original_bytes": 17278467,
+    "unique_source_hashes": 12,
+    "measured_video_formats": ["(1280, 960, 30.0, 'h264', 1, 0)", "(640, 480, 30.0, 'h264', 1, 0)"],
+    "timed_glosses": 38,
+    "source_frames": 1660,
+    "sampled_frames": 450,
+    "preprocessing_seconds": 30.8,
+    "sampled_frames_per_second": 14.61,
+    "part_presence": {
+      "face_present": 0.998,
+      "left_present": 0.336,
+      "right_present": 0.591
+    },
+    "correct_of_12": {
+      "rgb_mean": 5,
+      "rgb_dtw": 7,
+      "landmarks_mean": 6,
+      "landmarks_dtw": 4,
+      "fusion_mean": 6,
+      "fusion_dtw": 4
+    },
+    "fusion_dtw_median_ms": 15.37,
+    "fusion_dtw_p95_ms": 22.98,
+    "split": "leave each recording day out; signer identity not established; closed set, no abstention threshold calibrated"
+  },
+  "real_gloss_ctc": {
+    "data": "AzSLD; closed diagnostic; signer independence unknown",
+    "train_recordings": 5,
+    "test_recordings": 7,
+    "train_days": 5,
+    "test_days": 3,
+    "vocabulary_from_training": 5,
+    "test_gloss_tokens": 21,
+    "edit_errors": 18,
+    "gloss_error_rate": 0.8571,
+    "exact_sequences": 0,
+    "epochs": 160,
+    "peak_process_rss_mib": 229.6,
+    "all_streams_equal_offline": true,
+    "median_stream_cpu_ms": 9.233,
+    "total_seconds": 1.91
+  },
+  "hand_tracker_comparison": {
+    "recording": "az-diag-01",
+    "frames": 32,
+    "both_hands_holistic": 5,
+    "two_hands_standalone": 5,
+    "standalone_elapsed_s": 1.39,
+    "scope": "detection presence; no manual ground truth"
+  },
+  "procedural_control_and_forward_cost": {
+    "scope": "procedural motion symbols; no language accuracy",
+    "torch": "2.2.2",
+    "peak_process_rss_mib": 273.6,
+    "steps": 100,
+    "held_out_sequences": 40,
+    "exact_sequences": 40,
+    "prefix_max_difference": 0.0,
+    "forward_32_frames": {
+      "causal_tcn_ctc": {
+        "parameters": 4420,
+        "median_cpu_ms": 0.435,
+        "p95_cpu_ms": 1.278
+      },
+      "cnn_bilstm": {
+        "parameters": 4176,
+        "median_cpu_ms": 5.724,
+        "p95_cpu_ms": 9.948
+      },
+      "rgb_conv3d": {
+        "parameters": 1808,
+        "median_cpu_ms": 1.598,
+        "p95_cpu_ms": 2.189
+      },
+      "temporal_transformer": {
+        "parameters": 1884,
+        "median_cpu_ms": 0.52,
+        "p95_cpu_ms": 0.966
+      }
+    }
+  },
+  "target_uzbek": {
+    "approved_sentences": 0,
+    "native_evaluators": 0,
+    "translation_metrics": null
+  }
+}
