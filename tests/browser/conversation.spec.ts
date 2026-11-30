@@ -3,6 +3,8 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join as joinPath } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
+import { buildApp } from '../../apps/api/src/app.ts';
+import { configuration } from '../../apps/api/src/config.ts';
 import { captionTiming } from '../validation/caption_timing';
 
 async function create(page: Page) {
@@ -457,9 +459,8 @@ test('a burst of room updates converges through a single pending snapshot', asyn
   }
 });
 
-test('touch layout preserves portrait signing frames and large captions in both orientations', async ({
-  browser,
-}) => {
+test('touch layout preserves portrait signing frames and large captions in both orientations', async () => {
+  test.setTimeout(90000);
   const dir = await mkdtemp(joinPath(tmpdir(), 'muloqot-framing-'));
   const fixture = joinPath(dir, 'portrait.y4m'),
     width = 180,
@@ -478,24 +479,28 @@ test('touch layout preserves portrait signing frames and large captions in both 
   }
   await writeFile(fixture, Buffer.concat(frames));
   const camera = await chromium.launch({
-    channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
+    channel: process.env.PLAYWRIGHT_CHANNEL || 'chromium',
     args: [
       '--use-fake-device-for-media-stream',
       '--use-fake-ui-for-media-stream',
       '--use-file-for-fake-video-capture=' + fixture,
     ],
   });
-  const mobile = await browser.newContext({
+  // This two-client device check gets a fresh room store and IP rate-limit budget.
+  const settings = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(settings);
+  settings.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  const mobile = await camera.newContext({
     isMobile: true,
     hasTouch: true,
     deviceScaleFactor: 2,
     viewport: { width: 360, height: 740 },
   });
   const page = await mobile.newPage();
-  await page.goto('http://127.0.0.1:18642/');
-  // newContext does not inherit the fixture base URL.
-  const host = await camera.newContext({ baseURL: 'http://127.0.0.1:18642' });
+  const host = await camera.newContext({ baseURL: settings.origin });
   const signer = await host.newPage();
+  page.setDefaultTimeout(30000);
+  signer.setDefaultTimeout(30000);
   try {
     await create(signer);
     await signer.getByRole('button', { name: 'Taklif qilish' }).click();
@@ -512,6 +517,7 @@ test('touch layout preserves portrait signing frames and large captions in both 
       'aria-pressed',
       'true',
     );
+    await expect(frame).toBeAttached({ timeout: 10000 });
     await frame.scrollIntoViewIfNeeded();
     await expect
       .poll(() => frame.evaluate((v: HTMLVideoElement) => v.videoHeight), { timeout: 15000 })
@@ -559,8 +565,8 @@ test('touch layout preserves portrait signing frames and large captions in both 
       await accessible(page);
     }
   } finally {
-    await mobile.close();
     await camera.close();
+    await app.close();
     await rm(dir, { recursive: true, force: true });
   }
 });

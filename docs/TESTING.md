@@ -16,7 +16,7 @@ npm run test:e2e
 
 The API suite creates in-memory databases and one disposable on-disk migration fixture. It exercises missing consent, origin checks, session expiry, independent preferences, conflicting seat requests, invitation replacement, owner-only removal, author-only editing, idempotent sends, bounded history, erasure, closed sockets and repeated migrations. The WebSocket test binds a random loopback port.
 
-Playwright starts the built client and API on loopback port 18642 with a fresh in-memory store. Browser contexts represent independent guests. The suite checks live chat, editing, erasure, personal text size, moderation, QR generation, two-peer WebRTC video, keyboard focus, 320 CSS-pixel reflow and axe WCAG rules. Chrome can be selected with PLAYWRIGHT_CHANNEL=chrome when a system installation is available.
+Playwright starts the built client and API on loopback port 18642 with a fresh in-memory store. Browser contexts represent independent guests. The portrait-camera test starts its own API on a random loopback port so earlier journeys cannot consume its request budget. The suite checks live chat, editing, erasure, personal text size, moderation, QR generation, two-peer WebRTC video, keyboard focus, 320 CSS-pixel reflow and axe WCAG rules. Chrome can be selected with PLAYWRIGHT_CHANNEL=chrome when a system installation is available.
 
 ## Speech checks
 
