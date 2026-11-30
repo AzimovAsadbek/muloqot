@@ -1,0 +1,9 @@
+services:
+  app:
+    environment:
+      NODE_ENV: production
+      APP_ORIGIN: ${APP_ORIGIN:?Set the public HTTPS origin}
+    ports:
+      - '127.0.0.1:${APP_BIND_PORT:-4068}:3000'
+  gateway:
+    profiles: [bundled-gateway]

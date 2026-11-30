@@ -22,8 +22,14 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: docker compose config --quiet && docker compose build app gateway
+      - run: docker compose -f compose.yaml -f compose.host-proxy.yaml config --quiet
+        env:
+          APP_ORIGIN: https://pilot.example.invalid
   speech:
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
