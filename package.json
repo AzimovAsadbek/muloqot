@@ -20,7 +20,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test apps/api/test/*.test.ts",
+    "test": "node --test apps/api/test/*.test.ts tests/validation/relay/capacity.test.ts",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

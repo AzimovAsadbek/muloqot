@@ -34,6 +34,7 @@ services:
       LAB_UDP: ${LAB_UDP:-on}
     volumes:
       - .:/lab:ro
+      - ../../../infrastructure/turnserver.conf.example:/lab-turn-example.conf:ro
     command: [sh, /lab/relay.sh]
     networks:
       east:
@@ -69,7 +70,7 @@ networks:
   east:
     internal: true
     ipam:
-      config: [{ subnet: 172.30.218.0/24 }]
+      config: [{ subnet: 172.30.218.0/24, ip_range: 172.30.218.128/25 }]
   west:
     internal: true
     ipam:

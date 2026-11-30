@@ -4,6 +4,8 @@
 
 Imkon AI is an Uzbek-language communication platform for people who prefer different ways to take part in the same conversation. A guest can sign on camera, type a reply, build a sentence from quick phrases, or use locally hosted Uzbek speech. Each participant chooses their own caption size and spoken output.
 
+[Open the live pilot](https://imkon.terantrade.uz) · [Public deployment test results](docs/HARDENING_AUDIT.md#public-pilot)
+
 ## Run the complete pilot
 
 Use Docker with Compose v2 and Python 3.9 or newer. Run these commands from the repository root.

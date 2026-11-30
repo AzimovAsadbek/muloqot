@@ -30,6 +30,10 @@ Forward the dedicated hostname to this loopback port. The front proxy must repla
 
 ## Health and observability
 
+The public pilot uses the host proxy for HTTPS and WebSocket signaling. Media connects directly to the dedicated TURN endpoint over UDP or TCP on 3478, with UDP relay ports 49160–49260. The relay restricts a peer destination to its own media ports because every client uses relay-only ICE. The host's certificate renewal timer covers the site. [Public pilot](https://imkon.terantrade.uz) · [Acceptance results](HARDENING_AUDIT.md#public-pilot)
+
+Keep the allocation, port and bandwidth limits aligned when changing relay configuration. coturn reserves bandwidth per allocation. With both transports available, the pilot allows 80 reservations of 200,000 bytes/s from a 16,000,000 bytes/s total. Verify five guests exchanging media in both directions before advertising a different operating limit. [Operator example](../infrastructure/turnserver.conf.example) · [Capacity decision](DECISION_LOG.md#adr-004--size-turn-reservations-for-the-five-person-room)
+
 GET /healthz verifies the application and SQLite read path. GET /api/v1/capabilities reports both speech engines and media configuration. The worker’s /health is private. Monitor readiness, container restarts, free disk, CPU, memory, 429/5xx counts and speech-route duration. The API writes structured route-level logs without payloads or credentials. Keep operational logs short-lived and access-controlled. Capture-to-caption delay and conversation completion require separate, consented pilot measurements.
 
 ## Updates, retention and recovery

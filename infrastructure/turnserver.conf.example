@@ -7,6 +7,11 @@ listening-port=3478
 tls-listening-port=5349
 min-port=49160
 max-port=49260
+# Reservations are in bytes per second. Allow 80 allocations during ICE gathering.
+user-quota=20
+total-quota=80
+max-bps=200000
+bps-capacity=16000000
 # external-ip=<public-address>/<private-address>
 cert=/run/tls/fullchain.pem
 pkey=/run/tls/privkey.pem
