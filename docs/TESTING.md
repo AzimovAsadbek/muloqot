@@ -67,3 +67,7 @@ python -m unittest discover -s apps/ai -p test_evaluate.py
 ```
 
 The standard CI workflow runs the scorer’s regression tests. The licensed human recordings and blinded audio remain outside Git. The synthetic smoke check remains an integration test.
+
+## Sign research and playback
+
+Use Python 3.11 and the isolated dependencies and commands in the [pipeline guide](DATASET_PIPELINE.md). Run `python -m unittest discover -s research/signs` for corpus integrity, rights, grouped splits, timestamps, missing landmark tracks, private streaming windows and synthetic decoder fixtures. Real foreign measurements and synthetic controls have distinct denominators. The application tests cover exact-match normalization, membership, edits, ambiguous aliases, missing rights, withdrawal and a changed media digest. Playwright covers mode selection, visible research status and use without capture. [Evaluation report](MODEL_EVALUATION_REPORT.md)

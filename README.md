@@ -67,3 +67,7 @@ Five browsers passed the text-room workflow and could exchange relayed media. Fi
 ## Contributing
 
 Use a feature branch and a focused commit for each verified change. Run `npm run format:check`, `npm run lint`, `npm run build`, `npm test` and the relevant browser and speech checks before proposing a merge. Keep tokens, recordings, model weights and conversation data outside Git. The repository owner has not selected a license for the application source. Dependencies and speech models have their own licenses.
+
+## Continuous sign translation research
+
+The live pilot supports sign-friendly video, Uzbek captions, text and speech. This repository also contains an isolated continuous signing experiment and a room renderer for explicitly approved complete signed sentences. Open-ended translation of the local signed variety is in research. Start with the [product audit](docs/PRODUCT_AUDIT.md), [measured results](docs/MODEL_EVALUATION_REPORT.md) and the [reproducible data pipeline](docs/DATASET_PIPELINE.md).

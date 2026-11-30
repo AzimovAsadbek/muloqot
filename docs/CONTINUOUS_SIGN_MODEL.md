@@ -1,0 +1,9 @@
+# Continuous temporal model
+
+The experiment uses source-timestamped sequences. The comparative RGB stream pools each frame; the landmark stream includes selected facial, body and hand positions, centered at the shoulders with visibility masks. Fusion retains both. Sizes and thresholds belong to the experiment, and wrist paths alone cannot distinguish all meanings. The full face mesh and original RGB remain available for error analysis.
+
+The retrieval diagnostic supplies 16-frame windows every 8 samples (about 2 s and 1 s at 8 fps). Private partials include session ID, sequence position, relative timestamp, language and model version. Distance is uncalibrated, so confidence is null. Whole-clip matching uses the complete sequence. The CTC implementation recomputes at most six past feature vectors per chunk, emits only fresh logits and carries the previous blank/token across chunks. It detects gaps, rejects chunks over 32 frames and clears state on cancellation. Reconnect with a new stream.
+
+Current sentence boundaries are authored clip ends or explicit user action. Natural pauses and large movements are unreliable linguistic boundaries. Evaluate learned boundary prediction with manually aligned intervals and stable multi-window evidence, including pauses within a phrase and back-to-back turns. Never silently finalize a sentence by dropping overloaded frames. The local frame buffer paces by source PTS, halves the sample rate when half full and invalidates a turn on overflow or discontinuity. Integrating that contract with a network worker, native target decoding and automatic boundary detection are open work.
+
+Run `python research/signs/neural.py` for a seeded procedural multi-token CTC control and CPU architecture timings. Run `python research/signs/gloss_benchmark.py data/sign-research` for a separate real foreign gloss experiment after extraction. [Reproduction](DATASET_PIPELINE.md) · [Measurements](MODEL_EVALUATION_REPORT.md)

@@ -15,3 +15,7 @@ The consolidated personal-data law covers consent, confidentiality, deletion, da
 Before a public pilot, identify the controller and processors, hosting and relay locations, lawful basis, accessible consent and deletion procedures, age policy, operator contact and incident response. Native signers' research recordings need a separate agreement, restricted storage and deletion process. The reference deployment uses no commercial speech provider or sign recording. For medical or legal conversations, establish an accessible human-interpreter pathway with the relevant organization.
 
 The post-MVP review includes expiry, cross-tab consent, in-flight speech, cookie and relay evidence, along with image findings and residual risk. [Security findings](SECURITY_FINDINGS.md)
+
+## Sign media
+
+Do not treat permission for a call as permission to train a model on its video. There is no room-to-dataset code path. All research data and biometric-like representations stay in a restricted directory. The versioned export rejects missing grants, withdrawals and split collisions. Keep rights evidence and identities separately. The optional catalog is operator-controlled and read-only. The server checks a current room message, active member, author expiry, approved entry and digest before returning private bytes. Withdrawal removes future access. [Rights decisions](DATASET_LICENSE_AUDIT.md)
