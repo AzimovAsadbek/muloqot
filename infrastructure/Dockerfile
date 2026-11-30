@@ -22,7 +22,9 @@ COPY --from=build /srv/apps/api/src apps/api/src
 COPY --from=build /srv/apps/api/migrations apps/api/migrations
 COPY --from=build /srv/apps/web/dist apps/web/dist
 COPY package.json .
-RUN mkdir -p data && chown node:node data
+# Private source checkouts can arrive as 0700/0600. The non-root server must read
+# its own code; ownership and write access stay with the image builder.
+RUN chmod -R a+rX,go-w apps packages && chmod 0644 package.json && mkdir -p data && chown node:node data
 USER node
 ENV HOST=0.0.0.0 PORT=3000 DATABASE_PATH=/srv/data/muloqot.sqlite
 EXPOSE 3000
