@@ -2,15 +2,8 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import type {
-  Guest,
-  Member,
-  Message,
-  Preferences,
-  RoomState,
-  RoomSummary,
-} from '@muloqot/contracts';
-import { HISTORY_LIMIT } from '@muloqot/contracts';
+import { HISTORY_LIMIT, preferences } from '@muloqot/contracts';
+import type { Guest, Member, Message, RoomState, RoomSummary } from '@muloqot/contracts';
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export class Fault extends Error {
@@ -72,7 +65,7 @@ export class Store {
         Date.now(),
       );
     if (!row) throw new Fault(401, 'guest_required');
-    return { ...row, preferences: JSON.parse(row.preferences) as Preferences };
+    return { ...row, preferences: preferences.parse(JSON.parse(row.preferences)) };
   }
   lists(guestId: string, roomId?: string): RoomSummary[] {
     return this.all<RoomSummary>(

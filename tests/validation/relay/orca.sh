@@ -42,7 +42,7 @@ tab_to() {
   echo "Missing spoken focus: $1" >&2
   return 1
 }
-tab_to 'Xona yaratish'
+tab_to 'Suhbatni boshlash'
 key Return
 sleep 1
 key shift+Tab
@@ -51,7 +51,7 @@ sleep 1
 xdotool type --delay 85 'Orca sinovi'
 key Tab
 xdotool type --delay 85 'Mehmon'
-key Tab
+tab_to 'roziman'
 key space
 key Tab
 key Return
@@ -73,7 +73,7 @@ wait "$peer"
 spoken 'Sinovchi. Xabar yetib keldi'
 kill -TERM "$orca_pid"
 wait "$orca_pid" || true
-for label in 'Xona yaratish' 'Xona nomi' 'Ismingiz' 'roziman' 'Orca sinovi' 'Ulangan' 'Xabaringiz' 'Sinovchi. Xabar yetib keldi'; do
+for label in 'Suhbatni boshlash' 'Xona nomi' 'Ismingiz' 'roziman' 'Orca sinovi' 'Ulangan' 'Xabaringiz' 'Sinovchi. Xabar yetib keldi'; do
   if grep -F 'SPEECH OUTPUT:' /tmp/orca.trace | grep -Fqi "$label"; then
     printf 'Orca output confirmed: %s\n' "$label"
   fi

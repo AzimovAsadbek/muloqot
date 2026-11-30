@@ -328,3 +328,68 @@ test('a preference update reaches only sockets of the same guest', async (t) => 
   assert.deepEqual([...new Set(own.profiles)], [host.id]);
   assert.deepEqual(other.profiles, [member.id]);
 });
+
+test('reviewed sign video matches the entire room message and respects withdrawal and edits', async (t) => {
+  const { writeFileSync } = await import('node:fs');
+  const { createHash } = await import('node:crypto');
+  const dir = mkdtempSync(join(tmpdir(), 'imkon-sign-test-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const bytes = Buffer.from('test-only media fixture');
+  const clip = {
+    id: 'test-1',
+    file: 'test-1.mp4',
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    utterances: ['Bu to‘g‘rimi?'],
+    annotator: 'fixture-annotator',
+    nativeReviewer: 'fixture-reviewer',
+    displayLicenseRef: 'test-only',
+    consentRef: 'test-only',
+    status: 'approved',
+  };
+  const catalog = (entries: (typeof clip)[]) =>
+    writeFileSync(
+      join(dir, 'catalog.json'),
+      JSON.stringify({ version: 'fixture', language: 'sgn-UZ-x-pilot', entries }),
+    );
+  writeFileSync(join(dir, clip.file), bytes);
+  catalog([clip]);
+  const { call, host, guest, roomPath } = await setup(t, { SIGN_CATALOG_DIR: dir });
+  const outsider = await guest();
+  assert.equal((await call('GET', '/capabilities')).json().reviewedSigns, true);
+  const sent = await call('POST', roomPath + '/messages', host.cookie, {
+    clientId: randomUUID(),
+    kind: 'text',
+    body: "Bu to'g'rimi?",
+  });
+  const message = roomPath + '/messages/' + sent.json().id;
+  const match = message + '/sign',
+    media = match + '/' + clip.id;
+  assert.equal((await call('GET', match, host.cookie)).json().status, 'reviewed');
+  assert.equal((await call('GET', media, host.cookie)).body, bytes.toString());
+  assert.equal((await call('GET', media, outsider.cookie)).statusCode, 404);
+  await call('PATCH', message, host.cookie, { body: 'Bu to‘g‘ri.' });
+  assert.equal((await call('GET', match, host.cookie)).json().status, 'unavailable');
+  assert.equal((await call('GET', media, host.cookie)).statusCode, 404);
+  await call('PATCH', message, host.cookie, { body: 'Bu to‘g‘rimi?' });
+  writeFileSync(join(dir, clip.file), 'changed');
+  assert.equal((await call('GET', media, host.cookie)).statusCode, 404);
+  catalog([{ ...clip, status: 'withdrawn' }]);
+  assert.equal((await call('GET', media, host.cookie)).statusCode, 404);
+  catalog([clip, { ...clip, id: 'another' }]);
+  assert.equal((await call('GET', match, host.cookie)).json().status, 'unavailable');
+  catalog([{ ...clip, nativeReviewer: clip.annotator }]);
+  assert.equal((await call('GET', '/capabilities')).json().reviewedSigns, false);
+});
+
+test('a stored pilot guest and a legacy preference update keep a valid default mode', async (t) => {
+  const { store, call, host } = await setup(t);
+  const { mode, ...legacy } = defaults;
+  assert.equal(mode, 'text');
+  store.run('UPDATE guests SET preferences=? WHERE id=?', JSON.stringify(legacy), host.id);
+  assert.equal((await call('GET', '/session', host.cookie)).json().guest.preferences.mode, 'text');
+  assert.equal(
+    (await call('PATCH', '/me', host.cookie, { name: 'Mehmon', preferences: legacy })).json().guest
+      .preferences.mode,
+    'text',
+  );
+});

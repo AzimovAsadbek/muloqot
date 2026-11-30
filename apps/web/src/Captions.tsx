@@ -125,7 +125,7 @@ export function Captions({
     }
   }
   return (
-    <section className="panel">
+    <section id="speech-panel" tabIndex={-1} className="panel">
       <div className="panel-title">
         <AudioLines />
         <h2>Nutqdan subtitr</h2>

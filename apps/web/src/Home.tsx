@@ -29,17 +29,20 @@ export function Home({
       <section className="hero">
         <div className="hero-copy">
           <h1 tabIndex={-1}>
-            O‘z usulingizda <em>muloqot qiling.</em>
+            Muloqot qilish uchun <em>bir xil tilda gapirish shart emas.</em>
           </h1>
           <p>
-            Yozing, gapiring yoki kamerada imo-ishora qiling. Yaqinlaringiz bilan bitta suhbatda,
-            o‘zingizga qulay shaklda qatnashing.
+            Bitta xonada imo-ishora, ovoz va matn orqali suhbatlashing. Erkin imo-ishorani o‘zbekcha
+            nutqqa va nutqni imo-ishoraga avtomatik tarjima qilish ustida ishlayapmiz.
           </p>
           <div className="actions">
             <button className="primary" onClick={create}>
               <Plus />
-              Xona yaratish
+              Suhbatni boshlash
             </button>
+            <a className="how-link" href="#imkoniyatlar">
+              Qanday ishlaydi?
+            </a>
             <button onClick={join}>
               <Link2 />
               Xonaga qo‘shilish
@@ -98,7 +101,7 @@ export function Home({
       )}
       <section className="ways" id="imkoniyatlar">
         <div className="section-title">
-          <h2>Suhbatda nimalar mumkin?</h2>
+          <h2 tabIndex={-1}>Suhbat qanday ishlaydi?</h2>
           <ArrowDownLeft aria-hidden="true" />
         </div>
         <div className="ways-grid">
