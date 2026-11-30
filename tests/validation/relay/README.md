@@ -4,6 +4,8 @@ These services run in a separate Compose project. Its two internal subnets have 
 
 From the repository root, run npm ci with Node 24 and use Docker Compose. Generate a one-day certificate and ephemeral secret outside the repository.
 
+The relay reads its allocation quotas, per-session and aggregate bandwidth limits, and media port range from the operator's example. Run `npm test` to check that these limits can admit the full room. The browser run below verifies selected candidate pairs and media delivery with the same limits.
+
 ```sh
 lab=$(mktemp -d)
 mkdir -m 700 "$lab/tls"

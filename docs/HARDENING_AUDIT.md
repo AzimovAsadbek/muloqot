@@ -1,6 +1,23 @@
 # Post-MVP technical audit · 30 November 2026
 
-The product still admits five guests. **Five is the verified text-room capacity. The maximum reliable mobile video-call size is unknown.** The original pilot passed its six API and five browser journeys before the changes. This review added real relay traffic, packet interruption, accessibility testing, human-recorded speech evaluation and local image scans. The tests used a private copy of the application. No production rooms, accounts, devices or participants were used.
+The product admits five guests. **Five is the verified text-room capacity. The maximum reliable mobile video-call size is unknown.** The original pilot passed its six API and five browser journeys before the changes. The initial audit used a private copy for relay traffic, packet interruption, accessibility testing, human-recorded speech evaluation and image scans. The deployment check below used temporary test guests on the public pilot.
+
+## Public pilot
+
+On 30 November 2026 the Imkon AI site served the room application over HTTPS, with WebSocket signaling and a dedicated IPv4 TURN relay on UDP and TCP port 3478. Two independent browser sessions created and joined a room by invitation, exchanged a message and received each other's generated audio and video on each transport. After going offline and reopening the room, the guest received a message sent during the interruption. The public API refused synthesis before speech consent. After consent, it returned a WAV file and transcribed a synthetic Uzbek utterance. [Open the pilot](https://imkon.terantrade.uz)
+
+The first public five-person UDP call connected six of twenty directed audio/video paths. Chromium reported TURN error 486 during allocation. The relay reserved up to 1,600,000 bytes/s per allocation from a 16,000,000 bytes/s budget. We reduced the per-allocation reservation to 200,000 bytes/s. The total bandwidth budget and published ports stayed the same.
+
+| Public test with five browser sessions  | Directed paths with advancing audio and decoded video | Lowest video fps | Highest sampled ICE RTT | Chat visible to all |
+| --------------------------------------- | ----------------------------------------------------: | ---------------: | ----------------------: | ------------------: |
+| Both TURN URLs advertised, UDP selected |                                                 20/20 |               20 |                  368 ms |              4.36 s |
+| TCP only                                |                                                 20/20 |               20 |                  351 ms |              1.84 s |
+
+Each media sample lasted six seconds after all paths connected. All five browser sessions shared one computer and access network, and used generated media. Chat timings include browser automation overhead. The short tests establish connectivity on this route. Sustained calls on physical phones, carrier handover, signing comprehension, TURN/TLS on port 443 and native-speaker speech quality remain open. [Field protocol](FIELD_VALIDATION.md)
+
+A separate two-person call placed one browser on a workstation and one in a disposable browser on the deployment host. Both joined through the public site and exchanged generated audio and video in both directions. With UDP, the slowest direction decoded 14 fps and the highest sampled ICE RTT was 171 ms. With TCP, those figures were 9 fps and 158 ms. The cloud browser had a 1.25 CPU limit. The five-process private lab also delivered 20/20 paths in each of three eight-second windows using the published quotas. Its busiest browser averaged 123.5% of one CPU core over a window, and peak sampled browser memory was 470.4 MiB.
+
+At a 320-pixel viewport on the live site, the first Tab focused the skip link. Using only the keyboard, the guest opened the room creation dialog, gave consent and sent a message. The room fit without horizontal scrolling. The axe WCAG A/AA checks reported zero violations on the home page, the dialog and the populated room. Field testing with VoiceOver, TalkBack and Deaf participants remains open.
 
 ## Media and interruptions
 
