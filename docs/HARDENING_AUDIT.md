@@ -15,6 +15,10 @@ The first public five-person UDP call connected six of twenty directed audio/vid
 
 Each media sample lasted six seconds after all paths connected. All five browser sessions shared one computer and access network, and used generated media. Chat timings include browser automation overhead. The short tests establish connectivity on this route. Sustained calls on physical phones, carrier handover, signing comprehension, TURN/TLS on port 443 and native-speaker speech quality remain open. [Field protocol](FIELD_VALIDATION.md)
 
+A separate two-person call placed one browser on a workstation and one in a disposable browser on the deployment host. Both joined through the public site and exchanged generated audio and video in both directions. With UDP, the slowest direction decoded 14 fps and the highest sampled ICE RTT was 171 ms. With TCP, those figures were 9 fps and 158 ms. The cloud browser had a 1.25 CPU limit. The five-process private lab also delivered 20/20 paths in each of three eight-second windows using the published quotas. Its busiest browser averaged 123.5% of one CPU core over a window, and peak sampled browser memory was 470.4 MiB.
+
+At a 320-pixel viewport on the live site, the first Tab focused the skip link. Using only the keyboard, the guest opened the room creation dialog, gave consent and sent a message. The room fit without horizontal scrolling. The axe WCAG A/AA checks reported zero violations on the home page, the dialog and the populated room. Field testing with VoiceOver, TalkBack and Deaf participants remains open.
+
 ## Media and interruptions
 
 Each participant sends to and receives from the other participants. At five this means ten peer connections across the room, four outbound audio/video copies per sender, and 20 directed audio/video paths. TURN changes reachability. It does not remove the mesh upload, encoding or decoding costs.
