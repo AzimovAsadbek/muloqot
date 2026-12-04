@@ -2,9 +2,9 @@
 
 ## Speech in the room
 
-The speaker explicitly enables processing, then starts their own microphone. An AudioWorklet segments mono 16 kHz PCM on pauses or after six seconds. The browser sends ordered WAV clips through the membership-checked API to the private FastAPI worker. Up to two clips wait in the browser. Congestion produces a visible request to repeat. Each Vosk recognizer belongs to one utterance. Speaker attribution comes from the authenticated participant supplying that microphone.
+The speaker grants transcription permission for their own voice and explicitly starts the microphone. The AudioWorklet sends a single utterance in mono 16 kHz PCM. Once the utterance is ready the browser releases the microphone and requests recognition. The private worker returns text and the lowest available word confidence. Every nonempty result stays in the author's review form until they approve the exact text. Silence offers another turn. Recognition produces utterance-final text and can omit punctuation.
 
-The worker returns text and the lowest available word confidence. Below 0.78, or with no score, the speaker receives an editable draft and capture pauses. High-scoring text is shared and remains editable by its author. Silence produces a prompt to repeat. The threshold is a pilot configuration, pending calibration on held-out speakers. This release has utterance-final captions and no streaming partial hypotheses. Vosk output can omit punctuation.
+Private draft text lives in the browser. The room API stores a session-keyed verification tag and a revision until approval or expiry. A shared phone uses a separate single-turn voice grant and keeps even approved text out of the room store. The user explicitly chooses whether to play the displayed sentence aloud. [Interaction and data contracts](API_DOCUMENTATION.md)
 
 Synthesis accepts 1–1,000 characters and a speed multiplier of 0.7–1.4. eSpeak NG produces mono Uzbek WAV with one synthetic voice. A person can preview a typed draft, play a message, or opt into spoken delivery. Speech runs on the operator's host, including when the device has no Uzbek voice. eSpeak's intelligibility and naturalness need listener evaluation. [eSpeak NG languages](https://github.com/espeak-ng/espeak-ng/blob/master/docs/languages.md)
 
@@ -18,7 +18,7 @@ The model installer verifies the published archive against the project’s recor
 
 ## Evaluation
 
-The synthetic round-trip exercises synthesis, resampling, recognition and confidence reporting. One run for “Salom. Bugun havo yaxshi.” yielded “salom bugun ayama” at 0.56, below the review threshold. Synthetic speech is an integration fixture. Pilot WER, caption delay, listener comprehension and accent or noise effects require recordings from consenting people.
+The synthetic round-trip exercises synthesis, resampling, recognition and confidence reporting. One run for “Salom. Bugun havo yaxshi.” yielded “salom bugun ayama” at 0.56. Every nonempty result requires author review. The corpus scorer reports word errors, empty results and confidence bands separately. Field WER, listener comprehension and human corrections require sessions with consenting people.
 
 Evaluate speaker-disjoint clips stratified by dialect, speaking rate, background noise and device. Include silence, overlap, names and numbers. For each slice, run the local manifest tool and record normalized aggregate word edits divided by reference words, p50/p95 inference duration, rejection and correction rates. Measure capture-to-display separately in the browser. Have Uzbek listeners transcribe synthesized phrases blindly and score naturalness. Keep raw manifests and audio outside Git.
 

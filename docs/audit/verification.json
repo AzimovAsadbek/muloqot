@@ -1,0 +1,346 @@
+{
+  "reviewDateTashkent": "2026-12-05",
+  "owner": "QA and release engineering",
+  "scope": "Local audit snapshot; inspected container candidates are not identified as the running production images.",
+  "officialMain": "dfaf031a98057519c167beb3f6128d62b7e23667",
+  "worktreeBase": "9adb0d9ceb5bd51c296d28503b25e7149f324ecb",
+  "workingSource": {
+    "fileCount": 126,
+    "sha256PathNulRawFileDigestSortedByPath": "1560d8d10ab79a5ffa10d69b6345edaf92afc093d466c348e6608a7fb36bbc7c",
+    "lockfileSha256": "abdb9fb2c56389972b1a583a2d9b85f7368ac56a704b74b229e6cf94f9e30eb7",
+    "v22MarkdownSha256": "2b372175bbc8eab0ddc003ec9f1c3606fc6f57673e40f6fdbcebcf172f3aa30c"
+  },
+  "checks": {
+    "buildIncludingTypecheck": "pass",
+    "eslint": "pass",
+    "nodeIntegrationAndTurn": {
+      "pass": 13,
+      "fail": 0
+    },
+    "speechScoring": {
+      "pass": 2,
+      "fail": 0
+    },
+    "workerWavValidation": {
+      "pass": 2,
+      "fail": 0
+    },
+    "signResearch": {
+      "pass": 11,
+      "fail": 0
+    },
+    "browserWorkerOff": {
+      "pass": 13,
+      "fail": 1,
+      "skip": 1
+    },
+    "browserLocalWorkerOn": {
+      "pass": 14,
+      "fail": 1,
+      "skip": 0
+    },
+    "dialogOnlyThreeRepeats": {
+      "pass": 1,
+      "fail": 2
+    },
+    "dialogIsolatedProbe": [
+      {
+        "motion": "default",
+        "onFocusOpacity": 0.346532,
+        "settledOpacity": 1,
+        "onFocusAxeViolations": 0,
+        "settledAxeViolations": 0
+      },
+      {
+        "motion": "reduce",
+        "onFocusOpacity": 1,
+        "settledOpacity": 1,
+        "onFocusAxeViolations": 0,
+        "settledAxeViolations": 0
+      }
+    ],
+    "localGet": {
+      "/": 200,
+      "/join": 200,
+      "/yonma-yon": 404
+    },
+    "publicReadOnly": {
+      "/healthz": {
+        "status": "ok"
+      },
+      "/api/v1/capabilities": {
+        "transcription": true,
+        "synthesis": true,
+        "calls": true
+      }
+    },
+    "npmAuditAllAdvisoryCount": 0,
+    "npmAuditOmitDevAdvisoryCount": 0,
+    "composeRendered": ["base", "base + host proxy", "base + HTTPS"],
+    "sqliteLocalRestartAndCleanRestore": {
+      "reopenedDbMessagesAfterReplay": 1,
+      "emptyUserTablesInCleanDb": 5,
+      "oldSessionValidInCleanDb": false,
+      "newDbHealthStatus": 200,
+      "scope": "Current schema and synthetic fixtures only"
+    }
+  },
+  "scanner": {
+    "name": "Trivy",
+    "version": "0.76.2",
+    "databaseUpdatedUTC": "2026-12-04T13:10:37.247877461Z",
+    "kind": "OS and language package advisories from image archives",
+    "images": {
+      "app": {
+        "tag": "muloqot-hardening-app:candidate",
+        "configDigest": "sha256:79ec144eb0d50489ccb51b20cf1eff922aca3c4668c0284bd5c41db2fa9e8c13",
+        "architecture": "amd64",
+        "os": {
+          "Family": "alpine",
+          "Name": "3.24.2"
+        },
+        "packageAdvisoryRows": {
+          "CRITICAL": 0,
+          "HIGH": 7,
+          "MEDIUM": 4,
+          "LOW": 6,
+          "UNKNOWN": 0
+        },
+        "distinctHighOrCriticalAdvisories": 3,
+        "highOrCriticalRowsWithListedFix": 7,
+        "listedHighOrCriticalUpdates": [
+          {
+            "package": "busybox",
+            "advisory": "CVE-2026-140044",
+            "installed": "1.37.0-r31",
+            "fixed": "1.37.0-r32"
+          },
+          {
+            "package": "busybox-binsh",
+            "advisory": "CVE-2026-140044",
+            "installed": "1.37.0-r31",
+            "fixed": "1.37.0-r32"
+          },
+          {
+            "package": "libcrypto3",
+            "advisory": "CVE-2026-107494",
+            "installed": "3.5.9-r1",
+            "fixed": "3.5.10-r0"
+          },
+          {
+            "package": "libcrypto3",
+            "advisory": "CVE-2026-124709",
+            "installed": "3.5.9-r1",
+            "fixed": "3.5.9-r2"
+          },
+          {
+            "package": "libssl3",
+            "advisory": "CVE-2026-107494",
+            "installed": "3.5.9-r1",
+            "fixed": "3.5.10-r0"
+          },
+          {
+            "package": "libssl3",
+            "advisory": "CVE-2026-124709",
+            "installed": "3.5.9-r1",
+            "fixed": "3.5.9-r2"
+          },
+          {
+            "package": "ssl_client",
+            "advisory": "CVE-2026-140044",
+            "installed": "1.37.0-r31",
+            "fixed": "1.37.0-r32"
+          }
+        ],
+        "rawReportSha256": "56b6ad9ed0b6729f4d54343ff03acd9ce3d594970bb594d43517b8c8036e05e9",
+        "highOrCriticalPackagesByAdvisory": {
+          "CVE-2026-107494": ["libcrypto3", "libssl3"],
+          "CVE-2026-124709": ["libcrypto3", "libssl3"],
+          "CVE-2026-140044": ["busybox", "busybox-binsh", "ssl_client"]
+        }
+      },
+      "gateway": {
+        "tag": "muloqot-hardening-gateway:candidate",
+        "configDigest": "sha256:18fe754593ee7d6c0765655085b82f799f298650e0d13c34ef8d03dbcec4c75b",
+        "architecture": "amd64",
+        "os": {
+          "Family": "alpine",
+          "Name": "3.24.4"
+        },
+        "packageAdvisoryRows": {
+          "CRITICAL": 0,
+          "HIGH": 7,
+          "MEDIUM": 4,
+          "LOW": 6,
+          "UNKNOWN": 0
+        },
+        "distinctHighOrCriticalAdvisories": 3,
+        "highOrCriticalRowsWithListedFix": 7,
+        "listedHighOrCriticalUpdates": [
+          {
+            "package": "busybox",
+            "advisory": "CVE-2026-140044",
+            "installed": "1.37.0-r31",
+            "fixed": "1.37.0-r32"
+          },
+          {
+            "package": "busybox-binsh",
+            "advisory": "CVE-2026-140044",
+            "installed": "1.37.0-r31",
+            "fixed": "1.37.0-r32"
+          },
+          {
+            "package": "libcrypto3",
+            "advisory": "CVE-2026-107494",
+            "installed": "3.5.9-r1",
+            "fixed": "3.5.10-r0"
+          },
+          {
+            "package": "libcrypto3",
+            "advisory": "CVE-2026-124709",
+            "installed": "3.5.9-r1",
+            "fixed": "3.5.9-r2"
+          },
+          {
+            "package": "libssl3",
+            "advisory": "CVE-2026-107494",
+            "installed": "3.5.9-r1",
+            "fixed": "3.5.10-r0"
+          },
+          {
+            "package": "libssl3",
+            "advisory": "CVE-2026-124709",
+            "installed": "3.5.9-r1",
+            "fixed": "3.5.9-r2"
+          },
+          {
+            "package": "ssl_client",
+            "advisory": "CVE-2026-140044",
+            "installed": "1.37.0-r31",
+            "fixed": "1.37.0-r32"
+          }
+        ],
+        "rawReportSha256": "a8676f68e88b2c82462285a8b8df21ef2555314a86af47a99015aace3bd0c1b6",
+        "highOrCriticalPackagesByAdvisory": {
+          "CVE-2026-107494": ["libcrypto3", "libssl3"],
+          "CVE-2026-124709": ["libcrypto3", "libssl3"],
+          "CVE-2026-140044": ["busybox", "busybox-binsh", "ssl_client"]
+        }
+      },
+      "speech": {
+        "tag": "muloqot-hardening-speech:candidate",
+        "configDigest": "sha256:8dd70567289ca1f0d1cdfaab3bd3de9206c1300bd60a908b3d161ce77f37b2ca",
+        "architecture": "amd64",
+        "os": {
+          "Family": "debian",
+          "Name": "13.8"
+        },
+        "packageAdvisoryRows": {
+          "CRITICAL": 0,
+          "HIGH": 57,
+          "MEDIUM": 103,
+          "LOW": 92,
+          "UNKNOWN": 13
+        },
+        "distinctHighOrCriticalAdvisories": 15,
+        "highOrCriticalRowsWithListedFix": 6,
+        "listedHighOrCriticalUpdates": [
+          {
+            "package": "libssl3t64",
+            "advisory": "CVE-2026-107494",
+            "installed": "3.5.9-1~deb13u1",
+            "fixed": "3.5.10-1~deb13u1"
+          },
+          {
+            "package": "libssl3t64",
+            "advisory": "CVE-2026-124709",
+            "installed": "3.5.9-1~deb13u1",
+            "fixed": "3.5.10-1~deb13u1"
+          },
+          {
+            "package": "openssl",
+            "advisory": "CVE-2026-107494",
+            "installed": "3.5.9-1~deb13u1",
+            "fixed": "3.5.10-1~deb13u1"
+          },
+          {
+            "package": "openssl",
+            "advisory": "CVE-2026-124709",
+            "installed": "3.5.9-1~deb13u1",
+            "fixed": "3.5.10-1~deb13u1"
+          },
+          {
+            "package": "openssl-provider-legacy",
+            "advisory": "CVE-2026-107494",
+            "installed": "3.5.9-1~deb13u1",
+            "fixed": "3.5.10-1~deb13u1"
+          },
+          {
+            "package": "openssl-provider-legacy",
+            "advisory": "CVE-2026-124709",
+            "installed": "3.5.9-1~deb13u1",
+            "fixed": "3.5.10-1~deb13u1"
+          }
+        ],
+        "rawReportSha256": "57b27e07cdbdb02ebd475d80e552efd8de5613fd7983898e5ab1ca70a7060d76",
+        "highOrCriticalPackagesByAdvisory": {
+          "CVE-2025-69720": ["libncursesw6", "libtinfo6", "ncurses-base", "ncurses-bin"],
+          "CVE-2026-107494": ["libssl3t64", "openssl", "openssl-provider-legacy"],
+          "CVE-2026-119373": ["libsqlite3-0"],
+          "CVE-2026-119374": ["libsqlite3-0"],
+          "CVE-2026-119379": ["libsqlite3-0"],
+          "CVE-2026-124709": ["libssl3t64", "openssl", "openssl-provider-legacy"],
+          "CVE-2026-16742": ["libsystemd0", "libudev1"],
+          "CVE-2026-37555": ["libsndfile1"],
+          "CVE-2026-54369": ["libacl1"],
+          "CVE-2026-76642": [
+            "bsdutils",
+            "libblkid1",
+            "liblastlog2-2",
+            "libmount1",
+            "libsmartcols1",
+            "libuuid1",
+            "login",
+            "mount",
+            "util-linux"
+          ],
+          "CVE-2026-78408": [
+            "bsdutils",
+            "libblkid1",
+            "liblastlog2-2",
+            "libmount1",
+            "libsmartcols1",
+            "libuuid1",
+            "login",
+            "mount",
+            "util-linux"
+          ],
+          "CVE-2026-78409": [
+            "bsdutils",
+            "libblkid1",
+            "liblastlog2-2",
+            "libmount1",
+            "libsmartcols1",
+            "libuuid1",
+            "login",
+            "mount",
+            "util-linux"
+          ],
+          "CVE-2026-78410": [
+            "bsdutils",
+            "libblkid1",
+            "liblastlog2-2",
+            "libmount1",
+            "libsmartcols1",
+            "libuuid1",
+            "login",
+            "mount",
+            "util-linux"
+          ],
+          "CVE-2026-88806": ["libx11-6", "libx11-data", "libx11-xcb1"],
+          "CVE-2026-9538": ["perl-base"]
+        }
+      }
+    }
+  }
+}

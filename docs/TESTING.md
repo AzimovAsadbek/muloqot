@@ -32,7 +32,7 @@ TEST_SPEECH_URL=http://127.0.0.1:18641 npm run test:e2e
 docker stop muloqot-speech-check
 ```
 
-The browser speech test supplies synthesized Uzbek to the shipped capture worklet on an offline Web Audio sample clock. This lets a headless runner process the audio without a physical output device. The request traverses the consent-checked API to the real worker. Low-confidence text must be reviewed before publication. Without TEST_SPEECH_URL the provider-dependent test is skipped. CI installs the model and runs it in the speech job. The recorded-speech latency test below uses real-time audio. Format and lint Python using ruff 0.17.6.
+The browser speech test supplies synthesized Uzbek to the shipped capture worklet on an offline Web Audio sample clock. This lets a headless runner process the audio without a physical output device. The request traverses the consent-checked API to the real worker. A second independent browser must see zero words until the author approves the reviewed version.
 
 For an approved real evaluation, put a JSONL manifest under the ignored data directory, with one audio path relative to the manifest and one reference transcript per row. Each file must be a single 16 kHz mono PCM16 utterance up to ten seconds. Run `python3 apps/ai/evaluate.py --manifest data/evaluation/manifest.jsonl --url http://127.0.0.1:18641`. The utility emits aggregate WER, p50 and p95 service time. Record dataset consent, speaker splits, conditions and denominators separately. Never check a participant's recording or manifest into source control.
 
@@ -71,3 +71,7 @@ The standard CI workflow runs the scorer’s regression tests. The licensed huma
 ## Sign research and playback
 
 Use Python 3.11 and the isolated dependencies and commands in the [pipeline guide](DATASET_PIPELINE.md). Run `python -m unittest discover -s research/signs` for corpus integrity, rights, grouped splits, timestamps, missing landmark tracks, private streaming windows and synthetic decoder fixtures. Real foreign measurements and synthetic controls have distinct denominators. The application tests cover exact-match normalization, membership, edits, ambiguous aliases, missing rights, withdrawal and a changed media digest. Playwright covers mode selection, visible research status and use without capture. [Evaluation report](MODEL_EVALUATION_REPORT.md)
+
+Run the protocol tests with `npm test`. Run `TEST_SPEECH_URL=http://127.0.0.1:18641 EXTRA_BROWSERS=1 npm run test:e2e` with the private worker and installed Playwright Chromium, Firefox and WebKit engines. The suite covers shared-device privacy, missing acknowledgement, scoped revocation, a silent reconnect baseline, first-focus contrast and message-bound playback. [Field protocol](FIELD_VALIDATION.md) · [Acceptance record](audit/V23_RELEASE.md)
+
+Run `node tests/validation/shared_timing.ts http://127.0.0.1:3000` against a built loopback preview. In each of three desktop engines, it measures 30 displays online and 30 after disconnecting the loaded page. The timer starts at the click event and samples the visible heading after two animation frames. This provides a reproducible rendering measurement for a phone-sized viewport. Use physical phones to measure the experience with the real keyboard, display and assistive technology. [Shared-device timing](../tests/validation/shared_timing.ts)

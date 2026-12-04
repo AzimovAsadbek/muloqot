@@ -1,0 +1,571 @@
+{
+  "dateTashkent": "2026-12-05",
+  "releaseOwner": "Engineering and QA",
+  "runtimeSource": "dea7379a2cc7f35f92f3b86b620d01770a17b323",
+  "validationHarness": "dea7379a2cc7f35f92f3b86b620d01770a17b323",
+  "protocol": 2,
+  "migration": "002_communication.sql",
+  "scope": "Local loopback, isolated Docker lab and disposable rooms. The dated public pilot predates these images.",
+  "verification": {
+    "applicationBuildTypecheckLint": "pass",
+    "nodeIntegrationAndRelayBudget": 23,
+    "browserWithRealWorkerAndThreeDesktopEngines": 26,
+    "additionalHumanRecordedAudioTimingTest": 1,
+    "allBrowserCasesInOneInvocation": 27,
+    "speechScorerTests": 2,
+    "realWorkerAudioValidationTests": 2,
+    "offlineSignResearchTests": 11,
+    "packageAudit": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 128,
+        "dev": 141,
+        "optional": 29,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 268
+      }
+    },
+    "currentBrowserPreviewTestedOn": ["Chromium", "Firefox", "WebKit"],
+    "newPhysicalPhones": 0,
+    "newSupervisedPairs": 0,
+    "newNativeListeningParticipants": 0,
+    "sourceCiRun": "https://github.com/AzimovAsadBek/muloqot/actions/runs/47428082349"
+  },
+  "supplyChain": {
+    "scanner": "Trivy 0.76.2",
+    "dbUtc": "2026-12-04T19:09:31.056177916Z",
+    "imagesByPlatform": {
+      "amd64": {
+        "gateway": {
+          "localImageId": "sha256:9325cde6481567ed9db1f311777c6b2c8d794b898cef1b279dd211140c5b17e2",
+          "scannerConfigId": "sha256:da0c834509cae1e096bf32a54c708eefa3e6ae21e9a5470405af84bdc64e38a9",
+          "arch": "amd64",
+          "revision": "dea7379a2cc7f35f92f3b86b620d01770a17b323",
+          "os": {
+            "Family": "alpine",
+            "Name": "3.24.4"
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+          },
+          "fixedVersionsListed": 0,
+          "distinctHighAdvisories": 0
+        },
+        "speech": {
+          "localImageId": "sha256:c2b41fbbfedb5d4124ae4f58ea7a82d306ddfb46a8b4bc9ec91d4fbabcdd84ec",
+          "scannerConfigId": "sha256:250f448f9df60a26dd206e25857d21d24cee677476b68807aa37543d068dba17",
+          "arch": "amd64",
+          "revision": "dea7379a2cc7f35f92f3b86b620d01770a17b323",
+          "os": {
+            "Family": "debian",
+            "Name": "13.8"
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 51,
+            "MEDIUM": 91,
+            "LOW": 78,
+            "UNKNOWN": 13
+          },
+          "fixedVersionsListed": 0,
+          "distinctHighAdvisories": 13
+        },
+        "app": {
+          "localImageId": "sha256:aeec5b8d032be0f12afa33a4593edfd8323be41bde2fb303357d09745940a2ab",
+          "scannerConfigId": "sha256:cf343f57259eb968a30393bd501779910ab363a70f57aa1cc67e46d8e3c73274",
+          "arch": "amd64",
+          "revision": "dea7379a2cc7f35f92f3b86b620d01770a17b323",
+          "os": {
+            "Family": "alpine",
+            "Name": "3.24.2"
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+          },
+          "fixedVersionsListed": 0,
+          "distinctHighAdvisories": 0
+        }
+      },
+      "arm64": {
+        "gateway": {
+          "localImageId": "sha256:0f218e5281c022814a651f89e312443e24b63841bc3285261caaed2cf3d96eee",
+          "scannerConfigId": "sha256:9c223eafcaeddffbcf0b2611bccb43949ba0db38904dc4513275112348547b52",
+          "arch": "arm64",
+          "revision": "dea7379a2cc7f35f92f3b86b620d01770a17b323",
+          "os": {
+            "Family": "alpine",
+            "Name": "3.24.4"
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+          },
+          "fixedVersionsListed": 0,
+          "distinctHighAdvisories": 0
+        },
+        "speech": {
+          "localImageId": "sha256:fd0487c20a2c175ce392e63812a4d01625ad43b503edd74d4d9ae8701232c933",
+          "scannerConfigId": "sha256:ad93852de01e8f8b207283dd62de1db2ad17224f201f42b86f05d46d4ac209d6",
+          "arch": "arm64",
+          "revision": "dea7379a2cc7f35f92f3b86b620d01770a17b323",
+          "os": {
+            "Family": "debian",
+            "Name": "13.8"
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 51,
+            "MEDIUM": 91,
+            "LOW": 78,
+            "UNKNOWN": 13
+          },
+          "fixedVersionsListed": 0,
+          "distinctHighAdvisories": 13
+        },
+        "app": {
+          "localImageId": "sha256:48e9eb0a0614d2f02935a2b086746e53f29f0cd769b34eb8f89a65bce551c969",
+          "scannerConfigId": "sha256:f78e860fb3e9a89a9c488335efff4b783b2520b8e41510bea484c2e4a021ed63",
+          "arch": "arm64",
+          "revision": "dea7379a2cc7f35f92f3b86b620d01770a17b323",
+          "os": {
+            "Family": "alpine",
+            "Name": "3.24.2"
+          },
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+          },
+          "fixedVersionsListed": 0,
+          "distinctHighAdvisories": 0
+        }
+      }
+    },
+    "highSpeechAdvisoryPackagesBothPlatforms": {
+      "CVE-2025-69720": [
+        "libncursesw6@6.5+20250216-2",
+        "libtinfo6@6.5+20250216-2",
+        "ncurses-base@6.5+20250216-2",
+        "ncurses-bin@6.5+20250216-2"
+      ],
+      "CVE-2026-119373": ["libsqlite3-0@3.46.1-7+deb13u2"],
+      "CVE-2026-119374": ["libsqlite3-0@3.46.1-7+deb13u2"],
+      "CVE-2026-119379": ["libsqlite3-0@3.46.1-7+deb13u2"],
+      "CVE-2026-16742": ["libsystemd0@257.13-1~deb13u1", "libudev1@257.13-1~deb13u1"],
+      "CVE-2026-37555": ["libsndfile1@1.2.2-2+deb13u1"],
+      "CVE-2026-54369": ["libacl1@2.3.2-2+b1"],
+      "CVE-2026-76642": [
+        "bsdutils@1:2.41.5-0+deb13u1",
+        "libblkid1@2.41.5-0+deb13u1",
+        "liblastlog2-2@2.41.5-0+deb13u1",
+        "libmount1@2.41.5-0+deb13u1",
+        "libsmartcols1@2.41.5-0+deb13u1",
+        "libuuid1@2.41.5-0+deb13u1",
+        "login@1:4.16.0-2+really2.41.5-0+deb13u1",
+        "mount@2.41.5-0+deb13u1",
+        "util-linux@2.41.5-0+deb13u1"
+      ],
+      "CVE-2026-78408": [
+        "bsdutils@1:2.41.5-0+deb13u1",
+        "libblkid1@2.41.5-0+deb13u1",
+        "liblastlog2-2@2.41.5-0+deb13u1",
+        "libmount1@2.41.5-0+deb13u1",
+        "libsmartcols1@2.41.5-0+deb13u1",
+        "libuuid1@2.41.5-0+deb13u1",
+        "login@1:4.16.0-2+really2.41.5-0+deb13u1",
+        "mount@2.41.5-0+deb13u1",
+        "util-linux@2.41.5-0+deb13u1"
+      ],
+      "CVE-2026-78409": [
+        "bsdutils@1:2.41.5-0+deb13u1",
+        "libblkid1@2.41.5-0+deb13u1",
+        "liblastlog2-2@2.41.5-0+deb13u1",
+        "libmount1@2.41.5-0+deb13u1",
+        "libsmartcols1@2.41.5-0+deb13u1",
+        "libuuid1@2.41.5-0+deb13u1",
+        "login@1:4.16.0-2+really2.41.5-0+deb13u1",
+        "mount@2.41.5-0+deb13u1",
+        "util-linux@2.41.5-0+deb13u1"
+      ],
+      "CVE-2026-78410": [
+        "bsdutils@1:2.41.5-0+deb13u1",
+        "libblkid1@2.41.5-0+deb13u1",
+        "liblastlog2-2@2.41.5-0+deb13u1",
+        "libmount1@2.41.5-0+deb13u1",
+        "libsmartcols1@2.41.5-0+deb13u1",
+        "libuuid1@2.41.5-0+deb13u1",
+        "login@1:4.16.0-2+really2.41.5-0+deb13u1",
+        "mount@2.41.5-0+deb13u1",
+        "util-linux@2.41.5-0+deb13u1"
+      ],
+      "CVE-2026-88806": ["libx11-6@2:1.8.12-1", "libx11-data@2:1.8.12-1", "libx11-xcb1@2:1.8.12-1"],
+      "CVE-2026-9538": ["perl-base@5.40.1-6+deb13u1"]
+    }
+  },
+  "turnLab": {
+    "devices": "Chromium containers with generated audio/video across two internal Linux networks; three eight-second windows per size and condition",
+    "shapedNetwork": "One endpoint, 70 ms delay plus 15 ms jitter, 1% loss, 1500 kbit/s egress. UDP and TCP available.",
+    "sweeps": {
+      "udp": [
+        {
+          "participants": 2,
+          "windows": 3,
+          "minAdvancingDirections": 2,
+          "transports": ["udp"],
+          "lowestFps": 19.94,
+          "maxWindowP95IceRttMs": 2,
+          "slowestChatDeliveryMs": 163,
+          "maxBrowserCpuPctOfOneCore": 44.33,
+          "maxBrowserMiB": 488.16
+        },
+        {
+          "participants": 3,
+          "windows": 3,
+          "minAdvancingDirections": 6,
+          "transports": ["udp"],
+          "lowestFps": 19.96,
+          "maxWindowP95IceRttMs": 2,
+          "slowestChatDeliveryMs": 167,
+          "maxBrowserCpuPctOfOneCore": 62.39,
+          "maxBrowserMiB": 686.6
+        },
+        {
+          "participants": 4,
+          "windows": 3,
+          "minAdvancingDirections": 12,
+          "transports": ["udp"],
+          "lowestFps": 19.67,
+          "maxWindowP95IceRttMs": 5,
+          "slowestChatDeliveryMs": 221,
+          "maxBrowserCpuPctOfOneCore": 105.51,
+          "maxBrowserMiB": 708.14
+        },
+        {
+          "participants": 5,
+          "windows": 3,
+          "minAdvancingDirections": 20,
+          "transports": ["udp"],
+          "lowestFps": 19.75,
+          "maxWindowP95IceRttMs": 30,
+          "slowestChatDeliveryMs": 294,
+          "maxBrowserCpuPctOfOneCore": 143.46,
+          "maxBrowserMiB": 735.7
+        }
+      ],
+      "tcpOnly": [
+        {
+          "participants": 2,
+          "windows": 3,
+          "minAdvancingDirections": 2,
+          "transports": ["tcp"],
+          "lowestFps": 19.91,
+          "maxWindowP95IceRttMs": 3,
+          "slowestChatDeliveryMs": 232,
+          "maxBrowserCpuPctOfOneCore": 52.24,
+          "maxBrowserMiB": 492.14
+        },
+        {
+          "participants": 3,
+          "windows": 3,
+          "minAdvancingDirections": 6,
+          "transports": ["tcp"],
+          "lowestFps": 19.71,
+          "maxWindowP95IceRttMs": 4,
+          "slowestChatDeliveryMs": 257,
+          "maxBrowserCpuPctOfOneCore": 80.35,
+          "maxBrowserMiB": 687.48
+        },
+        {
+          "participants": 4,
+          "windows": 3,
+          "minAdvancingDirections": 12,
+          "transports": ["tcp"],
+          "lowestFps": 18.56,
+          "maxWindowP95IceRttMs": 10,
+          "slowestChatDeliveryMs": 242,
+          "maxBrowserCpuPctOfOneCore": 133.02,
+          "maxBrowserMiB": 710.44
+        },
+        {
+          "participants": 5,
+          "windows": 3,
+          "minAdvancingDirections": 20,
+          "transports": ["tcp"],
+          "lowestFps": 19.61,
+          "maxWindowP95IceRttMs": 8,
+          "slowestChatDeliveryMs": 330,
+          "maxBrowserCpuPctOfOneCore": 147.19,
+          "maxBrowserMiB": 740.2
+        }
+      ],
+      "oneShapedEndpoint": [
+        {
+          "participants": 2,
+          "windows": 3,
+          "minAdvancingDirections": 2,
+          "transports": ["udp"],
+          "lowestFps": 19.34,
+          "maxWindowP95IceRttMs": 95,
+          "slowestChatDeliveryMs": 386,
+          "maxBrowserCpuPctOfOneCore": 45.57,
+          "maxBrowserMiB": 501.48
+        },
+        {
+          "participants": 3,
+          "windows": 3,
+          "minAdvancingDirections": 6,
+          "transports": ["udp"],
+          "lowestFps": 19.01,
+          "maxWindowP95IceRttMs": 117,
+          "slowestChatDeliveryMs": 475,
+          "maxBrowserCpuPctOfOneCore": 70.36,
+          "maxBrowserMiB": 512.8
+        },
+        {
+          "participants": 4,
+          "windows": 3,
+          "minAdvancingDirections": 12,
+          "transports": ["udp"],
+          "lowestFps": 19.11,
+          "maxWindowP95IceRttMs": 118,
+          "slowestChatDeliveryMs": 485,
+          "maxBrowserCpuPctOfOneCore": 116.39,
+          "maxBrowserMiB": 539.05
+        },
+        {
+          "participants": 5,
+          "windows": 3,
+          "minAdvancingDirections": 20,
+          "transports": ["tcp", "udp"],
+          "lowestFps": 16.67,
+          "maxWindowP95IceRttMs": 114,
+          "slowestChatDeliveryMs": 720,
+          "maxBrowserCpuPctOfOneCore": 138.31,
+          "maxBrowserMiB": 761.46
+        }
+      ],
+      "labelledUdpRepeat": [
+        {
+          "participants": 5,
+          "windows": 3,
+          "minAdvancingDirections": 20,
+          "transports": ["udp"],
+          "lowestFps": 18.79,
+          "maxWindowP95IceRttMs": 39,
+          "slowestChatDeliveryMs": 435,
+          "maxBrowserCpuPctOfOneCore": 162.82,
+          "maxBrowserMiB": 754.87
+        }
+      ],
+      "releaseUdpRepeat": [
+        {
+          "n": 5,
+          "window": 1,
+          "expected": 20,
+          "advancingRelayLinks": 20,
+          "transports": ["udp"],
+          "minFps": 19.24,
+          "p50Fps": 19.61,
+          "p95IceRttMs": 254,
+          "chatMs": 387,
+          "cpuPercentPerBrowserMedian": 137.23,
+          "cpuPercentPerBrowserMax": 143.05,
+          "maxBrowserMiB": 493.21
+        },
+        {
+          "n": 5,
+          "window": 2,
+          "expected": 20,
+          "advancingRelayLinks": 20,
+          "transports": ["udp"],
+          "minFps": 19.57,
+          "p50Fps": 19.81,
+          "p95IceRttMs": 21,
+          "chatMs": 312,
+          "cpuPercentPerBrowserMedian": 133.09,
+          "cpuPercentPerBrowserMax": 134.07,
+          "maxBrowserMiB": 503.39
+        },
+        {
+          "n": 5,
+          "window": 3,
+          "expected": 20,
+          "advancingRelayLinks": 20,
+          "transports": ["udp"],
+          "minFps": 19.46,
+          "p50Fps": 19.7,
+          "p95IceRttMs": 20,
+          "chatMs": 410,
+          "cpuPercentPerBrowserMedian": 135.13,
+          "cpuPercentPerBrowserMax": 136.49,
+          "maxBrowserMiB": 495.07
+        }
+      ]
+    },
+    "outage": {
+      "lossPct": 100,
+      "configuredBlackoutSeconds": 38,
+      "departureVisibleAfterStartMs": 24204,
+      "measuredRestoreAfterStartMs": 38721,
+      "receiveOnlyCatchUpAfterRestoreMs": 23747
+    },
+    "verifiedTextCapacity": 5,
+    "reliableMobileVideoParticipants": null,
+    "labelledRepeatSources": {
+      "labelledUdpRepeat": "60a9688a7ef7e26907ed6fa703843f8b9652525b",
+      "releaseUdpRepeat": "dea7379a2cc7f35f92f3b86b620d01770a17b323"
+    }
+  },
+  "accessibility": {
+    "desktopScreenReader": "Orca / Chromium / AT-SPI. Eight remote flow announcements verified, both local displayed turns and the handover verified.",
+    "mobileViewportPx": [390, 844],
+    "portraitVideoBottomPx": 503,
+    "controlsBottomPx": 623,
+    "largeCaptionBottomPx": 733,
+    "reflowViewportWidthPx": 320,
+    "dialogTextZoomPercent": 200,
+    "humanScreenReaderExperienceEvaluated": false,
+    "sharedTextRenderWithTwoAnimationFrames": [
+      {
+        "engine": "chromium",
+        "offline": false,
+        "attempts": 30,
+        "p50Ms": 28,
+        "p95Ms": 30,
+        "maxMs": 207
+      },
+      {
+        "engine": "chromium",
+        "offline": true,
+        "attempts": 30,
+        "p50Ms": 27,
+        "p95Ms": 29,
+        "maxMs": 107
+      },
+      {
+        "engine": "firefox",
+        "offline": false,
+        "attempts": 30,
+        "p50Ms": 10,
+        "p95Ms": 25,
+        "maxMs": 26
+      },
+      {
+        "engine": "firefox",
+        "offline": true,
+        "attempts": 30,
+        "p50Ms": 10,
+        "p95Ms": 23,
+        "maxMs": 23
+      },
+      {
+        "engine": "webkit",
+        "offline": false,
+        "attempts": 30,
+        "p50Ms": 23,
+        "p95Ms": 27,
+        "maxMs": 28
+      },
+      {
+        "engine": "webkit",
+        "offline": true,
+        "attempts": 30,
+        "p50Ms": 25,
+        "p95Ms": 29,
+        "maxMs": 30
+      }
+    ]
+  },
+  "speech": {
+    "source": "ISSAI and TUIT Uzbek Speech Corpus, CC BY 4.0",
+    "datasetRevision": "257f7e46f0a92d81ba00f22659ec93213a3b5f7e",
+    "allTestRows": 3837,
+    "eligible": 3803,
+    "audioSeconds": 826.0895,
+    "selection": "200 smallest SHA-256 public IDs among eligible USC test recordings. Files and references excluded.",
+    "scorer": {
+      "utterances": 200,
+      "reference_words": 1393,
+      "word_edits": 204,
+      "reference_mismatches": 108,
+      "empty": 1,
+      "nonempty_drafts": 199,
+      "low_or_missing_confidence_below_0_78": 93,
+      "high_confidence_reference_mismatches": 35,
+      "wer": 0.1464465183058148,
+      "p50_seconds": 0.544376355999999,
+      "p95_seconds": 0.8128855610000016
+    },
+    "uiTiming": {
+      "recorded_speech_to_first_visible": {
+        "n": 11,
+        "p50_ms": 1063,
+        "p95_ms": 1310
+      },
+      "approval_click_to_receiver": {
+        "n": 11,
+        "p50_ms": 7,
+        "p95_ms": 11
+      },
+      "attempted_recordings": 12,
+      "empty_results": 1,
+      "private_reviews": 11
+    },
+    "uiTimingFullSuiteRepeat": {
+      "recorded_speech_to_first_visible": {
+        "n": 11,
+        "p50_ms": 1135,
+        "p95_ms": 1470
+      },
+      "approval_click_to_receiver": {
+        "n": 11,
+        "p50_ms": 7,
+        "p95_ms": 9
+      },
+      "attempted_recordings": 12,
+      "empty_results": 1,
+      "private_reviews": 11
+    },
+    "humanCorrectionRate": null,
+    "nativeTtsIntelligibility": null,
+    "spontaneousAccentWer": null,
+    "scorerWorkerSource": "60a9688a7ef7e26907ed6fa703843f8b9652525b"
+  },
+  "releaseLimits": [
+    "No new production deployment",
+    "No real iPhone/Android or carrier handover acceptance",
+    "No native listener or local signer validation",
+    "No target-language rights-cleared continuous sign translation",
+    "Staging operator recovery, alerting and sustained service objectives remain open"
+  ],
+  "publicReadOnly": {
+    "host": "imkon.terantrade.uz",
+    "health": "ok",
+    "messageProtocol": null,
+    "sourceRevision": null,
+    "transcription": true,
+    "synthesis": true,
+    "calls": true
+  }
+}

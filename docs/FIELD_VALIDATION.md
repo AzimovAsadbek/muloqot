@@ -23,10 +23,24 @@ Start at two people on different access networks. Repeat at three, four and five
 
 Use real speakers, quiet and noisy environments, everyday conversation, overlapping speech, numbers and names. With separate consent, prepare independently transcribed utterances. Keep speaker-disjoint evaluation data and document any training overlap. Calculate corpus WER as total word insertions, deletions and substitutions divided by reference words. Report word counts and contributor counts for each self-described group. Never infer accent from a name or residence.
 
-For correction rate, count distinct **displayed, nonempty first captions the speaker changes** divided by **all displayed, nonempty first captions**, including automatic and private drafts. Count an utterance only once. Track empty results, unchanged private approvals, discards, repetitions and edits after publication in separate columns. Report p50/p95 end-of-speech to first visible text and to the recipient. Report human review time separately.
+For correction rate, divide **displayed, nonempty first drafts the speaker changes** by **all displayed, nonempty first drafts**. Count an utterance once. Track empty results, unchanged approvals, discards, repetitions and edits after publication separately. Report p50/p95 from end of speech to the first visible draft, time in human review, and time from approval to the recipient.
 
 For the listening panel, render the eight shared prompts with both voices using the offline panel generator described in [testing](TESTING.md). The facilitator holds the answer key. Randomize the voice and prompt order per listener, counterbalance first voice, use the same playback equipment/volume and let the listener replay or skip. Without showing the text or brand, ask for a verbatim transcription, then a meaning or number, perceived effort and a preference with reason. Score correct words/reference words, exact critical numbers and negations, skips and replay counts for each voice. Do not select a voice until native listeners have evaluated these outcomes.
 
 ## Private observation sheet
 
 One row per attempt: random participant and session codes, optional self-described group, task, network/device class, outcome (unassisted/assisted/abandoned), key timestamps, correction/discard/replay flags, optional free-text feedback and permission to retain it. Store sheets outside Git with access limited to the facilitator. End the room, delete temporary profiles, verify the deletion and honor withdrawal requests. Publish aggregate counts and explicitly identify small groups. A field owner should set acceptance criteria with participating communities before recruitment.
+
+## Bitta telefonda nazoratli qabul
+
+Mas’ul har bir juftlikka suhbatni o‘ziga qulay tilda tushuntiradi. Ikkinchi suhbatdosh Imkon AI bilan oldin ishlamagan bo‘lishi mumkin. Yozish, ko‘rsatish, ishora qilish va oddiy ovozda javob berish ochiq. Kishi ovozga ruxsat bermasdan ham ishtirok eta oladi. Ovozga rozilik har bir so‘zlovchi va navbat uchun alohida olinadi. Kuzatuv uchun ism, suhbat matni yoki audio kerak emas.
+
+| Vazifa               | Kuzatuvchi nimani tekshiradi                                                                                                                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kassada chipta       | Egasi bir telefon bilan chipta so‘raydi. Sherigi boshqa vaqtni taklif qiladi. Har biri kelishilgan vaqtni o‘z usulida mustaqil qaytaradi.                                                      |
+| Narxni tuzatish      | Sun’iy misolda ekranga noto‘g‘ri son chiqariladi. So‘zlovchi uni tuzatadi yoki rad etadi. Qo‘li band odam tasdiqni ishora bilan beradi. Tasdiqlangan oxirgi son qayd etiladi.                  |
+| Shovqin va uzilish   | Ovozdan voz kechish, yirik matn, tayyor ibora va variantga ishora bilan davom etish sinaladi. Tarmoq qaytishi mikrofonga yangi ruxsat bermaydi.                                                |
+| Yangi mijoz          | Umumiy qurilmada suhbat yakunlanadi. Keyingi odam bo‘sh ekran oladi. Shaxsiy qurilmada fon, qaytish va qulflash alohida sinaladi.                                                              |
+| Ikki tarmoqdagi xona | Ikkita jismoniy telefonda 65 daqiqalik qo‘ng‘iroq. Kamera, original audio va subtitr tanlovlari mustaqil tekshiriladi. Wi-Fi va mobil almashgach qayta uzatish uchun ongli harakat kuzatiladi. |
+
+Qayd ustunlari — juftlik kodi, vazifa, til/usul, qurilma va ekran o‘quvchi versiyasi, xona yoki yonma-yon rejim, ma’noni to‘g‘ri qaytargan tomonlar, yordam, takrorlar, vaqt va to‘xtatish sababi. Son/maxrajni qurilma va usul kesimida bering. Test boshlanmagan bandga chiziq belgisi qo‘yiladi. Roziliksiz audio, tasdiqsiz taqdimot yoki qoldiq matn kuzatilsa, shu rejim sinovi to‘xtatiladi. 6–8 juftlik bilan ikki davra rejalashtirilgan. Hali yollangan juftlik yo‘q. [Y01–Y14 mezonlari](IMKON_AI_TEXNIK_TOPSHIRIQ.md#yonma-yon-sinov)

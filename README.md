@@ -6,6 +6,10 @@ Imkon AI is an Uzbek-language communication platform for people who prefer diffe
 
 [Open the live pilot](https://imkon.terantrade.uz) · [Public deployment test results](docs/HARDENING_AUDIT.md#public-pilot)
 
+## Bitta telefonda suhbat
+
+Bosh sahifada **Yonma-yon suhbat** tugmasini bosing yoki lokal ilovada [/yonma-yon](http://localhost:3000/yonma-yon) manzilini oching. So‘zni yozing yoki iborani tanlang, **Katta qilib ko‘rsatish** tugmasini bosing. Suhbatdosh shu telefonda javob bera oladi. Yozish uchun hisob, internetga ulangan ikkinchi qurilma yoki mikrofon talab qilinmaydi. Yuklangan sahifa aloqa uzilganda ham ishlaydi. Server ovozi yoqilgan muhitda so‘zlovchi har navbat uchun alohida rozilik beradi. [Reliz tekshiruvi va cheklovlar](docs/audit/V23_RELEASE.md)
+
 ## Run the complete pilot
 
 Use Docker with Compose v2 and Python 3.9 or newer. Run these commands from the repository root.
@@ -15,7 +19,7 @@ python3 apps/ai/fetch_model.py
 docker compose up --build -d --wait
 ```
 
-Open [the local app](http://localhost:3000), choose **Xona yaratish** and enter a room name and display name. Choose **Taklif qilish** and open the invitation in a different browser profile or a private window to try a second participant. To use a phone on another network, configure the public HTTPS origin and a TURN relay as described in [deployment](docs/DEPLOYMENT.md).
+Open [the local app](http://localhost:3000), choose **Suhbatni boshlash** and enter a room name and display name. Choose **Taklif qilish** and open the invitation in a different browser profile or a private window to try a second participant. To use a phone on another network, configure the public HTTPS origin and a TURN relay as described in [deployment](docs/DEPLOYMENT.md).
 
 The first command downloads a checksummed 49 MB Uzbek Vosk model. The application can also run without the model. The room then shows speech recognition as unavailable. The reference speech service provides Uzbek text-to-speech with eSpeak NG. Neither operation requires a cloud account or API key.
 
@@ -35,7 +39,7 @@ The API serves the built web client on localhost:3000 and creates the database o
 
 - Temporary guest profiles, independent reading and speech preferences, a room dashboard, link and offline QR invitations.
 - Two to five participants, real-time chat, quick and personal phrases, author editing and deletion, and a reader-controlled caption band.
-- Opt-in Uzbek utterance captions, editable uncertain recognition and server-side Uzbek read-aloud with adjustable rate.
+- Opt-in Uzbek utterance captions, speaker review of every recognized utterance and server-side Uzbek read-aloud with adjustable rate.
 - Audio and full-frame video, participant removal, invitation rotation and room closure. Devices start off.
 - A four-hour room lifetime, up to 200 messages per room, twelve-hour guest expiry, on-demand profile erasure and private speech processing.
 
@@ -58,6 +62,8 @@ The pilot has no validated automatic Uzbek sign-language translator. Signers can
 Five browsers passed the text-room workflow and could exchange relayed media. Five-party media slowed on TCP and constrained uplinks. The production mobile call limit, supervised accessibility outcomes and native listener scores remain open. The technical audit includes measured timings, public-corpus Uzbek accuracy, priority issues and residual risks. [Technical audit](docs/HARDENING_AUDIT.md) · [Security findings](docs/SECURITY_FINDINGS.md) · [Field protocol](docs/FIELD_VALIDATION.md)
 
 ## Documentation
+
+The approved Uzbek v2.3 specification defines shared-device and remote communication. The acceptance report records what the release candidate passed and which field trials remain. [Product and engineering specification](docs/IMKON_AI_TEXNIK_TOPSHIRIQ.md) · [Repository audit](docs/audit/REPOSITORY_AUDIT.md) · [Candidate acceptance report](docs/audit/V23_RELEASE.md)
 
 - [Product vision](docs/PRODUCT_VISION.md), [requirements and pilot metrics](docs/PRD.md), [competitor research](docs/RESEARCH.md) and [roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [System architecture](docs/SYSTEM_ARCHITECTURE.md), [database schema](docs/DATABASE_SCHEMA.md), [API contract](docs/API_DOCUMENTATION.md) and [decision log](docs/DECISION_LOG.md)

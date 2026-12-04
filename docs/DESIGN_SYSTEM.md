@@ -1,5 +1,7 @@
 # Sign, speech and text in one room
 
+The [interface design system](design-system.md) defines the shared colours, typography, controls, language handling and responsive layout used by these flows.
+
 The landing page leads with “Muloqot qilish uchun bir xil tilda gapirish shart emas.” Start creates a room, the how-it-works link jumps to available modes, and an invite can still be used directly. The first guest form and later settings offer a preferred communication mode. It changes the room shortcut and requires no medical information. Media capture remains a separate action.
 
 | Screen / state              | Interaction and accessible output                                                                                                                                                                                |
