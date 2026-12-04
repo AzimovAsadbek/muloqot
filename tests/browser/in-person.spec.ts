@@ -30,6 +30,10 @@ test('one shared phone exchanges a ticket time offline without any session, micr
   await page.goto('/yonma-yon');
   await expect(page.getByLabel('Nima demoqchisiz?')).toBeFocused();
   await context.setOffline(true);
+  await page.getByRole('button', { name: 'Suhbatni tushuntirish' }).click();
+  await expect(page.getByLabel('Nima demoqchisiz?')).toHaveValue(
+    'Men telefon orqali javob beraman. Siz gapirishingiz yoki yozishingiz mumkin.',
+  );
   await page.getByRole('button', { name: 'Bir dona chipta, iltimos.' }).click();
   await page.getByRole('button', { name: 'Katta qilib ko‘rsatish' }).click();
   await expect(page.getByRole('heading', { name: 'Bir dona chipta, iltimos.' })).toBeFocused();
@@ -85,6 +89,15 @@ test('shared handover erases content, a personal foreground return waits for an 
   );
   await expect(page.getByText('Personal fixture')).toHaveCount(0);
   await say(page, 'Last fixture');
+  await page.getByRole('button', { name: 'Yashirish', exact: true }).click();
+  await expect(page.getByText('Last fixture')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Suhbatni davom ettirish' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Last fixture' })).toBeFocused();
+  await page.getByRole('button', { name: 'Suhbatni yakunlash' }).click();
+  await expect(page.getByText('Last fixture')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Last fixture' })).toBeFocused();
   await page.getByRole('button', { name: 'Suhbatni yakunlash' }).click();
   await page.getByRole('button', { name: 'Tozalash va chiqish' }).click();
   await page.goBack();
@@ -143,6 +156,15 @@ test('local voice requires each new speaker, pauses capture for review and disca
     await page.goto(cfg.origin + '/yonma-yon');
     await page.getByRole('button', { name: 'Gapni matnga olish' }).click();
     await page.getByRole('button', { name: 'Bekor qilish' }).click();
+    expect(work).toEqual([]);
+    await page.getByRole('button', { name: 'Gapni matnga olish' }).click();
+    await page.getByRole('button', { name: 'Roziman, mikrofonni yoqish' }).click();
+    await expect(page.getByRole('status')).toHaveText('Mikrofon tinglamoqda.');
+    await page.getByRole('button', { name: 'Suhbatni yakunlash' }).click();
+    await page.evaluate(() => document.dispatchEvent(new Event('state')));
+    await expect(page.locator('body')).toHaveAttribute('data-track', 'ended');
+    await page.keyboard.press('Escape');
+    await expect(page.getByLabel('Nima demoqchisiz?')).toBeFocused();
     expect(work).toEqual([]);
     const speak = async () => {
       await page.getByRole('button', { name: 'Gapni matnga olish' }).click();

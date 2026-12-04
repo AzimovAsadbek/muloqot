@@ -1115,9 +1115,25 @@
     "en": "Speaker review",
     "ru": "Автор проверяет текст"
   },
-  "So‘zlovchining ovozi matn olish uchun Imkon AI serveriga yuboriladi. Bu navbat uchun so‘zlovchi rozi bo‘lsa davom eting.": {
-    "en": "The speaker’s voice will be sent to the Imkon AI server for transcription. Continue with the speaker’s permission for this turn.",
-    "ru": "Голос будет отправлен на сервер Imkon AI для распознавания. Продолжайте с согласия говорящего на эту реплику."
+  "Mikrofon atrofdagi ovozlarni ham olishi mumkin. Nutq matnga aylantirish uchun Imkon AI serveriga yuboriladi. Shu navbat uchun so‘zlovchining roziligini oling.": {
+    "en": "The microphone can also pick up nearby voices. Speech is sent to the Imkon AI server for transcription. Ask the speaker for permission for this turn.",
+    "ru": "Микрофон может уловить и голоса рядом. Для распознавания речь отправляется на сервер Imkon AI. Получите согласие говорящего на эту реплику."
+  },
+  "Yashirish": {
+    "en": "Hide",
+    "ru": "Скрыть"
+  },
+  "Boshqa.": {
+    "en": "Something else.",
+    "ru": "Другое."
+  },
+  "Suhbatni tushuntirish": {
+    "en": "Explain how I reply",
+    "ru": "Объяснить, как я отвечаю"
+  },
+  "Men telefon orqali javob beraman. Siz gapirishingiz yoki yozishingiz mumkin.": {
+    "en": "I use my phone to reply. You can speak or write.",
+    "ru": "Я отвечаю с помощью телефона. Вы можете говорить или писать."
   },
   "Subtitr faqat sizga ko‘rinadi. Matnni tekshiring.": {
     "en": "Only you can see this caption. Review the text.",

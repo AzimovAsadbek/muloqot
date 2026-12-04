@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  EyeOff,
   Hand,
   Mic,
   RotateCcw,
@@ -29,8 +30,10 @@ const phrases = [
   'Iltimos, yozib ko‘rsating.',
   'Ha.',
   'Yo‘q.',
+  'Boshqa.',
   'Iltimos, takrorlang.',
 ];
+const introduction = 'Men telefon orqali javob beraman. Siz gapirishingiz yoki yozishingiz mumkin.';
 export function InPerson({ home }: { home: () => void }) {
   const { t } = useLocale();
   const [role, setRole] = useState<Role>('owner'),
@@ -50,7 +53,8 @@ export function InPerson({ home }: { home: () => void }) {
   const finish = useRef<(() => void) | null>(null),
     token = useRef(''),
     entry = useRef<HTMLTextAreaElement>(null),
-    card = useRef<HTMLHeadingElement>(null);
+    card = useRef<HTMLHeadingElement>(null),
+    resume = useRef<HTMLButtonElement>(null);
   const currentPersonal = useRef(personal);
   currentPersonal.current = personal;
   function stop() {
@@ -79,16 +83,22 @@ export function InPerson({ home }: { home: () => void }) {
     setPersonal(false);
     setCovered(false);
   }
+  function cover() {
+    stop();
+    setCovered(true);
+    setDialog(null);
+    setError('');
+  }
+  function askToEnd() {
+    stop();
+    setDialog('end');
+  }
   useEffect(() => {
     function hide() {
       if (document.visibilityState !== 'hidden') return;
       flushSync(() => {
-        if (currentPersonal.current) {
-          stop();
-          setCovered(true);
-          setDialog(null);
-          setError('');
-        } else clear();
+        if (currentPersonal.current) cover();
+        else clear();
       });
     }
     const erase = () => flushSync(clear);
@@ -121,12 +131,13 @@ export function InPerson({ home }: { home: () => void }) {
       stop();
     };
   }, []);
+  const ending = dialog === 'end';
   useEffect(() => {
-    if (!covered) {
-      if (stage === 'present') card.current?.focus();
-      else entry.current?.focus();
-    }
-  }, [stage, role, covered]);
+    if (ending) return;
+    if (covered) resume.current?.focus();
+    else if (stage === 'present') card.current?.focus();
+    else entry.current?.focus();
+  }, [stage, role, covered, ending]);
   function edit(text: string) {
     stop();
     setDraft(text);
@@ -275,13 +286,21 @@ export function InPerson({ home }: { home: () => void }) {
           aria-label={t('Imkon AI bosh sahifasi')}
           onClick={(e) => {
             e.preventDefault();
-            if (draft || presented) setDialog('end');
+            if (draft || presented || busy) askToEnd();
             else home();
           }}
         >
           <BrandLogo />
         </a>
-        <LanguageSelect />
+        <div className="encounter-tools">
+          {!covered && !ending && (
+            <button onClick={cover}>
+              <EyeOff aria-hidden="true" />
+              {t('Yashirish')}
+            </button>
+          )}
+          <LanguageSelect />
+        </div>
       </header>
       <main id="main" className="encounter">
         <div className="encounter-title">
@@ -293,10 +312,10 @@ export function InPerson({ home }: { home: () => void }) {
             <p>{t('Ikki kishi, bitta telefon.')}</p>
           </div>
         </div>
-        {covered ? (
+        {ending ? null : covered ? (
           <section className="encounter-card">
             <h2>{t('Suhbat pauzada')}</h2>
-            <button className="primary" onClick={() => setCovered(false)}>
+            <button ref={resume} className="primary" onClick={() => setCovered(false)}>
               {t('Suhbatni davom ettirish')}
             </button>
             <button onClick={clear}>{t('Yangi suhbat')}</button>
@@ -403,6 +422,14 @@ export function InPerson({ home }: { home: () => void }) {
                           {t(line)}
                         </button>
                       ))}
+                      <button
+                        onClick={() => {
+                          edit(t(introduction));
+                          entry.current?.focus();
+                        }}
+                      >
+                        {t('Suhbatni tushuntirish')}
+                      </button>
                     </div>
                     <div className="actions">
                       <button
@@ -460,7 +487,7 @@ export function InPerson({ home }: { home: () => void }) {
             <ErrorText text={error} />
           </section>
         )}
-        {!covered && (
+        {!covered && !ending && (
           <div className="encounter-footer">
             <label className="check">
               <input
@@ -473,7 +500,7 @@ export function InPerson({ home }: { home: () => void }) {
             <p className="hint">
               {t('Umumiy qurilmada boshqa oynaga o‘tganda suhbat tozalanadi.')}
             </p>
-            <button onClick={() => setDialog('end')}>
+            <button onClick={askToEnd}>
               <ArrowLeft />
               {t('Suhbatni yakunlash')}
             </button>
@@ -494,7 +521,7 @@ export function InPerson({ home }: { home: () => void }) {
           <p>
             {t(
               dialog === 'asr'
-                ? 'So‘zlovchining ovozi matn olish uchun Imkon AI serveriga yuboriladi. Bu navbat uchun so‘zlovchi rozi bo‘lsa davom eting.'
+                ? 'Mikrofon atrofdagi ovozlarni ham olishi mumkin. Nutq matnga aylantirish uchun Imkon AI serveriga yuboriladi. Shu navbat uchun so‘zlovchining roziligini oling.'
                 : dialog === 'tts'
                   ? 'Ekrandagi tasdiqlangan matn ovoz chiqarish uchun Imkon AI serveriga yuboriladi. Atrofdagilar ham eshitishi mumkin.'
                   : dialog === 'end'
