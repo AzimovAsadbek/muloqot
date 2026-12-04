@@ -184,7 +184,8 @@ for (const [engine, type] of Object.entries({ webkit, firefox }))
       process.env.EXTRA_BROWSERS !== '1',
       'Install optional browser engines to run this device-independent smoke test.',
     );
-    const browser = await type.launch();
+    // These text-only engines must not inherit Chromium's fake media device flags.
+    const browser = await type.launch({ args: [], channel: undefined });
     try {
       const page = await browser.newPage();
       await page.goto(baseURL + '/yonma-yon');
