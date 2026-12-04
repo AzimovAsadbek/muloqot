@@ -3,6 +3,8 @@ import { WebSocket } from 'ws';
 import { clientEvent, type Guest, type Peer, type ServerEvent } from '@muloqot/contracts';
 import { Store } from './store.ts';
 
+export const HEARTBEAT_MS = 15000;
+
 interface Connection extends Peer {
   roomId: string;
   socket: WebSocket;
@@ -125,7 +127,7 @@ export class RoomEvents {
       }
     });
     this.send(c, { type: 'profile', guest });
-    this.send(c, { type: 'sync' });
+    this.send(c, { type: 'sync', heartbeatMs: HEARTBEAT_MS });
   }
   private valid(c: Connection) {
     if (c.expiresAt > Date.now() && this.store.lists(c.guestId, c.roomId).length) return true;
@@ -147,6 +149,7 @@ export class RoomEvents {
         continue;
       }
       c.alive = false;
+      this.send(c, { type: 'heartbeat' });
       c.socket.ping();
     }
   }

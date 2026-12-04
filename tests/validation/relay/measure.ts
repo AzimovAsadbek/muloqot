@@ -5,6 +5,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from 'playwrig
 declare global {
   interface Window {
     meshLabConnections: RTCPeerConnection[];
+    outageTiming: { message: number; frame: number };
   }
 }
 const origin = 'https://room.test:8443';
@@ -163,25 +164,56 @@ try {
       const [stable, dropped] = active.map((p) => p.page);
       const video = stable.locator('figure video[aria-label="Lab 2"]');
       await video.waitFor();
+      // The control connection crosses the impaired network too. Timestamp recovery on the receiving device.
+      await dropped.evaluate(() => {
+        const timing = (window.outageTiming = { message: 0, frame: 0 });
+        const watching = new WeakSet<HTMLVideoElement>();
+        const observe = new MutationObserver(() => {
+          if (
+            !timing.message &&
+            document.querySelector('[role=log]')?.textContent?.includes('Sinov tiklandi')
+          )
+            timing.message = Date.now();
+          if (!timing.message) return;
+          const remote = document.querySelector<HTMLVideoElement>(
+            'figure video[aria-label="Lab 1"]',
+          );
+          if (!remote || watching.has(remote)) return;
+          watching.add(remote);
+          remote.requestVideoFrameCallback(() => {
+            if (!remote.isConnected || timing.frame) return;
+            timing.frame = Date.now();
+            observe.disconnect();
+          });
+        });
+        observe.observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ['aria-label'],
+        });
+      });
       console.log(JSON.stringify({ phase: 'interrupt', at: Date.now() }));
       await video.waitFor({ state: 'detached', timeout: 55000 });
       console.log(JSON.stringify({ phase: 'peer_absent', at: Date.now() }));
       const box = stable.getByLabel('Xabaringiz');
       await box.fill('Sinov tiklandi');
       await box.press('Control+Enter');
-      await dropped
-        .getByRole('log')
-        .getByText('Sinov tiklandi', { exact: true })
-        .waitFor({ timeout: 95000 });
-      await dropped.waitForFunction(
-        () =>
-          Array.from(document.querySelectorAll<HTMLVideoElement>('figure video')).some(
-            (v) => v.getAttribute('aria-label') === 'Lab 1' && v.videoWidth > 0,
-          ),
-        undefined,
-        { timeout: 35000 },
-      );
+      await dropped.waitForFunction(() => window.outageTiming.message > 0, undefined, {
+        timeout: 95000,
+      });
+      await dropped.waitForFunction(() => window.outageTiming.frame > 0, undefined, {
+        timeout: 35000,
+      });
+      const timing = await dropped.evaluate(() => window.outageTiming);
+      console.log(JSON.stringify({ phase: 'authorized_message_visible', at: timing.message }));
       for (const name of ['Mikrofon', 'Kamera']) {
+        if (
+          (await stable.getByRole('button', { name, exact: true }).getAttribute('aria-pressed')) !==
+          'true'
+        )
+          throw Error('Remote network loss stopped capture on the stable sender');
         if (
           (await dropped
             .getByRole('button', { name, exact: true })
@@ -189,7 +221,7 @@ try {
         )
           throw Error('Capture reopened after outage');
       }
-      console.log(JSON.stringify({ phase: 'caught_up_receive_only', at: Date.now() }));
+      console.log(JSON.stringify({ phase: 'caught_up_receive_only', at: timing.frame }));
       break;
     }
     await delay(2000);

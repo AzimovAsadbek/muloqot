@@ -109,7 +109,7 @@ if (process.env.LAB_DELIVERY === '1')
       await app.close();
     }
   });
-test('media-only loss renews access once, preserves writing and returns receive-only', async ({
+test('media-only loss preserves an active sender, retries receiving once and keeps writing', async ({
   page,
   browser,
 }) => {
@@ -165,8 +165,16 @@ test('media-only loss renews access once, preserves writing and returns receive-
     await page.getByLabel('Xabaringiz').fill('Hali yuborilmagan.');
     await page.getByRole('button', { name: 'Videoga qaytish' }).click();
     await expect(page.locator('#camera-panel')).toBeFocused();
+    await page.clock.install();
     await page.evaluate(() => window.dispatchEvent(new Event('test-media-loss')));
     await expect(page.getByRole('button', { name: 'Mediani qayta ulash' })).toBeVisible();
+    await page.clock.fastForward(7000);
+    expect(ice).toHaveLength(1);
+    await expect(page.getByRole('button', { name: 'Kamera', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Mediani qayta ulash' }).click();
     await expect.poll(() => ice.length, { timeout: 12000 }).toBe(2);
     await receiving();
     await expect(page.getByRole('button', { name: 'Kamera', exact: true })).toHaveAttribute(
@@ -175,8 +183,14 @@ test('media-only loss renews access once, preserves writing and returns receive-
     );
     await expect(page.getByLabel('Xabaringiz')).toHaveValue('Hali yuborilmagan.');
     await page.evaluate(() => window.dispatchEvent(new Event('test-media-loss')));
-    await page.getByRole('button', { name: 'Mediani qayta ulash' }).click();
+    await expect(page.getByRole('button', { name: 'Mediani qayta ulash' })).toBeVisible();
+    await page.clock.fastForward(7000);
+    await expect.poll(() => ice.length).toBe(3);
     await receiving();
+    expect(ice).toHaveLength(3);
+    await page.evaluate(() => window.dispatchEvent(new Event('test-media-loss')));
+    await expect(page.getByRole('button', { name: 'Mediani qayta ulash' })).toBeVisible();
+    await page.clock.fastForward(15000);
     expect(ice).toHaveLength(3);
     await page.getByLabel('Xabaringiz').press('Control+Enter');
     await expect(other.getByRole('log')).toContainText('Hali yuborilmagan.');
@@ -235,7 +249,11 @@ test('a relay grant near renewal rechecks membership, stops capture and expires 
       'aria-pressed',
       'true',
     );
-    await page.clock.fastForward(35500);
+    await page.clock.fastForward(17500);
+    await other.getByLabel('Xabaringiz').fill('Aloqa davom etmoqda');
+    await other.getByLabel('Xabaringiz').press('Control+Enter');
+    await expect(page.getByRole('log')).toContainText('Aloqa davom etmoqda');
+    await page.clock.fastForward(18000);
     await expect.poll(() => grants).toBe(2);
     await expect(page.getByRole('button', { name: 'Kamera', exact: true })).toHaveAttribute(
       'aria-pressed',
@@ -446,6 +464,50 @@ test('a delayed send preserves the next AAC draft and keyboard focus', async ({ 
   expect(await focused.evaluate((el) => el === document.activeElement)).toBe(true);
 });
 
+test('a silent signaling socket is replaced before a stalled close event', async ({
+  page,
+  browser,
+}) => {
+  const cfg = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  await create(page, cfg.origin);
+  const { other, ctx } = await join(page, browser);
+  try {
+    await other.addInitScript(() => {
+      let blockFirst = false,
+        count = 0;
+      window.addEventListener('test-ignore-socket', () => {
+        blockFirst = true;
+      });
+      window.WebSocket = class extends WebSocket {
+        constructor(url: string | URL, protocols?: string | string[]) {
+          super(url, protocols);
+          const first = ++count === 1;
+          document.documentElement.dataset.socketCount = String(count);
+          this.addEventListener('message', (e) => {
+            if (first && blockFirst) e.stopImmediatePropagation();
+          });
+        }
+      };
+    });
+    await other.clock.install();
+    await other.reload();
+    await expect(other.getByRole('status').filter({ hasText: 'Ulangan' })).toBeVisible();
+    await other.getByLabel('Xabaringiz').fill('Hali shaxsiy');
+    await other.evaluate(() => window.dispatchEvent(new Event('test-ignore-socket')));
+    await page.getByLabel('Xabaringiz').fill('Uzilish paytidagi xabar');
+    await page.getByLabel('Xabaringiz').press('Control+Enter');
+    await other.clock.fastForward(32500);
+    await other.clock.runFor(600);
+    await expect(other.getByRole('log')).toContainText('Uzilish paytidagi xabar');
+    await expect(other.locator('html')).toHaveAttribute('data-socket-count', '2');
+    await expect(other.getByLabel('Xabaringiz')).toHaveValue('Hali shaxsiy');
+  } finally {
+    await ctx.close();
+    await app.close();
+  }
+});
 test('an interrupted member catches up and rejoins receive-only', async ({ page, browser }) => {
   await create(page);
   const { other, ctx } = await join(page, browser);

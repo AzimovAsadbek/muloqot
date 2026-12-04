@@ -16,7 +16,7 @@ import {
 } from '@muloqot/contracts';
 import type { Settings } from './config.ts';
 import { Store, Fault, digest } from './store.ts';
-import { RoomEvents } from './realtime.ts';
+import { HEARTBEAT_MS, RoomEvents } from './realtime.ts';
 import { routes } from './rooms.ts';
 import { hasReviewedSigns, registerSigns } from './signs.ts';
 import { registerSpeech, speechStatus } from './speech.ts';
@@ -265,7 +265,7 @@ export async function buildApp(config: Settings, logging = false) {
   const timer = setInterval(() => {
     store.prune();
     events.heartbeat();
-  }, 15000).unref();
+  }, HEARTBEAT_MS).unref();
   app.addHook('preClose', async () => {
     clearInterval(timer);
     events.close();

@@ -110,7 +110,8 @@ export interface Peer {
 }
 export type ServerEvent =
   | { type: 'profile'; guest: Guest }
-  | { type: 'sync' }
+  | { type: 'sync'; heartbeatMs?: number }
+  | { type: 'heartbeat' }
   | { type: 'revoked' }
   | { type: 'error'; code: string }
   | { type: 'call-ready'; id: string; peers: Peer[] }

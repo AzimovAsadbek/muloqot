@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ClientEvent, Guest, RoomState, ServerEvent } from '@muloqot/contracts';
-import { api, ApiError, explain } from './api';
+import { request, ApiError, explain } from './api';
 export type MediaEvent = ServerEvent | 'disconnect' | 'connected';
 export function useRoom(id: string, profile: (guest: Guest) => void) {
   const [state, setState] = useState<RoomState | null>(null),
@@ -18,11 +18,15 @@ export function useRoom(id: string, profile: (guest: Guest) => void) {
       synced = false,
       retry = 400;
     let timer: ReturnType<typeof setTimeout>,
+      watchdog: ReturnType<typeof setTimeout>,
+      requests = new AbortController(),
       flight: Promise<void> | undefined,
       dirty = false;
     function revoke() {
       revoked = true;
       epoch++;
+      clearTimeout(watchdog);
+      requests.abort();
       setState(null);
       setError(explain(new Error('room_unavailable')));
       setConnection('Yopilgan');
@@ -39,7 +43,13 @@ export function useRoom(id: string, profile: (guest: Guest) => void) {
               const attempt = epoch,
                 authorized = synced;
               try {
-                const snapshot = await api<RoomState>('/rooms/' + id);
+                const res = await request(
+                  '/rooms/' + id,
+                  'GET',
+                  undefined,
+                  AbortSignal.any([requests.signal, AbortSignal.timeout(8000)]),
+                );
+                const snapshot: RoomState = await res.json();
                 if (!active || revoked || epoch !== attempt) continue;
                 if (authorized && !ready) {
                   ready = true;
@@ -58,7 +68,7 @@ export function useRoom(id: string, profile: (guest: Guest) => void) {
                 }
                 setError(explain(e));
                 // Force a new authorized baseline after losing a snapshot, even if the socket still looks open.
-                sock.current?.close();
+                if (sock.current) recover(sock.current);
               }
             }
           } finally {
@@ -68,18 +78,54 @@ export function useRoom(id: string, profile: (guest: Guest) => void) {
       return flight;
     }
     reload.current = refresh;
+    function recover(ws: WebSocket) {
+      if (!active || revoked || sock.current !== ws) return;
+      sock.current = null;
+      epoch++;
+      requests.abort();
+      requests = new AbortController();
+      clearTimeout(watchdog);
+      ready = false;
+      synced = false;
+      media.current('disconnect');
+      setConnection('Qayta ulanmoqda');
+      ws.close();
+      if (navigator.onLine) {
+        // A refused handshake has no readable status. Recheck membership over HTTP.
+        void refresh();
+        timer = setTimeout(open, retry);
+        retry = Math.min(4000, retry * 2);
+      }
+    }
     function open() {
-      if (!active || revoked) return;
+      if (!active || revoked || sock.current || !navigator.onLine) return;
       const generation = ++epoch;
+      requests.abort();
+      requests = new AbortController();
       const ws = new WebSocket(
         location.origin.replace(/^http/, 'ws') + '/api/v1/rooms/' + id + '/events',
       );
       sock.current = ws;
       synced = false;
       ready = false;
+      let silence = 0;
+      watchdog = setTimeout(() => recover(ws), 8000);
       ws.onmessage = (e) => {
         if (!active || revoked || generation !== epoch) return;
         const event: ServerEvent = JSON.parse(e.data);
+        if (
+          event.type === 'sync' &&
+          typeof event.heartbeatMs === 'number' &&
+          event.heartbeatMs >= 1000 &&
+          event.heartbeatMs <= 60000
+        ) {
+          silence = event.heartbeatMs * 2 + 2000;
+        }
+        if (synced || event.type === 'sync') {
+          clearTimeout(watchdog);
+          if (silence) watchdog = setTimeout(() => recover(ws), silence);
+        }
+        if (event.type === 'heartbeat') return;
         if (event.type === 'profile') {
           profile(event.guest);
           return;
@@ -99,27 +145,35 @@ export function useRoom(id: string, profile: (guest: Guest) => void) {
         media.current(event);
       };
       ws.onclose = (e) => {
-        if (!active || revoked) return;
-        epoch++;
-        ready = false;
-        synced = false;
-        media.current('disconnect');
+        if (!active || revoked || sock.current !== ws) return;
         if (e.code === 4003) {
           revoke();
           return;
         }
-        setConnection('Qayta ulanmoqda');
-        // A denied WebSocket handshake has no readable HTTP status. Check current membership over HTTP.
-        void refresh();
-        timer = setTimeout(open, retry);
-        retry = Math.min(8000, retry * 2);
+        recover(ws);
       };
-      ws.onerror = () => ws.close();
+      ws.onerror = () => recover(ws);
     }
+    function offline() {
+      if (sock.current) recover(sock.current);
+    }
+    function online() {
+      const socket = sock.current;
+      if (!socket || socket.readyState >= WebSocket.CLOSING) {
+        clearTimeout(timer);
+        open();
+      }
+    }
+    window.addEventListener('offline', offline);
+    window.addEventListener('online', online);
     open();
     return () => {
       active = false;
+      window.removeEventListener('offline', offline);
+      window.removeEventListener('online', online);
       clearTimeout(timer);
+      clearTimeout(watchdog);
+      requests.abort();
       sock.current?.close();
       sock.current = null;
     };

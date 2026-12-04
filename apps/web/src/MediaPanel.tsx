@@ -168,14 +168,17 @@ export function MediaPanel({
   }
   const impaired = peers.some((p) => p.state === 'failed' || p.state === 'disconnected');
   const onlyImpairedPeer = peers.length === 1 && impaired ? peers[0].id : '';
+  const transmitting = Boolean(active.current?.local.getTracks().length);
   useEffect(() => {
-    if (!inCall || !connected || !onlyImpairedPeer || autoRetried.current) return;
+    if (!inCall || !connected || !onlyImpairedPeer || autoRetried.current || transmitting || busy)
+      return;
     const timer = setTimeout(() => {
+      if (active.current?.local.getTracks().length) return;
       autoRetried.current = true;
       rejoin('Aloqa tiklanmoqda. Kamera va mikrofon o‘chiq.');
     }, 6000);
     return () => clearTimeout(timer);
-  }, [inCall, connected, onlyImpairedPeer]);
+  }, [inCall, connected, onlyImpairedPeer, transmitting, busy]);
   async function join(reason = '') {
     if (active.current) return;
     wanted.current = true;
@@ -213,7 +216,9 @@ export function MediaPanel({
       }, 12000);
     } catch (e) {
       if (!mounted.current || current !== attempt.current) return;
-      wanted.current = false;
+      wanted.current =
+        Boolean(reason) &&
+        !(e instanceof Error && ['room_unavailable', 'guest_required'].includes(e.message));
       stop(false);
       setError(explain(e));
     }
@@ -260,10 +265,13 @@ export function MediaPanel({
           {impaired && (
             <div>
               <p role="status">{t('Media uzildi. Xabar yozish mumkin.')}</p>
+              {transmitting && (
+                <p className="hint">{t('Qayta ulash kamera va mikrofoningizni o‘chiradi.')}</p>
+              )}
               <button
                 disabled={!connected}
                 onClick={() => {
-                  autoRetried.current = true;
+                  autoRetried.current = false;
                   rejoin('Aloqa tiklanmoqda. Kamera va mikrofon o‘chiq.');
                 }}
               >

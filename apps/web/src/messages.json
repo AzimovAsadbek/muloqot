@@ -1,4 +1,8 @@
 {
+  "Qayta ulash kamera va mikrofoningizni o‘chiradi.": {
+    "en": "Reconnecting will turn off your camera and microphone.",
+    "ru": "При переподключении ваша камера и микрофон выключатся."
+  },
   "Qisqartirish": { "en": "Show less", "ru": "Свернуть" },
   "To‘liq matn": { "en": "Read full text", "ru": "Весь текст" },
   "Media uzildi": { "en": "Media disconnected", "ru": "Медиасвязь прервалась" },
