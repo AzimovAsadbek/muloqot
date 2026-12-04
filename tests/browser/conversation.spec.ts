@@ -512,6 +512,7 @@ test('an interrupted member catches up and rejoins receive-only', async ({ page,
   const cfg = configuration({ DATABASE_PATH: ':memory:' });
   const { app } = await buildApp(cfg);
   cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { get: () => false }));
   await create(page, cfg.origin);
   const { other, ctx } = await join(page, browser);
   await other.addInitScript(() => {

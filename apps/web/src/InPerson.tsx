@@ -48,6 +48,8 @@ export function InPerson({ home }: { home: () => void }) {
   const [phase, setPhase] = useState<Phase>('idle'),
     [error, setError] = useState('');
   const [online, setOnline] = useState(navigator.onLine);
+  const [checkingNetwork, setCheckingNetwork] = useState(false);
+  const networkProbe = useRef<AbortController | null>(null);
   const turn = useRef(crypto.randomUUID()),
     op = useRef<AbortController | null>(null),
     mic = useRef<AbortController | null>(null);
@@ -59,6 +61,9 @@ export function InPerson({ home }: { home: () => void }) {
   const currentPersonal = useRef(personal);
   currentPersonal.current = personal;
   function stop() {
+    networkProbe.current?.abort();
+    networkProbe.current = null;
+    setCheckingNetwork(false);
     op.current?.abort();
     op.current = null;
     mic.current?.abort();
@@ -94,6 +99,30 @@ export function InPerson({ home }: { home: () => void }) {
     stop();
     setDialog('end');
   }
+  async function checkNetwork() {
+    if (networkProbe.current) return;
+    const probe = new AbortController();
+    networkProbe.current = probe;
+    setCheckingNetwork(true);
+    setError('');
+    try {
+      const response = await fetch('/healthz', {
+        credentials: 'omit',
+        cache: 'no-store',
+        signal: AbortSignal.any([probe.signal, AbortSignal.timeout(4000)]),
+      });
+      if (!response.ok || (await response.json()).status !== 'ok') throw new Error('network');
+      if (!probe.signal.aborted) setOnline(true);
+    } catch {
+      if (!probe.signal.aborted)
+        setError('Serverga ulanib bo‘lmadi. Yozishda davom etishingiz mumkin.');
+    } finally {
+      if (networkProbe.current === probe) {
+        networkProbe.current = null;
+        setCheckingNetwork(false);
+      }
+    }
+  }
   useEffect(() => {
     function hide() {
       if (document.visibilityState !== 'hidden') return;
@@ -107,6 +136,7 @@ export function InPerson({ home }: { home: () => void }) {
       if (e.persisted) erase();
     };
     const network = () => {
+      networkProbe.current?.abort();
       setOnline(navigator.onLine);
       if (!navigator.onLine) {
         stop();
@@ -485,6 +515,16 @@ export function InPerson({ home }: { home: () => void }) {
                     }[phase],
               )}
             </p>
+            {!online && (
+              <button
+                type="button"
+                className="plain"
+                disabled={checkingNetwork}
+                onClick={() => void checkNetwork()}
+              >
+                {t('Server bilan aloqani tekshirish')}
+              </button>
+            )}
             <ErrorText text={error} />
           </section>
         )}
@@ -501,7 +541,7 @@ export function InPerson({ home }: { home: () => void }) {
             <p className="hint">
               {t('Umumiy qurilmada boshqa oynaga o‘tganda suhbat tozalanadi.')}
             </p>
-            <OfflineEncounter online={online} />
+            <OfflineEncounter />
             <button onClick={askToEnd}>
               <ArrowLeft />
               {t('Suhbatni yakunlash')}

@@ -53,6 +53,8 @@ A loaded shared phone used to lose its writing screen when the tab closed offlin
 
 ## ADR 011 · Recover media without stopping the stable speaker
 
+A Linux browser with loopback access reported `navigator.onLine === false`. Package installation and room signaling therefore try their actual origin, with bounded retries. An explicit shared-device health check uses no credentials or conversation content. The offline event still stops local capture, and a voice grant still requires the current speaker’s consent. [Browser network hints](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine) · [Field evidence](audit/field-candidate-evidence.json)
+
 A 38-second relay interruption exposed a full-call retry that also stopped the unaffected speaker’s camera. A local signaling loss releases capture and resumes receiving only after an authorized snapshot. A single impaired peer can trigger one automatic retry on a receive-only client. While transmitting, the person can explicitly reconnect their media. Other peers and the stable sender keep their active tracks when a remote caller disappears. The browser watches the advertised signaling heartbeat independently of WebRTC. [Connection code](../apps/web/src/useRoom.ts) · [Media tests](../tests/browser/conversation.spec.ts) · [WebRTC connection states](https://www.w3.org/TR/webrtc/#rtcpeerconnectionstate-enum)
 
 ## ADR 012 · Bind target benchmarks to current rights and rejected meanings

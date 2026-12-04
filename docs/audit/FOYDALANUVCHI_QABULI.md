@@ -4,6 +4,8 @@
 
 O‘zingiz o‘ylab topgan vaqt, narx va sinov nomlaridan foydalaning. Natijaga ssenariy raqami, qurilma, brauzer, yordamchi vosita, tarmoq va kuzatilgan xatti-harakat yetarli. Audio, suhbat matni yoki taklif kodini hisobotga yozish talab qilinmaydi. [Texnik topshiriq](../IMKON_AI_TEXNIK_TOPSHIRIQ.md) · [Dala roziligi va o‘lchovlari](../FIELD_VALIDATION.md)
 
+Sinayotgan sayt manzilida `/api/v1/capabilities`ni oching. Ushbu qabul uchun `messageProtocol` qiymati `2` bo‘ladi. `sourceRevision` qiymatini natijaga yozsangiz, qaysi yig‘ilmada sinaganingizni keyin aniqlash mumkin.
+
 ## Bitta telefonda yonma-yon
 
 | Sinov                  | Amal                                                                                                                                                                           | Ekranda tekshiriladigan natija                                                                                                                                                              |
@@ -41,7 +43,11 @@ Oflayn paketni ilk bor saqlash uchun shu brauzerga internet yoki lokal server bi
 
 ## Muhandislik sinovlari · 5-dekabr 2026
 
-Tekshirilgan ilova manbasi `d9ef4a2`. Shu manbadan yig‘ilgan Linux/amd64 image’da ikkita mustaqil profil xabar almashdi, mezbon sinov xonasini yopdi va bitta ekranda savol-javob bajarildi. GitHub’da ilova, ikki arxitekturadagi ovoz servisi va ishora tadqiqotining to‘rt tekshiruvi o‘tdi. [Ilova commiti](https://github.com/AzimovAsadBek/muloqot/commit/d9ef4a21b49746d7106e33275ab4188a75a38fad) · [GitHub Actions](https://github.com/AzimovAsadBek/muloqot/actions/runs/47447072968)
+**Internet uzilgan deb ko‘rsatilganda.** Linux/amd64 brauzerida tashqi tarmoq adapteri bo‘lmasa ham lokal Imkon serveri ochildi. Shu holat avval oflayn paketni saqlash tugmasini bloklagan. Tuzatishdan keyin buzilgan paketni rad etish va yangisini saqlash olti urinishda, **Server bilan aloqani tekshirish** esa yana olti urinishda ishladi. Bu tugma faqat `/healthz`ni o‘qiydi. Sinovda cookie, ovoz, qoralama va suhbat API so‘rovlari yuborilmadi. Ovoz uchun navbatdagi rozilik alohida olinadi. [Brauzer regressiyalari](../../tests/browser/in-person.spec.ts) · [Brauzerning tarmoq belgisi](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine)
+
+Oxirgi tarmoq tuzatishidan keyin uchta brauzer dvijogi va xususiy ovoz servisi bilan barcha **33 ssenariy** o‘tdi. Yuzta tasdiqlangan xabarning barchasi bir martadan yetdi, p95 7,7 ms bo‘ldi. Marshrutli Linux tarmog‘ida ikki tomonlama video 5/5 marta tiklandi. ICE uchun marshruti yo‘q muhitda kiruvchi kadr kelmadi. [Yangilangan tekshiruvlar](field-candidate-evidence.json)
+
+Quyidagi kengaytirilgan laboratoriya o‘lchovlari `d9ef4a2` manbasiga tegishli. Shu manbadan yig‘ilgan Linux/amd64 image’da ikkita mustaqil profil xabar almashdi, mezbon sinov xonasini yopdi va bitta ekranda savol-javob bajarildi. GitHub’da ilova, ikki arxitekturadagi ovoz servisi va ishora tadqiqotining to‘rt tekshiruvi o‘tdi. [Ilova commiti](https://github.com/AzimovAsadBek/muloqot/commit/d9ef4a21b49746d7106e33275ab4188a75a38fad) · [GitHub Actions](https://github.com/AzimovAsadBek/muloqot/actions/runs/47447072968)
 
 | Muhit                          | O‘lchangan natija                                                                                                                                                                                                                                                                                                                                        |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

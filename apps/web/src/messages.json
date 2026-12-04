@@ -1,4 +1,12 @@
 {
+  "Server bilan aloqani tekshirish": {
+    "en": "Check connection to the server",
+    "ru": "Проверить соединение с сервером"
+  },
+  "Serverga ulanib bo‘lmadi. Yozishda davom etishingiz mumkin.": {
+    "en": "Couldn’t reach the server. You can keep writing.",
+    "ru": "Не удалось связаться с сервером. Можно продолжать переписку."
+  },
   "Qayta ulash kamera va mikrofoningizni o‘chiradi.": {
     "en": "Reconnecting will turn off your camera and microphone.",
     "ru": "При переподключении ваша камера и микрофон выключатся."

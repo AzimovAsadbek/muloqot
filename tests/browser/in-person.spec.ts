@@ -70,6 +70,7 @@ test('the opt-in offline package cold-starts in a new tab and retains only publi
 
 test('a damaged offline asset leaves no partial installation and can be retried', async ({
   page,
+  context,
 }) => {
   const cfg = configuration({ DATABASE_PATH: ':memory:' });
   const { app } = await buildApp(cfg);
@@ -80,18 +81,72 @@ test('a damaged offline asset leaves no partial installation and can be retried'
   });
   cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
   try {
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'onLine', { get: () => false }),
+    );
     await page.goto(cfg.origin + '/yonma-yon');
     await page.getByText('Internetsiz foydalanish', { exact: true }).click();
     const save = page.getByRole('button', { name: 'Oflayn paketni saqlash' });
-    await save.click();
-    await expect(page.getByText('Paketni o‘zgartirib bo‘lmadi. Qayta urining.')).toBeVisible();
-    expect(await page.evaluate(() => caches.keys())).toEqual([]);
-    damaged = false;
-    await save.click();
-    await expect(page.getByText('Oflayn paket tayyor.')).toBeVisible();
+    await test.step('Reject the damaged asset and discard the incomplete cache', async () => {
+      await save.click();
+      await expect(page.getByText('Paketni o‘zgartirib bo‘lmadi. Qayta urining.')).toBeVisible();
+      expect(await page.evaluate(() => caches.keys())).toEqual([]);
+    });
+    await test.step('Install a fresh complete package on the same page', async () => {
+      damaged = false;
+      await save.click();
+      await expect(page.getByText('Oflayn paket tayyor.')).toBeVisible();
+    });
   } finally {
-    await app.close();
+    await test.step('Close the browser and its service worker before stopping their origin', async () => {
+      await context.close();
+      await app.close();
+    });
   }
+});
+test('an offline network hint allows an explicit private check of a reachable voice server', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([{ name: 'fixture', value: 'private', url: baseURL! }]);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'onLine', { get: () => false });
+    navigator.mediaDevices.getUserMedia = async () => {
+      document.documentElement.dataset.unexpectedMic = 'true';
+      throw Error('unexpected capture');
+    };
+  });
+  let checks = 0;
+  const apiRequests: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/api/v1/')) apiRequests.push(r.method());
+  });
+  await page.route('**/healthz', async (route) => {
+    const request = route.request();
+    expect(request.method()).toBe('GET');
+    expect(request.postData()).toBeNull();
+    expect((await request.allHeaders()).cookie).toBeUndefined();
+    if (++checks === 1) await route.abort();
+    else await route.continue();
+  });
+  await page.goto('/yonma-yon');
+  await page.getByLabel('Nima demoqchisiz?').fill('Mening qoralamam');
+  const mic = page.getByRole('button', { name: 'Gapni matnga olish' });
+  await expect(mic).toBeDisabled();
+  const retry = page.getByRole('button', { name: 'Server bilan aloqani tekshirish' });
+  expect(checks).toBe(0);
+  await retry.click();
+  await expect(
+    page.getByText('Serverga ulanib bo‘lmadi. Yozishda davom etishingiz mumkin.'),
+  ).toBeVisible();
+  await expect(mic).toBeDisabled();
+  await retry.click();
+  await expect(mic).toBeEnabled();
+  await expect(page.getByLabel('Nima demoqchisiz?')).toHaveValue('Mening qoralamam');
+  await expect(page.locator('html')).not.toHaveAttribute('data-unexpected-mic', 'true');
+  expect(apiRequests).toEqual([]);
+  expect(checks).toBe(2);
 });
 test('one shared phone exchanges a ticket time offline without any session, microphone or network content', async ({
   page,

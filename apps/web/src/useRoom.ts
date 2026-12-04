@@ -90,15 +90,14 @@ export function useRoom(id: string, profile: (guest: Guest) => void) {
       media.current('disconnect');
       setConnection('Qayta ulanmoqda');
       ws.close();
-      if (navigator.onLine) {
-        // A refused handshake has no readable status. Recheck membership over HTTP.
-        void refresh();
-        timer = setTimeout(open, retry);
-        retry = Math.min(4000, retry * 2);
-      }
+      // A local origin can remain reachable while the browser reports no internet.
+      // A refused handshake has no readable status, so recheck membership over HTTP.
+      void refresh();
+      timer = setTimeout(open, navigator.onLine ? retry : 4000);
+      retry = Math.min(4000, retry * 2);
     }
     function open() {
-      if (!active || revoked || sock.current || !navigator.onLine) return;
+      if (!active || revoked || sock.current) return;
       const generation = ++epoch;
       requests.abort();
       requests = new AbortController();

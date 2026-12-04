@@ -57,7 +57,7 @@ async function prepare() {
   });
 }
 
-export function OfflineEncounter({ online }: { online: boolean }) {
+export function OfflineEncounter() {
   const { t } = useLocale();
   const [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
@@ -102,7 +102,7 @@ export function OfflineEncounter({ online }: { online: boolean }) {
           'Faqat yozish oynasi va iboralar qurilmaga saqlanadi. Internet uzilganda /yonma-yon manzilini oching.',
         )}
       </p>
-      <button type="button" disabled={busy || (!online && !ready)} onClick={() => void change()}>
+      <button type="button" disabled={busy} onClick={() => void change()}>
         {t(ready ? 'Oflayn paketni o‘chirish' : 'Oflayn paketni saqlash')}
       </button>
       <p role="status">

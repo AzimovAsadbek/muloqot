@@ -477,5 +477,17 @@
     "nativeUzbekVoiceIntelligibility": null,
     "validatedLocalSignTranslation": false,
     "productionDeploymentOfCandidate": false
+  },
+  "networkHintFollowUp": {
+    "fullBrowserSuiteWithPrivateWorker": 33,
+    "desktopLinuxOfflinePackageRejectAndRetry": 6,
+    "desktopLinuxPrivateHealthCheck": 6,
+    "routedLinuxTwoWayVideoRecoveries": 5,
+    "networklessDirectVideo": "No incoming frame without a routable ICE network interface. A routed Linux bridge delivered two-way video.",
+    "timedMessages": 100,
+    "deliveredOnceWithinFiveSeconds": 100,
+    "receiverP50Ms": 6.4,
+    "receiverP95Ms": 7.7,
+    "receiverMaxMs": 9.4
   }
 }
