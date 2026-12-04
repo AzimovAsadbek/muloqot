@@ -67,6 +67,38 @@ import { DatabaseSync } from 'node:sqlite';
 import { defaults } from '@muloqot/contracts';
 import { digest, Store } from '../src/store.ts';
 
+test('shared-phone speech scopes can be closed independently before a microphone grant', async () => {
+  for (const purpose of ['asr', 'tts']) {
+    const cfg = configuration({
+      SPEECH_URL: 'http://127.0.0.1:9',
+      IN_PERSON_SPEECH: '1',
+      IN_PERSON_ASR: purpose === 'asr' ? '0' : '1',
+      IN_PERSON_TTS: purpose === 'tts' ? '0' : '1',
+    });
+    const { app } = await buildApp(cfg);
+    try {
+      const url = '/api/v1/in-person/session',
+        headers = { origin: cfg.origin };
+      const session = (await app.inject({ method: 'POST', url, headers })).json();
+      const grant = (mode: string) =>
+        app.inject({
+          method: 'PATCH',
+          url,
+          headers: {
+            ...headers,
+            authorization: 'Bearer ' + session.token,
+          },
+          payload: { purpose: mode, role: 'owner', turnId: randomUUID(), expectedConsentEpoch: 0 },
+        });
+      assert.equal((await grant(purpose)).json().error, 'speech_unavailable');
+      assert.equal((await grant(purpose === 'tts' ? 'asr' : 'tts')).statusCode, 200);
+      assert.equal((await app.inject('/healthz')).statusCode, 200);
+    } finally {
+      await app.close();
+    }
+  }
+});
+
 async function fixture() {
   const jobs: ReturnType<typeof Promise.withResolvers<void>>[] = [];
   let gate = false,
@@ -319,6 +351,24 @@ test('versioned room and single-device contracts', async (t) => {
     assert.deepEqual(c.receiveModes, ['text', 'captions']);
     assert.deepEqual((await call('GET', '/me/communication', b)).json().receiveModes, ['text']);
   });
+  await t.test(
+    'legacy display preference is carried forward until the recipient chooses formats',
+    async () => {
+      const { a, call, grant } = f;
+      assert.deepEqual((await call('GET', '/me/communication', a)).json().receiveModes, ['text']);
+      const legacy = { name: 'A', preferences: { ...defaults, showCaptions: true } };
+      await call('PATCH', '/me', a, legacy);
+      assert.deepEqual((await call('GET', '/me/communication', a)).json().receiveModes, [
+        'text',
+        'captions',
+      ]);
+      await grant(a, { receiveModes: ['text'] });
+      await call('PATCH', '/me', a, legacy);
+      const guest = (await call('GET', '/session', a)).json().guest;
+      assert.deepEqual(guest.communication.receiveModes, ['text']);
+      assert.equal(guest.preferences.showCaptions, false);
+    },
+  );
   await t.test(
     'bounded speech work leaves text open and withholds an outdated message voice',
     async () => {

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   ArrowLeft,
-  Captions as CaptionIcon,
   Check,
   ChevronRight,
   Clipboard,
@@ -29,6 +28,7 @@ import { modeOptions } from './CommunicationMode';
 import { SignOutput } from './SignOutput';
 import { MediaPanel } from './MediaPanel';
 import { Captions } from './Captions';
+import { CaptionBand } from './CaptionBand';
 import { usePlayback } from './speech';
 
 const phrases: Record<string, string[]> = {
@@ -365,21 +365,8 @@ export function Room({
             send={send}
             channel={media}
           />
-          {(guest.preferences.showCaptions || choices?.receiveModes.includes('captions')) && (
-            <section className="caption-band">
-              <div>
-                <CaptionIcon />
-                {t('Subtitr')}
-              </div>
-              {last ? (
-                <>
-                  <p>{last.body}</p>
-                  <small>{last.authorName}</small>
-                </>
-              ) : (
-                <p className="caption-empty">{t('Birinchi xabar shu yerda ko‘rinadi.')}</p>
-              )}
-            </section>
+          {(choices?.receiveModes.includes('captions') ?? guest.preferences.showCaptions) && (
+            <CaptionBand key={[last?.id, last?.revision].join('|')} message={last} />
           )}
           <section id="conversation-panel" tabIndex={-1} className="panel chat">
             <div className="panel-title">
@@ -540,6 +527,14 @@ export function Room({
                     {t('Bekor qilish')}
                   </button>
                 )}
+                {callActive && (
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('camera-panel')?.focus()}
+                  >
+                    {t('Videoga qaytish')}
+                  </button>
+                )}
                 {caps.synthesis && draft.trim() && (
                   <button
                     className="plain"
@@ -629,10 +624,17 @@ export function Room({
             </ul>
           </section>
           <SignOutput
-            key={[id, last?.id, last?.revision, open].join('|')}
+            key={[
+              id,
+              last?.id,
+              last?.revision,
+              open,
+              choices?.receiveModes.includes('verifiedSign'),
+            ].join('|')}
             room={id}
             message={last}
             available={open && Boolean(caps.reviewedSigns)}
+            preferred={Boolean(choices?.receiveModes.includes('verifiedSign'))}
           />
           <Captions
             key={[id, generation, choices?.asrEpoch].join('|')}

@@ -6,11 +6,13 @@ interface Link {
   candidates: RTCIceCandidateInit[];
   guestId: string;
   stream: MediaStream;
+  negotiationFailed: boolean;
 }
 export interface RemoteVideo {
   id: string;
   guestId: string;
   stream: MediaStream;
+  state: RTCPeerConnectionState;
 }
 type Kind = 'audio' | 'video';
 
@@ -20,22 +22,27 @@ export class Call {
   private config: RTCConfiguration;
   private send: (e: ClientEvent) => void;
   private update: (streams: RemoteVideo[]) => void;
-  private fail: (message: string) => void;
   private closed = false;
   private releaseMicrophone?: () => void;
   constructor(
     config: RTCConfiguration,
     send: (e: ClientEvent) => void,
     update: (p: RemoteVideo[]) => void,
-    fail: (m: string) => void,
   ) {
     this.config = config;
     this.send = send;
     this.update = update;
-    this.fail = fail;
   }
   private emit() {
-    this.update([...this.links].map(([id, l]) => ({ id, guestId: l.guestId, stream: l.stream })));
+    if (this.closed) return;
+    this.update(
+      [...this.links].map(([id, l]) => ({
+        id,
+        guestId: l.guestId,
+        stream: l.stream,
+        state: l.negotiationFailed ? 'failed' : l.connection.connectionState,
+      })),
+    );
   }
   private link(peer: Peer) {
     const connection = new RTCPeerConnection(this.config);
@@ -45,6 +52,7 @@ export class Call {
       candidates: [],
       guestId: peer.guestId,
       stream: new MediaStream(),
+      negotiationFailed: false,
     };
     this.links.set(peer.id, link);
     connection.ontrack = (e) => {
@@ -62,12 +70,15 @@ export class Call {
           },
         });
     };
-    connection.onconnectionstatechange = () => {
-      if (connection.connectionState === 'failed')
-        this.fail('Media ulanmadi. Qo‘ng‘iroqdan chiqib qayta kiring.');
-    };
+    connection.onconnectionstatechange = () => this.emit();
     this.emit();
     return link;
+  }
+  private signalError(link: Link) {
+    if (!this.closed && [...this.links.values()].includes(link)) {
+      link.negotiationFailed = true;
+      this.emit();
+    }
   }
   private async applyTracks(link: Link) {
     for (const transceiver of link.connection.getTransceivers()) {
@@ -114,7 +125,7 @@ export class Call {
                 signal: { type: 'offer', sdp: pc.localDescription!.sdp },
               });
           })
-          .catch(() => this.fail('Media ulanmadi. Qayta kiring.'));
+          .catch(() => this.signalError(link));
       }
     } else if (event.type === 'peer-joined') this.link(event.peer);
     else if (event.type === 'peer-left') {
@@ -126,9 +137,7 @@ export class Call {
       if (link)
         link.queue = link.queue
           .then(() => this.received(link, event.from, event.signal))
-          .catch(() => {
-            if (!this.closed) this.fail('Media ulanishida xatolik. Qayta kiring.');
-          });
+          .catch(() => this.signalError(link));
     }
   }
   async toggle(kind: Kind) {

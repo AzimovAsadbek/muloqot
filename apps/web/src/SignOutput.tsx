@@ -14,13 +14,17 @@ export function SignOutput({
   room,
   message,
   available,
+  preferred,
 }: {
   room: string;
   message?: Message;
   available: boolean;
+  preferred: boolean;
 }) {
   const { t } = useLocale();
-  const [asked, setAsked] = useState(false),
+  const [asked, setAsked] = useState(
+      preferred && available && Boolean(message) && !document.hidden,
+    ),
     [result, setResult] = useState<{ path?: string; status: string }>({ status: '' });
   const player = useRef<HTMLVideoElement>(null),
     allowNextPlay = useRef(false);

@@ -78,18 +78,32 @@ export class Store {
         Date.now(),
       );
     if (!row) throw new Fault(401, 'guest_required');
+    const communication = this.communication(row.id);
     return {
       ...row,
-      preferences: preferences.parse(JSON.parse(row.preferences)),
-      communication: this.communication(row.id),
+      preferences: {
+        ...preferences.parse(JSON.parse(row.preferences)),
+        showCaptions: communication.receiveModes.includes('captions'),
+      },
+      communication,
     };
   }
   communication(id: string): Communication {
-    const row = this.one<{ choices: string; revision: number; asrEpoch: number; ttsEpoch: number }>(
-      'SELECT choices,revision,asr_epoch AS asrEpoch,tts_epoch AS ttsEpoch FROM guest_communication WHERE guest_id=?',
+    const row = this.one<{
+      choices: string | null;
+      revision: number | null;
+      asrEpoch: number | null;
+      ttsEpoch: number | null;
+      legacyCaptions: number;
+    }>(
+      `SELECT c.choices,c.revision,c.asr_epoch AS asrEpoch,c.tts_epoch AS ttsEpoch,
+              json_extract(g.preferences,'$.showCaptions') AS legacyCaptions
+         FROM guests g LEFT JOIN guest_communication c ON g.id=c.guest_id WHERE g.id=?`,
       id,
     );
-    const choices = row ? communicationChoices.parse(JSON.parse(row.choices)) : initialChoices;
+    const choices: Choices = row?.choices
+      ? communicationChoices.parse(JSON.parse(row.choices))
+      : { ...initialChoices, receiveModes: row?.legacyCaptions ? ['text', 'captions'] : ['text'] };
     return {
       ...choices,
       schemaVersion: 2,

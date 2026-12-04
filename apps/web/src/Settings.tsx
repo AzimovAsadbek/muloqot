@@ -56,6 +56,7 @@ export function Settings({
               name,
               preferences: {
                 ...prefs,
+                showCaptions: base ? choices.receiveModes.includes('captions') : prefs.showCaptions,
                 phrases: custom,
                 speechConsent: choices.asr || choices.tts,
                 autoRead: choices.tts && choices.receiveModes.includes('tts') && prefs.autoRead,
@@ -144,14 +145,16 @@ export function Settings({
             />
             {t('Katta yozuv')}
           </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={prefs.showCaptions}
-              onChange={(e) => change('showCaptions', e.target.checked)}
-            />
-            {t('So‘nggi xabarni subtitrda ko‘rsatish')}
-          </label>
+          {!base && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={prefs.showCaptions}
+                onChange={(e) => change('showCaptions', e.target.checked)}
+              />
+              {t('So‘nggi xabarni subtitrda ko‘rsatish')}
+            </label>
+          )}
           {base && (
             <>
               <label className="check">

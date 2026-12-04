@@ -27,7 +27,7 @@ export const preferences = z
 export const defaults: Preferences = {
   mode: 'text',
   largeText: false,
-  showCaptions: true,
+  showCaptions: false,
   autoRead: false,
   speechConsent: false,
   rate: 1,
@@ -118,6 +118,8 @@ export type ServerEvent =
   | { type: 'peer-left'; id: string }
   | { type: 'signal'; from: string; signal: Signal };
 export interface Capabilities {
+  inPersonTranscription?: boolean;
+  inPersonSynthesis?: boolean;
   messageProtocol?: number;
   reviewedSigns?: boolean;
   transcription: boolean;

@@ -42,6 +42,149 @@ async function accessible(page: Page) {
     report.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target).join(', ')),
   ).toEqual([]);
 }
+if (process.env.LAB_DELIVERY === '1')
+  test('100 confirmed messages are rendered once across independent browser sessions', async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(260000);
+    const cfg = configuration({ DATABASE_PATH: ':memory:' });
+    const { app } = await buildApp(cfg);
+    cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+    await create(page, cfg.origin);
+    const { other, ctx } = await join(page, browser);
+    const durations: number[] = [];
+    try {
+      await page.evaluate(() =>
+        document.addEventListener(
+          'click',
+          (e) => {
+            if ((e.target as Element).closest('button')?.textContent?.trim() === 'Yuborish')
+              document.body.dataset.approvedAt = String(performance.timeOrigin + performance.now());
+          },
+          true,
+        ),
+      );
+      await other.evaluate(() => {
+        const log = document.querySelector('[role=log] ol')!;
+        new MutationObserver(() => {
+          const item = log.lastElementChild as HTMLElement | null;
+          if (item && !item.dataset.arrivedAt)
+            item.dataset.arrivedAt = String(performance.timeOrigin + performance.now());
+        }).observe(log, { childList: true });
+      });
+      for (let i = 1; i <= 100; i++) {
+        const body = 'Sinov ' + i;
+        await page.getByLabel('Xabaringiz').fill(body);
+        await page.getByRole('button', { name: 'Yuborish', exact: true }).click();
+        const item = other
+          .getByRole('log')
+          .getByRole('listitem')
+          .filter({ has: other.getByText(body, { exact: true }) });
+        await expect(item).toHaveCount(1);
+        const arrived = Number(await item.getAttribute('data-arrived-at'));
+        const approved = Number(await page.locator('body').getAttribute('data-approved-at'));
+        expect(arrived).toBeGreaterThanOrEqual(approved);
+        durations.push(arrived - approved);
+        // Fixed pilot cadence keeps this delivery measurement within ordinary API quotas.
+        await new Promise((resolve) => setTimeout(resolve, 1400));
+      }
+      await expect(other.getByRole('log').getByRole('listitem')).toHaveCount(100);
+      durations.sort((a, b) => a - b);
+      console.log(
+        'Local browser delivery',
+        JSON.stringify({
+          sent: 100,
+          received: durations.length,
+          within5s: durations.filter((d) => d <= 5000).length,
+          p50ms: durations[49],
+          p95ms: durations[94],
+          worstMs: durations[99],
+        }),
+      );
+      expect(durations[94]).toBeLessThanOrEqual(1000);
+      expect(durations[98]).toBeLessThanOrEqual(5000);
+    } finally {
+      await ctx.close();
+      await app.close();
+    }
+  });
+test('media-only loss renews access once, preserves writing and returns receive-only', async ({
+  page,
+  browser,
+}) => {
+  const cfg = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  const ice: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('/ice')) ice.push(r.url());
+  });
+  await page.addInitScript(() => {
+    const Native = window.RTCPeerConnection;
+    window.RTCPeerConnection = class extends Native {
+      constructor(config?: RTCConfiguration) {
+        super(config);
+        const loseMedia = () => {
+          Object.defineProperty(this, 'connectionState', { configurable: true, value: 'failed' });
+          this.dispatchEvent(new Event('connectionstatechange'));
+        };
+        window.addEventListener('test-media-loss', loseMedia);
+        const close = this.close.bind(this);
+        this.close = () => {
+          window.removeEventListener('test-media-loss', loseMedia);
+          close();
+        };
+      }
+    };
+  });
+  await create(page, cfg.origin);
+  const { other, ctx } = await join(page, browser);
+  try {
+    await page.getByRole('button', { name: 'Xona sozlamalari' }).click();
+    await page.getByRole('checkbox', { name: 'Subtitr', exact: true }).check();
+    await page.getByRole('button', { name: 'Saqlash', exact: true }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const p of [page, other]) {
+      await p.getByRole('button', { name: 'Qo‘ng‘iroqqa kirish' }).click();
+      await p.getByRole('button', { name: 'Kamera', exact: true }).click();
+    }
+    const remote = page.locator('video[aria-label="Mehmon"]');
+    const receiving = () =>
+      expect
+        .poll(() => remote.evaluate((el: HTMLVideoElement) => el.videoWidth))
+        .toBeGreaterThan(0);
+    await receiving();
+    const long = 'Birinchi avtobus soat o‘nda keladi. '.repeat(12).trim();
+    await other.getByLabel('Xabaringiz').fill(long);
+    await other.getByLabel('Xabaringiz').press('Control+Enter');
+    await page.getByRole('button', { name: 'To‘liq matn' }).click();
+    await expect(page.locator('#current-caption')).toHaveText(long);
+    await page.getByRole('button', { name: 'Qisqartirish' }).click();
+    await page.getByRole('button', { name: 'Xabar yozish', exact: true }).click();
+    await page.getByLabel('Xabaringiz').fill('Hali yuborilmagan.');
+    await page.getByRole('button', { name: 'Videoga qaytish' }).click();
+    await expect(page.locator('#camera-panel')).toBeFocused();
+    await page.evaluate(() => window.dispatchEvent(new Event('test-media-loss')));
+    await expect(page.getByRole('button', { name: 'Mediani qayta ulash' })).toBeVisible();
+    await expect.poll(() => ice.length, { timeout: 12000 }).toBe(2);
+    await receiving();
+    await expect(page.getByRole('button', { name: 'Kamera', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(page.getByLabel('Xabaringiz')).toHaveValue('Hali yuborilmagan.');
+    await page.evaluate(() => window.dispatchEvent(new Event('test-media-loss')));
+    await page.getByRole('button', { name: 'Mediani qayta ulash' }).click();
+    await receiving();
+    expect(ice).toHaveLength(3);
+    await page.getByLabel('Xabaringiz').press('Control+Enter');
+    await expect(other.getByRole('log')).toContainText('Hali yuborilmagan.');
+  } finally {
+    await ctx.close();
+    await app.close();
+  }
+});
 test('a full five-person room receives a message and closes for every member', async ({
   page,
   browser,
@@ -64,6 +207,52 @@ test('a full five-person room receives a message and closes for every member', a
     await Promise.all(participants.map((p) => p.ctx.close()));
   }
 });
+test('a relay grant near renewal rechecks membership, stops capture and expires without looping', async ({
+  page,
+  browser,
+}) => {
+  const cfg = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  await create(page, cfg.origin);
+  const { other, ctx } = await join(page, browser);
+  try {
+    await page.clock.install();
+    let grants = 0;
+    await page.route('**/rooms/*/ice', async (route) => {
+      const real = await route.fetch();
+      expect(real.status()).toBe(200);
+      const clock = await page.evaluate(() => Date.now());
+      await route.fulfill({
+        response: real,
+        json: { ...(await real.json()), expiresAt: clock + (++grants === 1 ? 65000 : 20000) },
+      });
+    });
+    for (const tab of [page, other])
+      await tab.getByRole('button', { name: 'Qo‘ng‘iroqqa kirish' }).click();
+    await page.getByRole('button', { name: 'Kamera', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Kamera', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.clock.fastForward(35500);
+    await expect.poll(() => grants).toBe(2);
+    await expect(page.getByRole('button', { name: 'Kamera', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await page.clock.fastForward(20500);
+    await expect(page.getByText('Media ruxsati tugadi.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Qo‘ng‘iroqqa kirish' })).toBeEnabled();
+    await page.getByLabel('Xabaringiz').fill('Yozish ochiq');
+    await page.getByLabel('Xabaringiz').press('Control+Enter');
+    await expect(other.getByRole('log')).toContainText('Yozish ochiq');
+    expect(grants).toBe(2);
+  } finally {
+    await ctx.close();
+    await app.close();
+  }
+});
 test('two guests exchange, edit and remove messages with independent preferences', async ({
   page,
   browser,
@@ -84,11 +273,20 @@ test('two guests exchange, edit and remove messages with independent preferences
     await expect(log.getByText('Katta rahmat!')).toBeVisible();
     await other.getByRole('button', { name: 'Xona sozlamalari' }).click();
     await other.getByLabel('Katta yozuv').check();
+    await other.getByRole('checkbox', { name: 'Subtitr', exact: true }).check();
     await other.getByRole('button', { name: 'Saqlash', exact: true }).click();
     await expect(other.locator('main')).toHaveClass(/large/);
     await expect(page.locator('main')).not.toHaveClass(/large/);
     await other.reload();
     await expect(other.locator('main')).toHaveClass(/large/);
+    await expect(other.locator('.caption-band')).toContainText('Katta rahmat!');
+    await expect(page.locator('.caption-band')).toHaveCount(0);
+    await other.getByRole('button', { name: 'Xona sozlamalari' }).click();
+    await other.getByRole('checkbox', { name: 'Subtitr', exact: true }).uncheck();
+    await other.getByRole('button', { name: 'Saqlash', exact: true }).click();
+    await other.reload();
+    await expect(other.getByRole('log')).toContainText('Katta rahmat!');
+    await expect(other.locator('.caption-band')).toHaveCount(0);
     await other.getByRole('button', { name: 'O‘chirish: Katta rahmat!' }).click();
     await other.getByRole('button', { name: 'Xabarni o‘chirish', exact: true }).click();
     await expect(log.getByText('Katta rahmat!')).toHaveCount(0);
@@ -555,6 +753,9 @@ test('touch layout preserves portrait signing frames and large captions in both 
     await page.getByLabel('Ismingiz').fill('Tinglovchi');
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Xonaga kirish' }).tap();
+    await page.getByRole('button', { name: 'Xona sozlamalari' }).tap();
+    await page.getByRole('checkbox', { name: 'Subtitr', exact: true }).check();
+    await page.getByRole('button', { name: 'Saqlash', exact: true }).tap();
     await page.getByRole('button', { name: 'Qo‘ng‘iroqqa kirish' }).tap();
     await signer.getByRole('button', { name: 'Qo‘ng‘iroqqa kirish' }).click();
     await signer.getByRole('button', { name: 'Kamera', exact: true }).click();
@@ -736,11 +937,16 @@ test('a recipient can play a reviewed whole message and editing it clears the re
     const video = other.getByLabel('Xabarning imo-ishoradagi tarjimasi');
     await expect(video).toBeVisible();
     await expect.poll(() => video.evaluate((el) => (el as HTMLVideoElement).videoWidth)).toBe(64);
+    await other.getByRole('button', { name: 'Xona sozlamalari' }).click();
+    await other.getByRole('checkbox', { name: 'Tekshirilgan ishora videosi' }).check();
+    await other.getByRole('button', { name: 'Saqlash', exact: true }).click();
+    await other.reload();
+    await expect(video).toBeVisible();
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
     await page.getByRole('button', { name: 'Tahrirlash: Sinov gapi.' }).click();
     await page.getByLabel('Xabarni tahrirlash').fill('Boshqa gap.');
     await page.getByRole('button', { name: 'Tahrirni saqlash' }).click();
     await expect(video).toHaveCount(0);
-    await other.getByRole('button', { name: 'So‘nggi xabarni imo-ishorada ko‘rish' }).click();
     await expect(
       other
         .getByRole('status')
