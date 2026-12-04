@@ -44,6 +44,18 @@ python research/signs/lineage.py ROOT release.json current-rights.json artifacts
 
 Exit 2 identifies a held release and returns the affected source and derivative digests. Missing grants, changed references and expired permissions hold that source. An unknown parent, changed file or cycle stops the check. Locate each held file using the private inventory, suspend its use and remove any affected catalogue entries. Rebuild with the remaining authorized inputs, review the new release and follow the custodian’s agreed deletion process for copies and backups. The tool covers registered inputs and outputs. Copies held by other parties need confirmation from their custodians. [Withdrawal regression](../research/signs/test_dataset.py)
 
+### Measuring a target-language retrieval baseline
+
+After the custodian freezes reviewed local sentences, extract each segment to `features/<video_id>.npz`. Keep different signers, sessions and duplicate groups in their assigned splits. Use at least two different training sentences. Include both a training-catalogue meaning and an unfamiliar sentence in validation and in test.
+
+```sh
+python research/signs/target_benchmark.py ROOT release.json current-rights.json new-report.json
+```
+
+The runner checks the original and feature provenance, segment timestamps and present rights before evaluating. Each of RGB, landmarks and their combination uses the same assigned splits and temporal alignment. Validation sets a distance threshold using correct retrievals below the closest erroneous prediction. Ties or a validation set with no usable threshold produce abstention. The test output counts correct accepted sentences, mistaken acceptances, abstentions and mistakes on unknown sentences. It includes signer and sentence denominators, the immutable dataset version and feature digests. Research reports stay in private storage.
+
+The automated fixture exercises these decisions with generated arrays. Local language recognition, time and negation comprehension still require authorized signing data and an independent linguistic evaluation. [Benchmark](../research/signs/target_benchmark.py) · [Verification](../research/signs/test_target_benchmark.py)
+
 Run `python research/signs/duplicates.py data/sign-research/features` for possible re-encodes. It compares chronological perceptual fingerprints and returns pairs for a human to inspect. A small distance can come from the same studio. Different angles and edited cuts may escape this check. Combine adjudication with source/session grouping before assigning a split. For larger corpora replace exhaustive pair comparison with a candidate index and validate its recall.
 
 For CPU neural tests install `python -m pip install -r research/signs/requirements-neural.txt` in the same environment (the CI Linux job selects the official CPU wheel index). Run the following commands on private data. The optional checkpoint is a new NPZ containing numeric parameters, training and annotation digests, vocabulary, model identity and source attribution. The decoder uses numeric arrays with pickle disabled.

@@ -56,10 +56,10 @@ def dtw(a, b):
     """Mean local squared distance along an order-preserving alignment."""
     if not len(a) or not len(b):
         raise ValueError("Empty sequence")
-    cost = np.mean((a[:, None] - b[None, :]) ** 2, axis=-1)
     prev = np.full(len(b) + 1, np.inf)
     prev[0] = 0
-    for row in cost:
+    for frame in a:
+        row = np.mean((b - frame) ** 2, axis=-1)
         curr = np.full_like(prev, np.inf)
         for j, value in enumerate(row, 1):
             curr[j] = value + min(prev[j], curr[j - 1], prev[j - 1])
