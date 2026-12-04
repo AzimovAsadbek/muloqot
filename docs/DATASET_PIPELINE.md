@@ -20,6 +20,30 @@ At 8 sampled frames/s by default, the aligned arrays carry RGB thumbnails (32×3
 
 For reviewed local material, prepare annotation rows using [annotation fields](ANNOTATION_GUIDE.md) and run `python research/signs/dataset.py ROOT rows.json new-release.json`. A stable digest covers reviewed rows and all input hashes. Outputs use exclusive publication. Keep manifests immutable, withdraw eligibility in the active rights register and rebuild downstream releases as needed. The foreign diagnostic panel uses its own manifest and cannot enter a target release without target-language review.
 
+### Withdrawing a source after a release
+
+The rights custodian keeps the frozen release and a separate current register of source rows under access control. A time-limited grant uses `rights_until` with a timezone, for example `2027-01-01T00:00:00Z`. Extraction and corpus validation check the deadline. A grant without an expiry field still needs verified consent and a licence for each purpose.
+
+Record the path, SHA-256 and direct input digests of each derivative when it is created. A feature can use the original digest, a checkpoint can use its training feature digests, and an evaluation or review player can use the checkpoint and its separate test inputs. A derivative made from the whole release can use its `dataset_version`. Keep the inventory beside private artifacts.
+
+```json
+[
+  {
+    "path": "features/sample.npz",
+    "sha256": "<digest of the feature file>",
+    "inputs": ["<digest of its original video>"]
+  }
+]
+```
+
+Run the eligibility check before using a registered release again, including after any change of rights.
+
+```sh
+python research/signs/lineage.py ROOT release.json current-rights.json artifacts.json
+```
+
+Exit 2 identifies a held release and returns the affected source and derivative digests. Missing grants, changed references and expired permissions hold that source. An unknown parent, changed file or cycle stops the check. Locate each held file using the private inventory, suspend its use and remove any affected catalogue entries. Rebuild with the remaining authorized inputs, review the new release and follow the custodian’s agreed deletion process for copies and backups. The tool covers registered inputs and outputs. Copies held by other parties need confirmation from their custodians. [Withdrawal regression](../research/signs/test_dataset.py)
+
 Run `python research/signs/duplicates.py data/sign-research/features` for possible re-encodes. It compares chronological perceptual fingerprints and returns pairs for a human to inspect. A small distance can come from the same studio. Different angles and edited cuts may escape this check. Combine adjudication with source/session grouping before assigning a split. For larger corpora replace exhaustive pair comparison with a candidate index and validate its recall.
 
 For CPU neural tests install `python -m pip install -r research/signs/requirements-neural.txt` in the same environment (the CI Linux job selects the official CPU wheel index). Run the following commands on private data. The optional checkpoint is a new NPZ containing numeric parameters, training and annotation digests, vocabulary, model identity and source attribution. The decoder uses numeric arrays with pickle disabled.

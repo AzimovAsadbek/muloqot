@@ -1,8 +1,10 @@
 import tempfile
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 
 from dataset import build, digest, private_file, require_rights, write_once
+from lineage import audit
 
 
 class CorpusTests(unittest.TestCase):
@@ -81,6 +83,56 @@ class CorpusTests(unittest.TestCase):
                 changed[key] = self.row[key]
             with self.subTest(key=key), self.assertRaises(ValueError):
                 build(self.root, [self.row, changed])
+
+    def test_current_rights_hold_only_affected_descendants(self):
+        now = datetime(2026, 12, 5, tzinfo=UTC)
+        (self.root / "second").write_bytes(b"other generated source")
+        second = dict(
+            self.row,
+            media="second",
+            sha256=digest(self.root / "second"),
+            video_id="two",
+        )
+        release = build(self.root, [self.row, second])
+
+        def artifact(name, inputs):
+            path = self.root / name
+            path.write_text(name)
+            return {"path": name, "sha256": digest(path), "inputs": inputs}
+
+        feature = artifact("features", [self.row["sha256"]])
+        model = artifact("model", [feature["sha256"]])
+        player = artifact("player", [model["sha256"], release["dataset_version"]])
+        separate = artifact("separate", [second["sha256"]])
+        artifacts = [player, separate, model, feature]
+        clean = audit(self.root, release, [self.row, second], artifacts, now)
+        self.assertTrue(clean["release_eligible"])
+        for change in (
+            {"withdrawn": True},
+            {"rights_until": now.isoformat()},
+            {"rights_until": "unknown"},
+            {"permitted_uses": ["preprocessing"]},
+            {"consent_ref": "other"},
+        ):
+            report = audit(
+                self.root, release, [dict(self.row, **change), second], artifacts, now
+            )
+            self.assertFalse(report["release_eligible"])
+            self.assertEqual(report["held_sources"], [self.row["sha256"]])
+            self.assertEqual(
+                set(report["held_derivatives"]),
+                {a["sha256"] for a in (feature, model, player)},
+            )
+        self.assertFalse(
+            audit(self.root, release, [second], artifacts, now)["release_eligible"]
+        )
+        for invalid in (
+            [dict(feature, inputs=["missing"])],
+            [dict(model, inputs=[model["sha256"]])],
+            [dict(feature, sha256="wrong")],
+        ):
+            with self.assertRaises(ValueError):
+                audit(self.root, release, [self.row, second], invalid, now)
 
     def test_private_files_and_uses(self):
         with self.assertRaises(ValueError):

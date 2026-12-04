@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -54,7 +55,14 @@ def bounds(pair):
     )
 
 
-def require_rights(row, purpose):
+def require_rights(row, purpose, now=None):
+    if "rights_until" in row:
+        try:
+            until = datetime.fromisoformat(row["rights_until"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Invalid rights expiry") from exc
+        if until.tzinfo is None or until <= (now or datetime.now(UTC)):
+            raise ValueError("Missing current rights: expired or ambiguous expiry")
     if (
         row.get("consent_status") != "granted"
         or row.get("license_status") != "verified"
