@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; media-src 'self' file:; img-src data:; font-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Imkon AI · Imo-ishora sinovi</title>
+    <link rel="icon" href="__LOGO__" />
+    <style>
+      /*__FONTS__*/
+      /*__TOKENS__*/
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font: 500 1rem/1.6 var(--font-ui);
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      .wrap {
+        width: min(70rem, calc(100% - 2 * var(--gutter)));
+        margin-inline: auto;
+      }
+      header .wrap,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      header .wrap {
+        min-height: 68px;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 1.25rem;
+        letter-spacing: -0.04em;
+      }
+      .brand img {
+        width: 36px;
+        height: 36px;
+      }
+      main {
+        padding: clamp(1.7rem, 4.4vw, 3.8rem) 0;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: var(--h1);
+        line-height: 1.12;
+        letter-spacing: -0.05em;
+        margin: 0.5rem 0 0.7rem;
+      }
+      h2 {
+        font-size: clamp(1.25rem, 2vw, 1.65rem);
+        letter-spacing: -0.035em;
+        line-height: 1.25;
+      }
+      .kicker {
+        color: var(--action);
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-size: 0.75rem;
+      }
+      .intro {
+        max-width: 72ch;
+        color: var(--secondary);
+      }
+      .review-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 1rem;
+        margin: 1.7rem 0;
+      }
+      section {
+        min-width: 0;
+        background: var(--surface);
+        padding: clamp(1rem, 2.4vw, 1.6rem);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-panel);
+      }
+      label,
+      h3 {
+        display: block;
+        font-size: var(--label);
+        font-weight: 750;
+        margin: 0.85rem 0 0.32rem;
+      }
+      select,
+      input,
+      button {
+        font: inherit;
+        min-height: 44px;
+        max-width: 100%;
+        border-radius: var(--radius-control);
+        padding: 0.5rem 0.7rem;
+      }
+      select,
+      input {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid var(--input-line);
+        color: var(--ink);
+        background: white;
+      }
+      header select {
+        width: auto;
+      }
+      button {
+        margin: 0.8rem 0 0.35rem;
+        background: var(--action);
+        color: white;
+        border: 1px solid var(--action);
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--action-hover);
+      }
+      video {
+        display: block;
+        width: 100%;
+        max-height: 27rem;
+        margin: 1rem 0;
+        object-fit: contain;
+        background: var(--night);
+        border-radius: 0.7rem;
+      }
+      video[hidden] {
+        display: none;
+      }
+      .result {
+        border-top: 1px solid var(--line);
+        margin-top: 0.7rem;
+      }
+      .result p {
+        overflow-wrap: anywhere;
+      }
+      #verdict,
+      #status:not(:empty) {
+        margin: 0.5rem 0;
+        padding: 0.55rem 0.76rem;
+        background: var(--info-bg);
+        color: var(--info);
+        border-radius: 0.5rem;
+        font-size: var(--small);
+      }
+      .source {
+        font-size: var(--small);
+        color: var(--secondary);
+      }
+      a {
+        color: var(--action);
+        text-underline-offset: 0.18em;
+      }
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      @media (max-width: 759px) {
+        .review-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <span class="brand"><img src="__LOGO__" alt="" />Imkon AI</span>
+        <select id="language" aria-label="Interfeys tili" data-aria>
+          <option value="uz" lang="uz">O‘zbekcha</option>
+          <option value="ru" lang="ru">Русский</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="kicker" data-i18n>Tadqiqot</p>
+      <h1 data-i18n>Imo-ishora modelini sinash</h1>
+      <p class="intro" data-i18n>
+        Bu 12 ta yozuvda Ozarbayjon imo-ishora tili ishlatilgan. Uchta gap va modelning taxminlarini
+        solishtiring. Sahifa videolarni shu qurilmadagi fayllardan ochadi.
+      </p>
+      <div class="review-grid">
+        <section>
+          <h2 data-i18n>Videodan gapni tanish</h2>
+          <label for="recording" data-i18n>Sinov yozuvi</label
+          ><select id="recording"></select>
+          <video
+            id="recognition"
+            controls
+            playsinline
+            muted
+            preload="metadata"
+            aria-label="Tanlangan sinov yozuvi"
+            data-aria
+          ></video>
+          <div class="result" aria-live="polite">
+            <h3 data-i18n>Mualliflar bergan gap</h3>
+            <p id="reference" lang="az"></p>
+            <h3 data-i18n>Model tanlagan gap</h3>
+            <p id="candidate" lang="az"></p>
+            <p id="verdict"></p>
+            <h3 data-i18n>Neyron model chiqargan glosslar</h3>
+            <p id="glosses" lang="az"></p>
+          </div>
+        </section>
+        <section>
+          <h2 data-i18n>Gapdan asl ishora videosiga</h2>
+          <label for="sentence" data-i18n>Ozarbayjoncha to‘liq gap</label
+          ><input id="sentence" list="sentences" lang="az" size="32" /><datalist
+            id="sentences"
+          ></datalist>
+          <button id="show" type="button" data-i18n>Videoni topish</button>
+          <p role="status" id="status"></p>
+          <video
+            id="generation"
+            controls
+            playsinline
+            muted
+            preload="none"
+            aria-label="Gapga mos asl video"
+            data-aria
+            hidden
+          ></video>
+        </section>
+      </div>
+      <p class="source">
+        <span data-i18n>Manba</span> · Nigar Alishzade, Jamaladdin Hasanov, AzSLD.
+        <a href="https://zenodo.org/records/14222948" data-i18n>Korpus va CC BY 4.0 shartlari</a>.
+      </p>
+    </main>
+    <script id="panel" type="application/json">
+      "__PANEL__"
+    </script>
+    <script id="translations" type="application/json">
+      "__STRINGS__"
+    </script>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const rows = JSON.parse(el('panel').textContent);
+      const catalogue = JSON.parse(el('translations').textContent);
+      const texts = [...document.querySelectorAll('[data-i18n]')].map((node) => [
+        node,
+        node.textContent.trim().replace(/\s+/g, ' '),
+      ]);
+      const names = [...document.querySelectorAll('[data-aria]')].map((node) => [
+        node,
+        node.getAttribute('aria-label'),
+      ]);
+      const title = document.title;
+      let language = 'uz';
+      let statusMessage = '';
+      const translate = (key) => catalogue[key]?.[language] ?? key;
+      for (const row of rows) el('recording').add(new Option(row.id, row.id));
+      for (const sentence of new Set(rows.map((row) => row.reference)))
+        el('sentences').append(new Option(sentence, sentence));
+      function selectedRow() {
+        return rows.find((row) => row.id === el('recording').value);
+      }
+      function writeResults() {
+        const row = selectedRow();
+        if (!row) return;
+        el('reference').textContent = row.reference;
+        el('candidate').textContent = row.candidate;
+        el('verdict').textContent = translate(
+          row.correct
+            ? 'Model shu yozuv uchun mos gapni tanladi.'
+            : 'Model bu yozuv uchun boshqa gapni tanladi.',
+        );
+        el('glosses').lang = row.glosses.length ? 'az' : language;
+        el('glosses').textContent = row.glosses.join(' · ') || translate('Gloss chiqmadi.');
+      }
+      function selectRecording() {
+        const row = selectedRow();
+        if (row) el('recognition').src = row.media;
+        writeResults();
+      }
+      el('recording').addEventListener('change', selectRecording);
+      selectRecording();
+      el('sentence').value = rows[0]?.reference ?? '';
+      function setStatus(key) {
+        statusMessage = key;
+        el('status').textContent = translate(key);
+      }
+      function clearGeneration() {
+        const video = el('generation');
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.hidden = true;
+        setStatus('');
+      }
+      el('sentence').addEventListener('input', clearGeneration);
+      function showGeneration() {
+        clearGeneration();
+        const row = rows.find(
+          (r) => r.reference.normalize('NFC') === el('sentence').value.trim().normalize('NFC'),
+        );
+        if (!row) {
+          setStatus('Bu gap uchun korpusda mos video yo‘q.');
+          return;
+        }
+        el('generation').src = row.media;
+        el('generation').hidden = false;
+        setStatus('Mualliflarning shu gapga mos yozuvi topildi.');
+      }
+      el('show').addEventListener('click', showGeneration);
+      el('sentence').addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') showGeneration();
+      });
+      function localise() {
+        language = el('language').value;
+        document.documentElement.lang = language;
+        document.title = translate(title);
+        for (const [node, key] of texts) node.textContent = translate(key);
+        for (const [node, key] of names) node.setAttribute('aria-label', translate(key));
+        writeResults();
+        setStatus(statusMessage);
+      }
+      el('language').addEventListener('change', localise);
+    </script>
+  </body>
+</html>
