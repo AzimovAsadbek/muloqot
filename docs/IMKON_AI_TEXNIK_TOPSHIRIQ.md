@@ -1,5 +1,7 @@
 # Imkon AI uchun texnik topshiriq
 
+**Amaldagi qabul paketi.** Bir telefonda va masofaviy xonada sinash yo‘llari, TZ kartalari, yangi o‘lchovlar va jismoniy qurilmada tekshiriladigan ishlar [foydalanuvchi qabul qo‘llanmasida](audit/FOYDALANUVCHI_QABULI.md).
+
 **O‘zbekcha nutq, matn va mahalliy imo-ishora orqali yuzma-yuz hamda masofadan muloqot**
 2.3 versiya · 2026-yil 5-dekabr · Mahsulot, dizayn, muhandislik, til bo‘yicha mutaxassislar va QA jamoasi uchun
 

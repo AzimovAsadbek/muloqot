@@ -1,5 +1,7 @@
 # Xavfsizlik va maxfiylikdagi bo‘shliqlar
 
+**Qo‘shimcha tekshiruv.** Oflayn paketning tarkibi va yaxlitligi, kechikkan mikrofon ruxsati, a’zolik qayta tekshirilgandan keyingi media va tadqiqot huquqlarini qaytarish uchun regressiya tekshiruvlari bor. Yopiq ovoz image’ida yuqori darajali 13 ta alohida byulleten bo‘yicha 51 ta paket topilmasi ochiq. [Image skaneri va himoya chegaralari](../SECURITY_FINDINGS.md) · [Qabul ssenariylari](FOYDALANUVCHI_QABULI.md)
+
 **Mas’ul** — xavfsizlik muhandisi, ma’lumot egasi va operator. **Ko‘rib chiqildi** — 2026-yil 5-dekabr. **Holat** — himoya nuqtalari kod va ajratilgan test muhitida ko‘rildi. Ishlab turgan server sirlari, mijoz yozishmalari va ichki jurnallar tekshiruvga olinmadi. Ushbu tahlil [TZ 7-bo‘lim](../IMKON_AI_TEXNIK_TOPSHIRIQ.md#texnika) va [amaldagi tahdid modeli](../SECURITY.md)ni to‘ldiradi.
 
 ## Ishonch chegaralari

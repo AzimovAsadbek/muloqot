@@ -1,5 +1,7 @@
 # Imkoniyatlar va amalga oshirish dalillari
 
+**2.3 nomzodidagi holat.** Tayyorlangan qurilmada yangi oflayn tab, har navbat uchun ovoz ruxsati, tasdiqlangan subtitrni alohida tanlash va qoralamani saqlab qayta ulanish brauzer sinovlaridan o‘tdi. Mahalliy ishora uchun yopiq baholash vositasi texnik prototip bosqichida. Uning mahalliy til sifati va haqiqiy suhbatdagi natija ochiq. [T01–T10 va qabul kartalari](FOYDALANUVCHI_QABULI.md)
+
 Ushbu hujjat dastlabki tekshiruvni qayd etadi. Amalga oshirilgan 2.3 nomzodi, regressiya natijalari va dala cheklovlari [joriy qabul hisobotida](V23_RELEASE.md).
 
 **Mas’ul** — mahsulot egasi va QA. **Ko‘rib chiqildi** — 2026-yil 5-dekabr. **Holat** — lokal ishchi nusxa, rasmiy main va ommaviy pilot [auditda](REPOSITORY_AUDIT.md) ko‘rsatilgan doirada baholandi. [TZ 2.3](../IMKON_AI_TEXNIK_TOPSHIRIQ.md) qabuldan keyingi kutiladigan holatni belgilaydi.

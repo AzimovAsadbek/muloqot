@@ -1,5 +1,7 @@
 # Imkon AI · repozitoriy auditi va qarorlar
 
+**Tekshirilgan manba.** `d9ef4a2` dan Linux/amd64 ilovasi yig‘ildi. `/api/v1/capabilities` aynan shu reviziyani va xabar protokoli 2 ni qaytardi. Ommaviy pilot, mahalliy qabul nusxasi va Docker TURN laboratoriyasi mustaqil muhitlar. [Nomzodning mashina o‘qiydigan dalili](field-candidate-evidence.json) · [GitHub tekshiruvlari](https://github.com/AzimovAsadBek/muloqot/actions/runs/47447072968)
+
 Ushbu hujjat dastlabki tekshiruvni qayd etadi. Amalga oshirilgan 2.3 nomzodi, regressiya natijalari va dala cheklovlari [joriy qabul hisobotida](V23_RELEASE.md).
 
 **Ko‘rib chiqildi** — 2026-yil 5-dekabr, Toshkent. **Mas’ul** — texnik yetakchi. **Holat** — ishlab chiqishdan oldingi audit yakunlangan. Mahsulotdagi kutiladigan xatti-harakat [asosiy TZda](../IMKON_AI_TEXNIK_TOPSHIRIQ.md), audit esa shu talablar bilan ishlayotgan pilot orasidagi masofani ko‘rsatadi.

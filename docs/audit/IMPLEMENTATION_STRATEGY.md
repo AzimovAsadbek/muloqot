@@ -2,6 +2,8 @@
 
 **Mas’ul** — mahsulot egasi, texnik yetakchi va reliz muhandisi. **Ko‘rib chiqildi** — 2026-yil 5-dekabr. **Holat** — mahsulot egasi bajarishni tasdiqlagan. [Nomzod natijalari va qolgan ishlar](V23_RELEASE.md). [Normativ backlog](../IMKON_AI_TEXNIK_TOPSHIRIQ.md#p0-ishlar) vazifa ko‘lami, modul va avvalgi sinov IDlarini saqlaydi. Bu hujjat navbat, bog‘liqlik, noaniqlik, kuzatuv va qaytish uchun asosiy manba.
 
+Joriy muhandislik tekshiruvlari, foydalanuvchi bajara oladigan 14 ta ssenariy va tashqi ishtirokchilar talab qilinadigan ishlar [qabul qo‘llanmasida](FOYDALANUVCHI_QABULI.md) berilgan.
+
 ## Birinchi navbat
 
 **Yonma-yon matn.** T08 prototipi xona, nutq servisi, yangi ma’lumot bazasi va til modeli tayyor bo‘lishini kutmaydi. Mijoz kassada bitta telefonda savol beradi. Kassir yozadi, oddiy ovozda javob beradi yoki variantni ko‘rsatadi. T10 da aynan nimani tushunishgani kuzatiladi.

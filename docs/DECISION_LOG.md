@@ -1,6 +1,6 @@
 # Architecture decisions
 
-Owned by the technical lead. Last reviewed 5 December 2026. Accepted pilot decisions are retained below. ADR 007–009 are proposed for [technical specification v2.3](IMKON_AI_TEXNIK_TOPSHIRIQ.md) and await product and engineering acceptance.
+Owned by the technical lead. Last reviewed 5 December 2026. ADR 007–012 record decisions implemented in the v2.3 candidate. Physical-device and language acceptance apply to each communication mode. [Technical specification](IMKON_AI_TEXNIK_TOPSHIRIQ.md) · [Implementation and field evidence](audit/FOYDALANUVCHI_QABULI.md)
 
 | Decision                                     | Reason                                                                                                                                                                            | Revisit when                                                                                                                                                                          |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -46,3 +46,15 @@ Accepted for the 5 December 2026 candidate. Owners are API and data engineering.
 ## ADR 009 · Release and roll back each communication mode with its own evidence
 
 Accepted for the 5 December 2026 candidate. Owners are QA, operations and the language lead. Tie the candidate source, image digests, contract version, flags, target language and supported device/network to the release record. Gate in-person text independently of ASR, TTS, signed clips and remote calls. A functioning health endpoint and laboratory tests can establish service mechanics. Accessibility and comprehension require the appropriate people and devices. Apply updates to the matching image, exercise rollback with the legacy caption gate still active, and restore an empty temporary room store from clean configuration. This costs a short acceptance run for each advertised mode but lets useful text ship while signed translation research continues. Revisit the test matrix when a new device class, deployment topology, provider or language is introduced. [Verified baseline](audit/TEST_COVERAGE_AND_EVIDENCE.md) · [Release strategy](audit/IMPLEMENTATION_STRATEGY.md)
+
+## ADR 010 · Keep an opt-in, static offline encounter on the device
+
+A loaded shared phone used to lose its writing screen when the tab closed offline. The production build emits a scoped worker and a versioned, integrity-checked package. The user prepares or removes it in the encounter. Installation commits a complete set of public files. A failed install remains retryable. Updates wait for earlier tabs to close. An exact navigation to /yonma-yon can use the cached shell. The network handles rooms, invitations, consent, audio and all API requests. The service worker does not persist a conversation. [Build](../apps/web/offline-build.ts) · [Offline tests](../tests/browser/in-person.spec.ts)
+
+## ADR 011 · Recover media without stopping the stable speaker
+
+A 38-second relay interruption exposed a full-call retry that also stopped the unaffected speaker’s camera. A local signaling loss releases capture and resumes receiving only after an authorized snapshot. A single impaired peer can trigger one automatic retry on a receive-only client. While transmitting, the person can explicitly reconnect their media. Other peers and the stable sender keep their active tracks when a remote caller disappears. The browser watches the advertised signaling heartbeat independently of WebRTC. [Connection code](../apps/web/src/useRoom.ts) · [Media tests](../tests/browser/conversation.spec.ts) · [WebRTC connection states](https://www.w3.org/TR/webrtc/#rtcpeerconnectionstate-enum)
+
+## ADR 012 · Bind target benchmarks to current rights and rejected meanings
+
+A historical release records lineage. The live register determines which sources and derivatives can still be used. The private retrieval benchmark runs RGB, landmarks and fusion on the same frozen signer splits. Validation selects a threshold and test includes unfamiliar utterances. The result counts abstentions and incorrect acceptances separately. Local signer comprehension and model promotion have their own acceptance decision. [Rights workflow and benchmark](DATASET_PIPELINE.md)

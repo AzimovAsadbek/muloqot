@@ -1,5 +1,7 @@
 # Imkon AI 2.3 · qabul hisoboti
 
+Keyingi tekshiruvda sovuq oflayn start, media uzilishi, subtitr tanlovi va tadqiqot manbalarining qaytarilishi sinovdan o‘tkazildi. Quyida avvalgi nomzodning tarixiy natijalari saqlangan. [Yangi sinovlar va ochiq qabul](FOYDALANUVCHI_QABULI.md)
+
 **Sana** — 2026-yil 5-dekabr, Toshkent. **Mas’ul** — reliz muhandisi va QA. **Qaror** — yonma-yon yozish va masofaviy xonaning yangilangan protokoli nazoratli sinovga tayyor. Shaxsiy ovoz, mobil video va mahalliy ishora uchun quyida alohida qabul shartlari bor. Relizning ilova manbasi `dea7379a2cc7f35f92f3b86b620d01770a17b323`. [Manba](https://github.com/AzimovAsadBek/muloqot/commit/dea7379a2cc7f35f92f3b86b620d01770a17b323) · [O‘lchovlar va image identifikatorlari](v23-evidence.json) · [Texnik topshiriq](../IMKON_AI_TEXNIK_TOPSHIRIQ.md)
 
 ## Bir telefon bilan nimani sinash mumkin

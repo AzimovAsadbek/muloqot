@@ -1,5 +1,7 @@
 # Arxitektura ko‘rigi va 2.2 dagi tafovutlar
 
+**2.3 nomzodidagi qarorlar.** Bitta telefonda matn faqat shu tabda saqlanadi. Tayyorlanadigan oflayn paketga ommaviy fayllar kiradi. Masofaviy xonaga qaytishda a’zolik serverdan tekshiriladi, qabul qiluvchi esa media yuborishni o‘zi qayta yoqadi. Tadqiqotda korpus manbalaridan model va pleyergacha huquq bog‘lanishi kuzatiladi. [ADR 010–012](../DECISION_LOG.md) · [Amaldagi qabul](FOYDALANUVCHI_QABULI.md)
+
 **Mas’ul** — tizim arxitektori, API va frontend yetakchilari. **Ko‘rib chiqildi** — 2026-yil 5-dekabr. **Holat** — koddagi joriy chegaralar tekshirilgan, quyidagi o‘zgarishlar taklif. Normativ maydonlar va xato kodlari [TZ, 7.6–7.10](../IMKON_AI_TEXNIK_TOPSHIRIQ.md#p0-kontrakt)da. Amalga oshirilgan v1 [API ma’lumotnomasi](../API_DOCUMENTATION.md)da.
 
 ## Bugungi arxitektura

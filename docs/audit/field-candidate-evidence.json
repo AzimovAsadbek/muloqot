@@ -1,0 +1,481 @@
+{
+  "dateTashkent": "2026-12-05",
+  "runtimeSource": "d9ef4a21b49746d7106e33275ab4188a75a38fad",
+  "recoveryHarnessSource": "60b02fc0f831ae0d714a8bfaebcaa1384986951e",
+  "runtimeCi": "https://github.com/AzimovAsadBek/muloqot/actions/runs/47447072968",
+  "scope": "Loopback desktop browsers and two private Docker networks with generated media. Public pilot inspected through its capability response only.",
+  "validation": {
+    "browserJourneysIncludingTimedDelivery": 32,
+    "standardJourneysWithExtendedRecovery": 31,
+    "nodeApiDatabaseAndTurnChecks": 25,
+    "privateSignResearchTests": 14,
+    "workerAudioFormatTests": 2,
+    "speechScorerTests": 2,
+    "serviceMeasurementTests": 3,
+    "sharedDeviceAndTwoGuestPreviewSmoke": "pass",
+    "screenReader": {
+      "stack": "Linux Orca, AT-SPI, Chromium and keyboard",
+      "roomSpokenLabelsObserved": 7,
+      "confirmedIncomingMessage": true,
+      "sharedDevicePresentedTurns": 2,
+      "sharedHandover": "pass"
+    },
+    "loopbackDeliveryMs": {
+      "sent": 100,
+      "received": 100,
+      "within5s": 100,
+      "p50ms": 6.6,
+      "p95ms": 7.3,
+      "worstMs": 10
+    },
+    "oneDevicePresentation": [
+      {
+        "engine": "chromium",
+        "offline": false,
+        "attempts": 30,
+        "p50Ms": 29,
+        "p95Ms": 31,
+        "maxMs": 73
+      },
+      {
+        "engine": "chromium",
+        "offline": true,
+        "attempts": 30,
+        "p50Ms": 29,
+        "p95Ms": 31,
+        "maxMs": 74
+      },
+      {
+        "engine": "firefox",
+        "offline": false,
+        "attempts": 30,
+        "p50Ms": 12,
+        "p95Ms": 22,
+        "maxMs": 23
+      },
+      {
+        "engine": "firefox",
+        "offline": true,
+        "attempts": 30,
+        "p50Ms": 11,
+        "p95Ms": 19,
+        "maxMs": 23
+      },
+      {
+        "engine": "webkit",
+        "offline": false,
+        "attempts": 30,
+        "p50Ms": 27,
+        "p95Ms": 29,
+        "maxMs": 29
+      },
+      {
+        "engine": "webkit",
+        "offline": true,
+        "attempts": 30,
+        "p50Ms": 28,
+        "p95Ms": 29,
+        "maxMs": 29
+      }
+    ],
+    "loopbackRecovery": {
+      "independentTrials": 30,
+      "twoWayVideoAfterManualReenable": 30,
+      "controllerObservedMs": {
+        "snapshotMs": {
+          "p50": 44,
+          "p95": 50,
+          "max": 53
+        },
+        "receiveMs": {
+          "p50": 202,
+          "p95": 222,
+          "max": 243
+        },
+        "twoWayMs": {
+          "p50": 385,
+          "p95": 659,
+          "max": 661
+        }
+      }
+    },
+    "isolatedTurn": {
+      "sampleSeconds": 8,
+      "udpMode": "Both transports advertised, selection recorded per window.",
+      "tcpMode": "UDP disabled on relay.",
+      "shapedMode": "One of the senders at 1500 kbit/s with 70 ms delay, 15 ms jitter and 1% packet loss.",
+      "cpuUnit": "100 percent equals one logical CPU. Memory includes cgroup charge and cache.",
+      "windows": {
+        "udp": [
+          {
+            "n": 2,
+            "window": 1,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["udp"],
+            "minFps": 19.96,
+            "p50Fps": 19.96,
+            "p95IceRttMs": 1,
+            "chatMs": 153,
+            "cpuPercentPerBrowserMedian": 42.49,
+            "cpuPercentPerBrowserMax": 44.93,
+            "maxBrowserMiB": 398.38
+          },
+          {
+            "n": 2,
+            "window": 2,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["udp"],
+            "minFps": 19.97,
+            "p50Fps": 19.97,
+            "p95IceRttMs": 2,
+            "chatMs": 156,
+            "cpuPercentPerBrowserMedian": 42.3,
+            "cpuPercentPerBrowserMax": 43.4,
+            "maxBrowserMiB": 400.54
+          },
+          {
+            "n": 2,
+            "window": 3,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["udp"],
+            "minFps": 19.96,
+            "p50Fps": 19.96,
+            "p95IceRttMs": 2,
+            "chatMs": 115,
+            "cpuPercentPerBrowserMedian": 41.25,
+            "cpuPercentPerBrowserMax": 41.38,
+            "maxBrowserMiB": 404.02
+          },
+          {
+            "n": 5,
+            "window": 1,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["udp"],
+            "minFps": 19.79,
+            "p50Fps": 19.79,
+            "p95IceRttMs": 23,
+            "chatMs": 201,
+            "cpuPercentPerBrowserMedian": 113.73,
+            "cpuPercentPerBrowserMax": 115.92,
+            "maxBrowserMiB": 473.37
+          },
+          {
+            "n": 5,
+            "window": 2,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["udp"],
+            "minFps": 19.83,
+            "p50Fps": 19.83,
+            "p95IceRttMs": 5,
+            "chatMs": 279,
+            "cpuPercentPerBrowserMedian": 113.49,
+            "cpuPercentPerBrowserMax": 115.49,
+            "maxBrowserMiB": 483.48
+          },
+          {
+            "n": 5,
+            "window": 3,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["udp"],
+            "minFps": 19.78,
+            "p50Fps": 19.9,
+            "p95IceRttMs": 5,
+            "chatMs": 171,
+            "cpuPercentPerBrowserMedian": 113.13,
+            "cpuPercentPerBrowserMax": 114.98,
+            "maxBrowserMiB": 489.65
+          }
+        ],
+        "tcp": [
+          {
+            "n": 2,
+            "window": 1,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["tcp"],
+            "minFps": 19.96,
+            "p50Fps": 19.96,
+            "p95IceRttMs": 2,
+            "chatMs": 119,
+            "cpuPercentPerBrowserMedian": 39.68,
+            "cpuPercentPerBrowserMax": 43.48,
+            "maxBrowserMiB": 396.52
+          },
+          {
+            "n": 2,
+            "window": 2,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["tcp"],
+            "minFps": 19.97,
+            "p50Fps": 19.97,
+            "p95IceRttMs": 2,
+            "chatMs": 161,
+            "cpuPercentPerBrowserMedian": 38.63,
+            "cpuPercentPerBrowserMax": 41.04,
+            "maxBrowserMiB": 399.66
+          },
+          {
+            "n": 2,
+            "window": 3,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["tcp"],
+            "minFps": 19.96,
+            "p50Fps": 19.96,
+            "p95IceRttMs": 2,
+            "chatMs": 155,
+            "cpuPercentPerBrowserMedian": 40.34,
+            "cpuPercentPerBrowserMax": 41.9,
+            "maxBrowserMiB": 401.75
+          },
+          {
+            "n": 5,
+            "window": 1,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["tcp"],
+            "minFps": 19.9,
+            "p50Fps": 19.9,
+            "p95IceRttMs": 6,
+            "chatMs": 228,
+            "cpuPercentPerBrowserMedian": 112.06,
+            "cpuPercentPerBrowserMax": 116.36,
+            "maxBrowserMiB": 475.62
+          },
+          {
+            "n": 5,
+            "window": 2,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["tcp"],
+            "minFps": 19.91,
+            "p50Fps": 19.91,
+            "p95IceRttMs": 6,
+            "chatMs": 238,
+            "cpuPercentPerBrowserMedian": 112.24,
+            "cpuPercentPerBrowserMax": 117.03,
+            "maxBrowserMiB": 484.88
+          },
+          {
+            "n": 5,
+            "window": 3,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["tcp"],
+            "minFps": 20.03,
+            "p50Fps": 20.03,
+            "p95IceRttMs": 6,
+            "chatMs": 305,
+            "cpuPercentPerBrowserMedian": 112.36,
+            "cpuPercentPerBrowserMax": 118.78,
+            "maxBrowserMiB": 490.3
+          }
+        ],
+        "shaped": [
+          {
+            "n": 2,
+            "window": 1,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["udp"],
+            "minFps": 18.9,
+            "p50Fps": 18.9,
+            "p95IceRttMs": 93,
+            "chatMs": 315,
+            "cpuPercentPerBrowserMedian": 38.66,
+            "cpuPercentPerBrowserMax": 43.36,
+            "maxBrowserMiB": 407.04
+          },
+          {
+            "n": 2,
+            "window": 2,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["udp"],
+            "minFps": 19.39,
+            "p50Fps": 19.39,
+            "p95IceRttMs": 104,
+            "chatMs": 365,
+            "cpuPercentPerBrowserMedian": 36.21,
+            "cpuPercentPerBrowserMax": 39.02,
+            "maxBrowserMiB": 403.34
+          },
+          {
+            "n": 2,
+            "window": 3,
+            "expected": 2,
+            "advancingRelayLinks": 2,
+            "transports": ["udp"],
+            "minFps": 19.46,
+            "p50Fps": 19.46,
+            "p95IceRttMs": 80,
+            "chatMs": 555,
+            "cpuPercentPerBrowserMedian": 43.44,
+            "cpuPercentPerBrowserMax": 44.31,
+            "maxBrowserMiB": 393.55
+          },
+          {
+            "n": 5,
+            "window": 1,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["udp"],
+            "minFps": 17.39,
+            "p50Fps": 19.32,
+            "p95IceRttMs": 103,
+            "chatMs": 1359,
+            "cpuPercentPerBrowserMedian": 107.43,
+            "cpuPercentPerBrowserMax": 113.67,
+            "maxBrowserMiB": 468.43
+          },
+          {
+            "n": 5,
+            "window": 2,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["udp"],
+            "minFps": 19.15,
+            "p50Fps": 19.27,
+            "p95IceRttMs": 113,
+            "chatMs": 430,
+            "cpuPercentPerBrowserMedian": 120.43,
+            "cpuPercentPerBrowserMax": 125.73,
+            "maxBrowserMiB": 480.82
+          },
+          {
+            "n": 5,
+            "window": 3,
+            "expected": 20,
+            "advancingRelayLinks": 20,
+            "transports": ["udp"],
+            "minFps": 18.29,
+            "p50Fps": 19.13,
+            "p95IceRttMs": 132,
+            "chatMs": 480,
+            "cpuPercentPerBrowserMedian": 137.81,
+            "cpuPercentPerBrowserMax": 142.13,
+            "maxBrowserMiB": 487.17
+          }
+        ]
+      }
+    },
+    "fullRelayOutage": {
+      "fullLossSeconds": 38,
+      "trials": [
+        {
+          "trial": 1,
+          "restoreCommandSpanMs": 224,
+          "stablePeerObservedDepartureAfterInterruptSignalMs": 30851,
+          "approvedMessageMsAfterRestore": {
+            "lower": 3014,
+            "upper": 3238
+          },
+          "receivedFrameAfterMessageMsAfterRestore": {
+            "lower": 3673,
+            "upper": 3897
+          }
+        },
+        {
+          "trial": 2,
+          "restoreCommandSpanMs": 249,
+          "stablePeerObservedDepartureAfterInterruptSignalMs": 26738,
+          "approvedMessageMsAfterRestore": {
+            "lower": 4234,
+            "upper": 4483
+          },
+          "receivedFrameAfterMessageMsAfterRestore": {
+            "lower": 4896,
+            "upper": 5145
+          }
+        },
+        {
+          "trial": 3,
+          "restoreCommandSpanMs": 221,
+          "stablePeerObservedDepartureAfterInterruptSignalMs": 21164,
+          "approvedMessageMsAfterRestore": {
+            "lower": 57,
+            "upper": 278
+          },
+          "receivedFrameAfterMessageMsAfterRestore": {
+            "lower": 299,
+            "upper": 520
+          }
+        }
+      ],
+      "captureAfterRestore": {
+        "unaffectedSender": "camera and microphone on",
+        "returningParticipant": "camera and microphone off"
+      },
+      "clock": "Renderer timestamps for the DOM and first subsequent video frame. Host timestamps bracket removal of the loss rule."
+    },
+    "operationalProbe": {
+      "windowMinutes": 1,
+      "healthy": 1,
+      "sevenDayPilotWindow": "pending"
+    }
+  },
+  "softwareInventory": {
+    "platform": "linux/amd64",
+    "trivy": "0.76.2",
+    "databaseUpdatedUtc": "2026-12-04T19:09:31.056177916Z",
+    "npmProductionAdvisories": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "application": {
+      "scannedImageConfig": "sha256:8c93aadcf1802e92dde51694cb2eac1991d2aa46910b00b2730dddcd343ca9df",
+      "packageAdvisoryPairs": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "distinctHighAdvisories": 0,
+      "highPairsWithFixedVersion": 0
+    },
+    "gateway": {
+      "scannedImageConfig": "sha256:da0c834509cae1e096bf32a54c708eefa3e6ae21e9a5470405af84bdc64e38a9",
+      "packageAdvisoryPairs": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "distinctHighAdvisories": 0,
+      "highPairsWithFixedVersion": 0
+    },
+    "speech": {
+      "scannedImageConfig": "sha256:253b184263059c941716b5cae9b38560c4fd9509cc91241d1cf6bac18a446bbc",
+      "packageAdvisoryPairs": {
+        "CRITICAL": 0,
+        "HIGH": 51,
+        "MEDIUM": 91,
+        "LOW": 78,
+        "UNKNOWN": 13
+      },
+      "distinctHighAdvisories": 13,
+      "highPairsWithFixedVersion": 0
+    }
+  },
+  "externalAcceptance": {
+    "physicalHandsetTrialsThisCycle": 0,
+    "participantPairsThisCycle": 0,
+    "physicalMediaParticipantMaximum": null,
+    "nativeUzbekVoiceIntelligibility": null,
+    "validatedLocalSignTranslation": false,
+    "productionDeploymentOfCandidate": false
+  }
+}

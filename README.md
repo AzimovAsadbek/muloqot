@@ -8,7 +8,7 @@ Imkon AI is an Uzbek-language communication platform for people who prefer diffe
 
 ## Bitta telefonda suhbat
 
-Bosh sahifada **Yonma-yon suhbat** tugmasini bosing yoki lokal ilovada [/yonma-yon](http://localhost:3000/yonma-yon) manzilini oching. So‘zni yozing yoki iborani tanlang, **Katta qilib ko‘rsatish** tugmasini bosing. Suhbatdosh shu telefonda javob bera oladi. Yozish uchun hisob, internetga ulangan ikkinchi qurilma yoki mikrofon talab qilinmaydi. Yuklangan sahifa aloqa uzilganda ham ishlaydi. Server ovozi yoqilgan muhitda so‘zlovchi har navbat uchun alohida rozilik beradi. [Reliz tekshiruvi va cheklovlar](docs/audit/V23_RELEASE.md)
+Bosh sahifada **Yonma-yon suhbat** tugmasini bosing yoki lokal ilovada [/yonma-yon](http://localhost:3000/yonma-yon) manzilini oching. So‘zni yozing yoki iborani tanlang, **Katta qilib ko‘rsatish** tugmasini bosing. Suhbatdosh shu telefonda javob bera oladi. Yozish uchun hisob, internetga ulangan ikkinchi qurilma yoki mikrofon talab qilinmaydi. Yuklangan sahifa aloqa uzilganda ham ishlaydi. **Internetsiz foydalanish** ichida paketni oldindan saqlasangiz, brauzerni yopgandan keyin ham shu manzilni internetsiz qayta ochishingiz mumkin. Server ovozi yoqilgan muhitda so‘zlovchi har navbat uchun alohida rozilik beradi. [Bir telefon va masofaviy xona uchun qabul qo‘llanmasi](docs/audit/FOYDALANUVCHI_QABULI.md)
 
 ## Run the complete pilot
 

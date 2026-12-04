@@ -1,5 +1,7 @@
 # Sinovlar, o‘lchovlar va chiqarish dalili
 
+**Yakuniy nomzod.** Uch brauzerda 32 ta ssenariy, 100 ta tasdiqlangan xabar, 30 ta boshqarilgan qayta ulanish va besh brauzer bilan UDP/TCP sinovlari bajarildi. Orca yordamida ikkita yozma navbat va kelgan xabar e’lon qilinishi tekshirildi. [O‘lchovlar va muhit](field-candidate-evidence.json) · [Haqiqiy qurilmadagi qabul](../FIELD_VALIDATION.md)
+
 Ushbu hujjat dastlabki tekshiruvni qayd etadi. Amalga oshirilgan 2.3 nomzodi, regressiya natijalari va dala cheklovlari [joriy qabul hisobotida](V23_RELEASE.md).
 
 **Mas’ul** — QA yetakchisi, qulaylik mutaxassisi va reliz muhandisi. **Ko‘rib chiqildi** — 2026-yil 5-dekabr. **Holat** — quyidagi joriy natijalar bajarilgan, X01–X10 hamda inson bilan qabul rejalashtirilgan. [TZ qabul kartalari](../IMKON_AI_TEXNIK_TOPSHIRIQ.md#p0-sinovlar) · [Mashina o‘qiydigan natijalar va digestlar](verification.json)

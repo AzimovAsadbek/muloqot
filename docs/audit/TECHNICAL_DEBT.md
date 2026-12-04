@@ -1,5 +1,7 @@
 # Ustuvor topilmalar va texnik qarz
 
+**Joriy ustuvorlik.** Dala qabuli uchun telefon va operatorlararo aloqa, ona tilidagi ovozni tushunish, huquqi tasdiqlangan mahalliy ishora hamda ovoz konteyneri paketlarini kuzatish ochiq. Katta guruh va tashkilot funksiyalari uchun talab va yuklama dalili kerak. [Ustuvorlik va bajarilgan tuzatishlar](FOYDALANUVCHI_QABULI.md)
+
 Ushbu hujjat dastlabki tekshiruvni qayd etadi. Amalga oshirilgan 2.3 nomzodi, regressiya natijalari va dala cheklovlari [joriy qabul hisobotida](V23_RELEASE.md).
 
 **Mas’ul** — texnik yetakchi va har satrda ko‘rsatilgan modul egasi. **Ko‘rib chiqildi** — 2026-yil 5-dekabr. **Holat** — ochiq topilmalar va qabul shartlari. IDlar [TZ 2.3](../IMKON_AI_TEXNIK_TOPSHIRIQ.md), [dalillar](TEST_COVERAGE_AND_EVIDENCE.md) va [ish navbati](IMPLEMENTATION_STRATEGY.md) uchun bir xil.

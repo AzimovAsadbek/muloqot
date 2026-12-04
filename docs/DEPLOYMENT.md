@@ -36,6 +36,19 @@ Keep the allocation, port and bandwidth limits aligned when changing relay confi
 
 GET /healthz verifies the application and SQLite read path. GET /api/v1/capabilities reports both speech engines and media configuration. The worker’s /health is private. Monitor readiness, container restarts, free disk, CPU, memory, 429/5xx counts and speech-route duration. The API writes structured route-level logs without payloads or credentials. Keep operational logs short-lived and access-controlled. Capture-to-caption delay and conversation completion require separate, consented pilot measurements.
 
+## Pilot service measurements
+
+The operator can run the following read once per minute from the chosen observation site. The probe accepts an HTTPS origin or loopback HTTP and emits a timestamp, HTTP status, a health boolean and elapsed milliseconds. A failed read still emits a sample and exits 2. Keep the JSON lines and application logs access-controlled.
+
+```sh
+python3 tests/validation/pilot_slo.py sample https://pilot.example.invalid >> health.jsonl
+python3 tests/validation/pilot_slo.py report --samples health.jsonl --logs app.jsonl --start 2026-12-05T00:00:00Z
+```
+
+The default window is seven days or 10,080 scheduled minutes. Missing minutes count against availability. Multiple checks in a minute produce one result, and a failure in that minute wins. The API denominator includes successful requests and server errors. Client errors and throttling have separate counts. Each authorized worker operation reports its type, elapsed time and one outcome. Invalid audio is excluded from the eligible worker denominator. Empty ASR responses count as responses and have a separate counter. A null result means the window contained no eligible evidence. The command exits 2 for a measured target miss. Operators must inspect missing evidence before promoting a mode. Message delivery and human comprehension have separate tests. [Probe and summarizer](../tests/validation/pilot_slo.py)
+
+With the one-device voice pilot enabled, `IN_PERSON_ASR=0` closes its microphone grant and `IN_PERSON_TTS=0` closes its read-aloud grant. Global `SPEECH_ASR` and `SPEECH_TTS` remain upper limits. These settings take effect when the app restarts. Check `inPersonTranscription` and `inPersonSynthesis` in the capabilities response. Pure shared-device text reads neither capabilities nor session data.
+
 ## Updates, retention and recovery
 
 Build and verify a candidate image before a maintenance window. Finish or let active rooms expire before draining the single instance. On startup the API applies new SQL migrations in transactions. Review schema compatibility before rolling back binaries. Pin the tested image digests in the operator deployment and retain the previous compatible image. Re-run health, guest join, audio and revocation smoke checks after each update.

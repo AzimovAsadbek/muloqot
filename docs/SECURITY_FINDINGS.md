@@ -1,5 +1,11 @@
 # Security and privacy findings
 
+## Follow-up release checks · 5 December 2026
+
+The fresh Linux/amd64 scans of the application and gateway each returned zero package vulnerability findings. `npm audit --omit=dev` reported zero known advisories. Trivy 0.76.2 reported 51 HIGH package findings across 13 advisories in the running private speech worker, with zero fixed versions listed and zero CRITICAL findings. The reports count affected package/advisory pairs. The vulnerability database was updated on 4 December at 19:09 UTC. Security engineering owns reassessment of the worker’s runtime inputs and rebuilding when upstream fixes become available. [Candidate inventory and results](audit/field-candidate-evidence.json)
+
+Offline preparation fetches an integrity-pinned set of public assets without credentials. The service worker handles the exact encounter navigation and its static assets. API requests, media, credentials and transcripts stay outside its cache. A damaged asset fails installation, and the user can remove the package. Shared-phone speech has independent grant switches that the server checks before microphone capture. A withdrawn source also suspends its registered dependent research artifacts. These controls have separate browser, API and private data regressions. [Acceptance guide and limitations](audit/FOYDALANUVCHI_QABULI.md)
+
 ## Version 2.3 release candidate · 5 December 2026
 
 The candidate was built from source revision `dea7379a2cc7f35f92f3b86b620d01770a17b323`. Trivy 0.76.2 scanned six exported images for Linux/amd64 and Linux/arm64 offline against its database from 4 December at 19:09 UTC. Results by severity were identical on both platforms. Each row counts package/advisory pairs on one architecture. The machine-readable record identifies the Docker image, scanner configuration digest and individual HIGH advisories. Release engineering owns follow-up. [Release evidence and package inventory](audit/v23-evidence.json) · [Release decision](audit/V23_RELEASE.md)
