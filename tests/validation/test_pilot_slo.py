@@ -1,10 +1,38 @@
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from pilot_slo import summarize
 
 
 class PilotSloTests(unittest.TestCase):
+    def test_documented_utc_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "probe.jsonl"
+            sample.write_text('{"time":1,"status":200,"ok":true}\n')
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(__file__).with_name("pilot_slo.py")),
+                    "report",
+                    "--samples",
+                    str(sample),
+                    "--start",
+                    "1970-01-01T00:00:00Z",
+                    "--minutes",
+                    "1",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        evidence = json.loads(result.stdout)
+        self.assertEqual(evidence["availability"]["healthy"], 1)
+        self.assertIsNone(evidence["api"]["below_one_percent_5xx"])
+
     def test_denominators_duplicates_deadline_and_redaction(self):
         probes = [
             {"time": t, "status": code, "ok": code == 200}

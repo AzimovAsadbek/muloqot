@@ -162,7 +162,8 @@ if __name__ == "__main__":
         result = sample(args.origin)
         print(json.dumps(result))
         sys.exit(0 if result["ok"] else 2)
-    start = datetime.fromisoformat(args.start)
+    # Pilot operators may use the system Python 3.9, which requires a numeric offset.
+    start = datetime.fromisoformat(args.start.replace("Z", "+00:00"))  # noqa: FURB162
     if start.tzinfo is None or start.microsecond or start.second:
         parser.error("Use the beginning of a minute and an explicit UTC offset")
     result = summarize(
