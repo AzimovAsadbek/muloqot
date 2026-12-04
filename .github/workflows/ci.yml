@@ -58,7 +58,8 @@ jobs:
       - run: ruff check apps/ai tests/validation && ruff format --check apps/ai tests/validation
       - run: python -m unittest discover -s apps/ai -p test_evaluate.py
       - run: python apps/ai/fetch_model.py
-      - run: docker build --build-arg SOURCE_REVISION="$GITHUB_SHA" -t muloqot-speech:ci apps/ai
+      - name: Build the non-root speech worker from private-mode sources
+        run: git -c tar.umask=0077 archive "$GITHUB_SHA:apps/ai" | docker build --build-arg SOURCE_REVISION="$GITHUB_SHA" -t muloqot-speech:ci -
       - run: docker run --rm -v "$PWD/apps/ai/test_service.py:/srv/ai/test_service.py:ro" muloqot-speech:ci python -m unittest -v test_service
       - run: docker run -d --name speech -p 127.0.0.1:18641:8000 -v "$PWD/models:/models:ro" muloqot-speech:ci
       - run: curl --fail --retry 12 --retry-connrefused --retry-all-errors --retry-delay 2 http://127.0.0.1:18641/health

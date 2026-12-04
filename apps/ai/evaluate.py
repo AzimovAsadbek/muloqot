@@ -77,7 +77,7 @@ def speech_smoke(base):
 def evaluate(base, manifest):
     total_words = total_errors = 0
     latencies = []
-    mismatches = review = auto_mismatch = empty = 0
+    mismatches = low_confidence = high_confidence_mismatch = empty = 0
     for line in manifest.read_text().splitlines():
         item = json.loads(line)
         audio = (manifest.parent / item["audio"]).read_bytes()
@@ -92,9 +92,9 @@ def evaluate(base, manifest):
         if not result["text"].strip():
             empty += 1
         elif result["confidence"] is None or result["confidence"] < 0.78:
-            review += 1
+            low_confidence += 1
         elif errors:
-            auto_mismatch += 1
+            high_confidence_mismatch += 1
     if not total_words:
         raise ValueError("Supply a manifest with reference words")
     print(
@@ -105,8 +105,9 @@ def evaluate(base, manifest):
                 "word_edits": total_errors,
                 "reference_mismatches": mismatches,
                 "empty": empty,
-                "review_prompts": review,
-                "automatic_reference_mismatches": auto_mismatch,
+                "nonempty_drafts": len(latencies) - empty,
+                "low_or_missing_confidence_below_0_78": low_confidence,
+                "high_confidence_reference_mismatches": high_confidence_mismatch,
                 "wer": total_errors / total_words,
                 "p50_seconds": statistics.median(latencies),
                 "p95_seconds": sorted(latencies)[math.ceil(len(latencies) * 0.95) - 1],

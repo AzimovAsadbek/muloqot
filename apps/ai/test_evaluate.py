@@ -17,7 +17,7 @@ class SpeechScoring(unittest.TestCase):
         self.assertEqual(edits(["bir", "ikki"], ["bir", "uch", "to'rt"]), 2)
         self.assertEqual(edits(["salom"], []), 1)
 
-    def test_separate_reference_errors_from_review_prompts_and_empty_results(self):
+    def test_separate_reference_errors_from_confidence_and_empty_results(self):
         predictions = [("salom", 0.78), ("yaxshi", 0.99), ("salom", 0.3), ("", None)]
         with tempfile.TemporaryDirectory() as root:
             manifest = Path(root) / "manifest.jsonl"
@@ -40,6 +40,7 @@ class SpeechScoring(unittest.TestCase):
         result = json.loads(out.getvalue())
         self.assertEqual(result["wer"], 0.5)
         self.assertEqual(result["reference_mismatches"], 2)
-        self.assertEqual(result["review_prompts"], 1)
-        self.assertEqual(result["automatic_reference_mismatches"], 1)
+        self.assertEqual(result["nonempty_drafts"], 3)
+        self.assertEqual(result["low_or_missing_confidence_below_0_78"], 1)
+        self.assertEqual(result["high_confidence_reference_mismatches"], 1)
         self.assertEqual(result["empty"], 1)
