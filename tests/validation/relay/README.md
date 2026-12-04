@@ -40,6 +40,10 @@ pin=$(openssl x509 -in "$lab/tls/fullchain.pem" -pubkey -noout | openssl pkey -p
 docker run --init --rm --user tester --network muloqot-mesh-lab_east \
   -e LAB_CERT_PIN="$pin" -v "$lab/tls/fullchain.pem:/lab-ca.pem:ro" -v "$PWD/tests/validation/relay:/lab:ro" muloqot-validation-tools:local \
   xvfb-run -a dbus-run-session -- sh /lab/orca.sh
+docker run --init --rm --user tester --network muloqot-mesh-lab_east \
+  -e LAB_MODE=in-person -e LAB_CERT_PIN="$pin" -v "$lab/tls/fullchain.pem:/lab-ca.pem:ro" \
+  -v "$PWD/tests/validation/relay:/lab:ro" muloqot-validation-tools:local \
+  xvfb-run -a dbus-run-session -- sh /lab/orca.sh
 mesh down
 ```
 

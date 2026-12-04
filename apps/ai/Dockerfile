@@ -1,4 +1,6 @@
 FROM python:3.11-slim-trixie
+ARG SOURCE_REVISION
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends espeak-ng libatomic1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv/ai
 COPY requirements.txt .

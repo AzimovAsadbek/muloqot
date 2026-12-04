@@ -161,7 +161,7 @@ try {
       if (n !== 2 || active[1].host !== 'p5')
         throw Error('Outage requires two participants with p5 second');
       const [stable, dropped] = active.map((p) => p.page);
-      const video = stable.locator('figure video').nth(1);
+      const video = stable.locator('figure video[aria-label="Lab 2"]');
       await video.waitFor();
       console.log(JSON.stringify({ phase: 'interrupt', at: Date.now() }));
       await video.waitFor({ state: 'detached', timeout: 55000 });
@@ -176,7 +176,7 @@ try {
       await dropped.waitForFunction(
         () =>
           Array.from(document.querySelectorAll<HTMLVideoElement>('figure video')).some(
-            (v) => !v.muted && v.videoWidth > 0,
+            (v) => v.getAttribute('aria-label') === 'Lab 1' && v.videoWidth > 0,
           ),
         undefined,
         { timeout: 35000 },

@@ -17,10 +17,12 @@ orca_pid=$!
 sleep 2
 mkdir -p /tmp/orca-profile/Default
 printf '%s\n' '{"translate":{"enabled":false},"intl":{"accept_languages":"uz,en-US,en"}}' > /tmp/orca-profile/Default/Preferences
+path=/
+if [ "${LAB_MODE:-room}" = in-person ]; then path=/yonma-yon; fi
 chromium --no-sandbox --no-first-run --disable-dev-shm-usage --no-proxy-server \
   --disable-features=Translate --disable-translate --no-default-browser-check \
   --force-renderer-accessibility --ignore-certificate-errors-spki-list="$LAB_CERT_PIN" \
-  --user-data-dir=/tmp/orca-profile --app=https://room.test:8443/ >/tmp/chrome.log 2>&1 &
+  --user-data-dir=/tmp/orca-profile --app="https://room.test:8443$path" >/tmp/chrome.log 2>&1 &
 sleep 4
 window=$(xdotool search --sync --onlyvisible --class chromium | tail -1)
 xdotool windowactivate --sync "$window" || xdotool windowfocus --sync "$window"
@@ -42,6 +44,25 @@ tab_to() {
   echo "Missing spoken focus: $1" >&2
   return 1
 }
+if [ "${LAB_MODE:-room}" = in-person ]; then
+  tab_to 'Nima demoqchisiz'
+  xdotool type --delay 60 'Chipta kerak'
+  tab_to 'Katta qilib'
+  key Return
+  spoken 'Chipta kerak'
+  python3 /lab/focus.py | grep -F 'Chipta kerak'
+  tab_to 'Javob berish'
+  key Return
+  xdotool type --delay 60 'Soat 11'
+  tab_to 'Katta qilib'
+  key Return
+  spoken 'Soat 11'
+  python3 /lab/focus.py | grep -F 'Soat 11'
+  kill -TERM "$orca_pid"
+  wait "$orca_pid" || true
+  echo 'Orca confirmed both presented turns and speaker handover'
+  exit 0
+fi
 tab_to 'Suhbatni boshlash'
 key Return
 sleep 1

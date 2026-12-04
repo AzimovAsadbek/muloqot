@@ -12,7 +12,10 @@ COPY tsconfig.json .
 RUN npm run build && npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 
 FROM alpine:3.24
-RUN apk upgrade --no-cache && apk add --no-cache libstdc++ ca-certificates && addgroup -g 1000 node && adduser -D -u 1000 -G node node
+ARG SOURCE_REVISION
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION
+ENV SOURCE_REVISION=$SOURCE_REVISION
+RUN apk upgrade --no-cache && apk add --no-cache libstdc++ ca-certificates 'busybox>=1.37.0-r32' 'libcrypto3>=3.5.10-r0' && addgroup -g 1000 node && adduser -D -u 1000 -G node node
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
 WORKDIR /srv
 COPY --from=build /srv/node_modules node_modules

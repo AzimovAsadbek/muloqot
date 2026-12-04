@@ -13,3 +13,9 @@ playwright-report
 research
 **/*.npz
 **/*.pt
+
+**/*.docx
+**/*.pem
+**/*.key
+**/*.sqlite*
+docs

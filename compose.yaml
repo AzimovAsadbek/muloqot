@@ -3,6 +3,7 @@ services:
   app:
     build:
       context: .
+      args: { SOURCE_REVISION: '${SOURCE_REVISION:-}' }
       dockerfile: infrastructure/Dockerfile
     init: true
     read_only: true
@@ -10,6 +11,9 @@ services:
     environment:
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
       TRUST_PROXY: '1'
+      SPEECH_ASR: ${SPEECH_ASR:-1}
+      SPEECH_TTS: ${SPEECH_TTS:-1}
+      IN_PERSON_SPEECH: ${IN_PERSON_SPEECH:-0}
       SPEECH_URL: http://speech:8000
       TURN_URL: ${TURN_URL:-}
       TURN_URLS: ${TURN_URLS:-}
@@ -18,7 +22,9 @@ services:
       - rooms:/srv/data
     tmpfs: [/tmp]
   speech:
-    build: ./apps/ai
+    build:
+      context: ./apps/ai
+      args: { SOURCE_REVISION: '${SOURCE_REVISION:-}' }
     init: true
     read_only: true
     restart: unless-stopped
@@ -26,7 +32,9 @@ services:
       - ./models:/models:ro
     tmpfs: [/tmp]
   gateway:
-    build: ./infrastructure/nginx
+    build:
+      context: ./infrastructure/nginx
+      args: { SOURCE_REVISION: '${SOURCE_REVISION:-}' }
     depends_on:
       app:
         condition: service_healthy

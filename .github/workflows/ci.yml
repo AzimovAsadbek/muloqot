@@ -19,12 +19,20 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+        env:
+          EXTRA_BROWSERS: '1'
       - run: docker compose config --quiet && docker compose build gateway
+      - name: Validate the gateway with the actual mounted HTTP configuration
+        run: |
+          docker run --rm --network none --add-host app:127.0.0.1 \
+            -v "$PWD/infrastructure/nginx/http.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/infrastructure/nginx/proxy.inc:/etc/nginx/muloqot-proxy.inc:ro" \
+            muloqot-gateway nginx -t
       - name: Build and read the app from a private-mode source archive
         run: |
-          git -c tar.umask=0077 archive HEAD | docker build -f infrastructure/Dockerfile -t imkon-app:ci -
+          git -c tar.umask=0077 archive HEAD | docker build --build-arg SOURCE_REVISION="$GITHUB_SHA" -f infrastructure/Dockerfile -t imkon-app:ci -
           sh tests/validation/private-image.sh imkon-app:ci
       - run: docker compose -f compose.yaml -f compose.host-proxy.yaml config --quiet
         env:
@@ -50,14 +58,14 @@ jobs:
       - run: ruff check apps/ai tests/validation && ruff format --check apps/ai tests/validation
       - run: python -m unittest discover -s apps/ai -p test_evaluate.py
       - run: python apps/ai/fetch_model.py
-      - run: docker build -t muloqot-speech:ci apps/ai
+      - run: docker build --build-arg SOURCE_REVISION="$GITHUB_SHA" -t muloqot-speech:ci apps/ai
       - run: docker run --rm -v "$PWD/apps/ai/test_service.py:/srv/ai/test_service.py:ro" muloqot-speech:ci python -m unittest -v test_service
       - run: docker run -d --name speech -p 127.0.0.1:18641:8000 -v "$PWD/models:/models:ro" muloqot-speech:ci
       - run: curl --fail --retry 12 --retry-connrefused --retry-all-errors --retry-delay 2 http://127.0.0.1:18641/health
       - run: python apps/ai/evaluate.py --url http://127.0.0.1:18641 --smoke
       - run: npm ci --ignore-scripts && npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --grep 'Uzbek playback'
+      - run: npm run test:e2e -- --grep 'Uzbek playback|local read-aloud'
         env:
           TEST_SPEECH_URL: http://127.0.0.1:18641
   sign-research:
