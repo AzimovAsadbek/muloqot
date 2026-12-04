@@ -1,32 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowRight, LockKeyhole, Settings2 } from 'lucide-react';
+import { ArrowRight, Link2, LockKeyhole, Menu, Settings2, X } from 'lucide-react';
 import type { Capabilities, CommunicationMode, Guest, RoomSummary } from '@muloqot/contracts';
 import { api, explain, inviteCode } from './api';
 import { Dialog, ErrorText } from './Dialog';
+import { InPerson } from './InPerson';
 import { Home } from './Home';
 import { Room } from './Room';
 import { Settings } from './Settings';
+import { ModeSelect } from './CommunicationMode';
+import { BrandLogo, BrandMark, LanguageSelect } from './Brand';
+import { LocaleProvider, useLocale } from './locale';
 import './style.css';
 
 const invited = location.pathname === '/join' ? inviteCode(location.href) : '';
 if (location.pathname === '/join' && location.hash) history.replaceState(null, '', '/join');
 const missing: Capabilities = { calls: false, transcription: false, synthesis: false };
 
-import { ModeSelect } from './CommunicationMode';
-
-function BrandLogo() {
-  return (
-    <>
-      <img src="/brand/icon-192.png" width={40} height={40} alt="" />
-      <span>
-        Imkon <b>AI</b>
-      </span>
-    </>
-  );
-}
-
 function App() {
+  const { t } = useLocale();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<CommunicationMode>('text');
   const [path, setPath] = useState(location.pathname),
     [guest, setGuest] = useState<Guest | null>(null),
@@ -56,7 +50,6 @@ function App() {
     }
   };
   useEffect(() => {
-    void session();
     const pop = () => {
       setPath(location.pathname);
       setModal(location.pathname === '/join' ? 'join' : null);
@@ -69,6 +62,10 @@ function App() {
     return () => window.removeEventListener('popstate', pop);
   }, []);
   useEffect(() => {
+    if (path !== '/yonma-yon') void session();
+  }, [path === '/yonma-yon']);
+  useEffect(() => {
+    if (path === '/yonma-yon') return;
     let live = true;
     api<Capabilities>('/capabilities')
       .then((r) => {
@@ -107,6 +104,7 @@ function App() {
   }, [guest]);
   const roomMatch = path.match(/^\/room\/([0-9a-f-]{36})$/);
   function go(next: string) {
+    setMenuOpen(false);
     history.pushState(null, '', next);
     setPath(next);
     setModal(null);
@@ -155,12 +153,21 @@ function App() {
       setBusy(false);
     }
   }
+  if (path === '/yonma-yon') return <InPerson home={() => go('/')} />;
   return (
     <>
       <a className="skip" href="#main">
-        Asosiy mazmunga o‘tish
+        {t('Asosiy mazmunga o‘tish')}
       </a>
-      <header className="site-header">
+      <header
+        className="site-header"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && menuOpen) {
+            setMenuOpen(false);
+            menuToggle.current?.focus();
+          }
+        }}
+      >
         <div className="wrap header-inner">
           <a
             className="brand"
@@ -169,85 +176,124 @@ function App() {
               e.preventDefault();
               go('/');
             }}
-            aria-label="Imkon AI bosh sahifasi"
+            aria-label={t('Imkon AI bosh sahifasi')}
           >
             <BrandLogo />
           </a>
-          <nav aria-label="Asosiy menyu">
+          <LanguageSelect />
+          <button
+            className="menu-toggle icon"
+            ref={menuToggle}
+            aria-label={t('Menyu')}
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+          <nav
+            id="main-navigation"
+            className={'site-nav' + (menuOpen ? ' expanded' : '')}
+            aria-label={t('Asosiy menyu')}
+          >
             {!roomMatch && (
-              <a className="nav-link" href="#imkoniyatlar">
-                Imkoniyatlar
+              <a className="nav-link" href="#imkoniyatlar" onClick={() => setMenuOpen(false)}>
+                {t('Imkoniyatlar')}
               </a>
             )}
             <button className="plain" onClick={() => open('privacy')}>
               <LockKeyhole />
-              Maxfiylik
+              {t('Maxfiylik')}
             </button>
-            {guest && (
+            {guest ? (
               <button
                 className="profile"
-                aria-label={'Shaxsiy sozlamalar: ' + guest.name}
+                aria-label={t('Shaxsiy sozlamalar: {name}', { name: guest.name })}
                 onClick={() => open('settings')}
               >
                 <Settings2 />
                 <span>{guest.name}</span>
               </button>
+            ) : (
+              <button className="nav-join" onClick={() => open('join')}>
+                <Link2 />
+                {t('Xonaga qo‘shilish')}
+              </button>
             )}
           </nav>
         </div>
       </header>
-      <div className="wrap">
-        {pageError && (
-          <div className="page-error">
-            <ErrorText text={pageError} />
-            <button onClick={() => void session()}>Qayta urinish</button>
-          </div>
-        )}
-        {roomMatch ? (
-          guest ? (
-            <Room
-              key={roomMatch[1]}
-              id={roomMatch[1]}
-              guest={guest}
-              caps={caps}
-              profile={setGuest}
-              initialInvite={
-                freshInvite.current.id === roomMatch[1] ? freshInvite.current.invite : ''
-              }
-              rememberInvite={(invite) => {
-                freshInvite.current = { id: roomMatch[1], invite };
-              }}
-              home={() => go('/')}
-              settings={() => open('settings')}
-            />
+      <div className={roomMatch ? 'workspace-shell' : 'landing-shell'}>
+        <div className="wrap">
+          {pageError && (
+            <div className="page-error">
+              <ErrorText text={pageError} />
+              <button onClick={() => void session()}>{t('Qayta urinish')}</button>
+            </div>
+          )}
+          {roomMatch ? (
+            guest ? (
+              <Room
+                key={roomMatch[1]}
+                id={roomMatch[1]}
+                guest={guest}
+                caps={caps}
+                profile={setGuest}
+                initialInvite={
+                  freshInvite.current.id === roomMatch[1] ? freshInvite.current.invite : ''
+                }
+                rememberInvite={(invite) => {
+                  freshInvite.current = { id: roomMatch[1], invite };
+                }}
+                home={() => go('/')}
+                settings={() => open('settings')}
+              />
+            ) : (
+              <main id="main" className="surface">
+                <BrandMark size={52} />
+                <h1>{t('Suhbat xonasi')}</h1>
+                {loaded ? (
+                  <>
+                    <p>{t('Bu xonaga kirish uchun taklif havolasi kerak.')}</p>
+                    <button onClick={() => open('join')}>{t('Taklif orqali kirish')}</button>
+                  </>
+                ) : (
+                  <p role="status">{t('Yuklanmoqda…')}</p>
+                )}
+              </main>
+            )
           ) : (
-            <main id="main" className="surface">
-              <h1>Suhbat xonasi</h1>
-              {loaded ? (
-                <>
-                  <p>Bu xonaga kirish uchun taklif havolasi kerak.</p>
-                  <button onClick={() => open('join')}>Taklif orqali kirish</button>
-                </>
-              ) : (
-                <p role="status">Yuklanmoqda…</p>
-              )}
-            </main>
-          )
-        ) : (
-          <Home
-            guest={guest}
-            rooms={rooms}
-            create={() => open('create')}
-            join={() => open('join')}
-            enter={(id) => go('/room/' + id)}
-          />
-        )}
+            <Home
+              nearby={() => go('/yonma-yon')}
+              guest={guest}
+              rooms={rooms}
+              create={() => open('create')}
+              join={() => open('join')}
+              enter={(id) => go('/room/' + id)}
+              privacy={() => open('privacy')}
+            />
+          )}
+        </div>
       </div>
-      <footer className="wrap">
-        <span className="brand">
-          <BrandLogo />
-        </span>
-        <span lang="en">Communication Without Barriers</span>
+      <footer className="site-footer">
+        <div className="wrap footer-inner">
+          <a
+            className="brand"
+            href="/"
+            onClick={(event) => {
+              event.preventDefault();
+              go('/');
+            }}
+            aria-label={t('Bosh sahifaga qaytish')}
+          >
+            <BrandLogo />
+          </a>
+          <span className="footer-motto">{t('To‘siqlarsiz muloqot')}</span>
+          <button className="footer-link" onClick={() => open('privacy')}>
+            <LockKeyhole />
+            {t('Maxfiylik qoidalari')}
+          </button>
+        </div>
       </footer>
       {(modal === 'create' || modal === 'join') && (
         <Dialog title={modal === 'create' ? 'Xona yaratish' : 'Xonaga qo‘shilish'} close={close}>
@@ -259,19 +305,19 @@ function App() {
           >
             {modal === 'create' ? (
               <label>
-                Xona nomi
+                {t('Xona nomi')}
                 <input
                   required
                   autoFocus
                   maxLength={64}
                   value={title}
-                  placeholder="Masalan, Oilaviy suhbat"
+                  placeholder={t('Masalan, Oilaviy suhbat')}
                   onChange={(e) => setTitle(e.target.value)}
                 />
               </label>
             ) : (
               <label>
-                Taklif havolasi yoki kod
+                {t('Taklif havolasi yoki kod')}
                 <input
                   required
                   autoFocus
@@ -285,20 +331,21 @@ function App() {
             {!guest && (
               <>
                 <label>
-                  Ismingiz
+                  {t('Ismingiz')}
                   <input
                     required
                     autoComplete="off"
                     maxLength={48}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Suhbatda ko‘rinadigan ism"
+                    placeholder={t('Suhbatda ko‘rinadigan ism')}
                   />
                 </label>
                 <ModeSelect value={mode} change={setMode} />
                 <p className="hint">
-                  Profil 12 soatgacha, xona va xabarlar 4 soatgacha saqlanadi. Kamera, mikrofon va
-                  nutqni qayta ishlashni o‘zingiz yoqasiz.
+                  {t(
+                    'Profil 12 soatgacha, xona va xabarlar 4 soatgacha saqlanadi. Kamera, mikrofon va nutqni qayta ishlashni o‘zingiz yoqasiz.',
+                  )}
                 </p>
                 <label className="check">
                   <input
@@ -307,18 +354,24 @@ function App() {
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
                   />
-                  Ismim va xabarlarim shu muddatga saqlanishiga roziman.
+                  {t('Ismim va xabarlarim shu muddatga saqlanishiga roziman.')}
                 </label>
               </>
             )}
             {guest && (
               <p className="hint">
-                {guest.name} sifatida kirasiz. Kamera va mikrofon o‘chiq bo‘ladi.
+                {t('{name} sifatida kirasiz. Kamera va mikrofon o‘chiq bo‘ladi.', {
+                  name: guest.name,
+                })}
               </p>
             )}
             <ErrorText text={error} />
             <button className="primary" disabled={busy || !loaded}>
-              {busy ? 'Kutilmoqda…' : modal === 'create' ? 'Xonani yaratish' : 'Xonaga kirish'}
+              {busy
+                ? t('Kutilmoqda…')
+                : modal === 'create'
+                  ? t('Xonani yaratish')
+                  : t('Xonaga kirish')}
               <ArrowRight />
             </button>
           </form>
@@ -339,21 +392,28 @@ function App() {
       {modal === 'privacy' && (
         <Dialog title="Maxfiylik" close={close}>
           <p>
-            Ismingiz va xabarlaringiz xonadagi ishtirokchilarga ko‘rinadi. Xona taklifini o‘zingiz
-            ishongan odamlarga yuboring.
+            {t(
+              'Ismingiz va xabarlaringiz xonadagi ishtirokchilarga ko‘rinadi. Xona taklifini o‘zingiz ishongan odamlarga yuboring.',
+            )}
           </p>
           <p>
-            Mehmon profili 12 soatgacha, xona 4 soatgacha yashaydi. Xona tugashi bilan suhbat tarixi
-            o‘chiriladi. Profilingizni sozlamalardan oldinroq o‘chirishingiz mumkin.
+            {t(
+              'Mehmon profili 12 soatgacha, xona 4 soatgacha yashaydi. Xona tugashi bilan suhbat tarixi o‘chiriladi. Profilingizni sozlamalardan oldinroq o‘chirishingiz mumkin.',
+            )}
           </p>
           <p>
-            Server qo‘ng‘iroqlarni yozmaydi. Ovozdan subtitr olish va xabarni ovozli o‘qish uchun
-            alohida rozilik berasiz. Ovoz xizmati yuborilgan bo‘laklarni xotirada qayta ishlaydi.
+            {t(
+              'Server qo‘ng‘iroqlarni yozmaydi. Ovozdan subtitr olish va xabarni ovozli o‘qish uchun alohida rozilik berasiz. Ovoz xizmati yuborilgan bo‘laklarni xotirada qayta ishlaydi.',
+            )}
           </p>
-          <button onClick={close}>Tushunarli</button>
+          <button onClick={close}>{t('Tushunarli')}</button>
         </Dialog>
       )}
     </>
   );
 }
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <LocaleProvider>
+    <App />
+  </LocaleProvider>,
+);

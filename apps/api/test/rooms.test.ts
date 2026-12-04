@@ -25,7 +25,29 @@ async function setup(t: TestContext, env: NodeJS.ProcessEnv = {}) {
     cookie = '',
     data?: object,
     origin = cfg.origin,
-  ) => app.inject({ method, url: '/api/v1' + path, headers: { origin, cookie }, payload: data });
+    extra: Record<string, string> = {},
+  ) =>
+    app.inject({
+      method,
+      url: '/api/v1' + path,
+      headers: { origin, cookie, ...extra },
+      payload: data,
+    });
+  const command = async (
+    method: HTTPMethods,
+    path: string,
+    cookie: string,
+    revision: number,
+    body?: object,
+  ) => {
+    const room = '/rooms/' + path.split('/')[2];
+    const generation = (await call('GET', room, cookie)).json().memberGeneration;
+    return call(method, path, cookie, body, cfg.origin, {
+      'x-member-generation': generation,
+      'x-operation-id': randomUUID(),
+      'x-base-revision': String(revision),
+    });
+  };
   const guest = async (name = 'Mehmon') => {
     const res = await call('POST', '/guests', '', { name, consent: true });
     assert.equal(res.statusCode, 201);
@@ -36,7 +58,7 @@ async function setup(t: TestContext, env: NodeJS.ProcessEnv = {}) {
   assert.equal(created.statusCode, 201);
   const { room, invite } = created.json();
   const roomPath = '/rooms/' + room.id;
-  return { app, store, call, guest, host, invite, roomPath, id: room.id as string, cfg };
+  return { app, store, call, command, guest, host, invite, roomPath, id: room.id as string, cfg };
 }
 test('guest consent, origin, isolated preferences and expiring secure sessions', async (t) => {
   const { call, guest, host, store } = await setup(t);
@@ -94,7 +116,7 @@ test('capacity, idempotent joins, member isolation and host moderation', async (
   );
 });
 test('messages are retry-safe, editable by their author, bounded and removed with profile', async (t) => {
-  const { call, guest, host, roomPath, invite, store } = await setup(t);
+  const { call, command, guest, host, roomPath, invite, store } = await setup(t);
   const other = await guest();
   await call('POST', '/rooms/join', other.cookie, { invite });
   const payload = { body: 'Salom', kind: 'text', clientId: randomUUID() };
@@ -107,7 +129,7 @@ test('messages are retry-safe, editable by their author, bounded and removed wit
   const path = roomPath + '/messages/' + r.json().id;
   assert.equal((await call('PATCH', path, host.cookie, { body: 'Yo‘q' })).statusCode, 404);
   assert.equal((await call('DELETE', path, host.cookie)).statusCode, 404);
-  assert.equal((await call('PATCH', path, other.cookie, { body: 'Rahmat' })).statusCode, 204);
+  assert.equal((await command('PATCH', path, other.cookie, 1, { body: 'Rahmat' })).statusCode, 200);
   assert.equal((await call('GET', roomPath, host.cookie)).json().messages[0].body, 'Rahmat');
   for (let n = 0; n < 201; n++)
     await call('POST', roomPath + '/messages', host.cookie, { ...payload, clientId: randomUUID() });
@@ -117,19 +139,24 @@ test('messages are retry-safe, editable by their author, bounded and removed wit
   assert.equal(store.one<{ n: number }>('SELECT count(*) AS n FROM messages')!.n, 0);
 });
 test('speech requires membership and current consent, handles unavailable provider', async (t) => {
-  const { call, guest, host, roomPath } = await setup(t);
+  const { call, guest, host, roomPath, cfg } = await setup(t);
   const path = roomPath + '/speech/synthesize',
-    text = { text: 'Salom', rate: 1 };
-  assert.equal((await call('POST', path, (await guest()).cookie, text)).statusCode, 404);
-  assert.equal((await call('POST', path, host.cookie, text)).statusCode, 403);
-  await call('PATCH', '/me', host.cookie, {
-    name: 'Host',
-    preferences: { ...defaults, speechConsent: true },
+    data = { text: 'Salom', rate: 1 };
+  const headers = {
+    'x-member-generation': (await call('GET', roomPath, host.cookie)).json().memberGeneration,
+    'x-consent-epoch': '2',
+  };
+  const voice = (cookie: string) => call('POST', path, cookie, data, cfg.origin, headers);
+  assert.equal((await voice((await guest()).cookie)).statusCode, 404);
+  assert.equal((await voice(host.cookie)).statusCode, 403);
+  await call('PATCH', '/me/communication', host.cookie, {
+    baseRevision: 1,
+    changes: { tts: true },
   });
-  assert.equal((await call('POST', path, host.cookie, text)).statusCode, 503);
+  assert.equal((await voice(host.cookie)).statusCode, 503);
   assert.equal((await call('GET', '/capabilities')).json().transcription, false);
   await call('PATCH', '/me', host.cookie, { name: 'Host', preferences: defaults });
-  assert.equal((await call('POST', path, host.cookie, text)).statusCode, 403);
+  assert.equal((await voice(host.cookie)).statusCode, 403);
 });
 test('websocket refuses unrelated origins and closes membership on removal', async (t) => {
   const { call, guest, host, roomPath, invite, app, cfg } = await setup(t);
@@ -166,7 +193,7 @@ test('disk migrations can reopen, and retention clears dependent rows', () => {
     a.run('INSERT INTO rooms VALUES (?,?,?,?,?,?)', 'r', 'R', 'g', 'invite', 1, 2);
     a.db.close();
     const b = new Store(path);
-    assert.equal(b.one<{ n: number }>('SELECT count(*) AS n FROM schema_migrations')!.n, 1);
+    assert.equal(b.one<{ n: number }>('SELECT count(*) AS n FROM schema_migrations')!.n, 2);
     b.prune();
     assert.equal(b.one<{ n: number }>('SELECT count(*) AS n FROM rooms')!.n, 0);
     b.db.close();
@@ -215,16 +242,23 @@ test('withdrawal or removal during speech withholds the delayed result', async (
     });
     const member = await guest();
     await call('POST', '/rooms/join', member.cookie, { invite });
-    await call('PATCH', '/me', member.cookie, {
-      name: 'Sinov',
-      preferences: { ...defaults, speechConsent: true },
+    await call('PATCH', '/me/communication', member.cookie, {
+      baseRevision: 1,
+      changes: { asr: true, tts: true },
     });
+    const generation = (await call('GET', roomPath, member.cookie)).json().memberGeneration;
     const request = app
       .inject({
         method: 'POST',
-        url: '/api/v1' + roomPath + '/speech/' + operation,
+        url:
+          '/api/v1' +
+          roomPath +
+          (operation === 'transcribe' ? '/drafts/transcribe' : '/speech/synthesize'),
         headers: {
           origin: cfg.origin,
+          'x-member-generation': generation,
+          'x-consent-epoch': '2',
+          'x-turn-id': randomUUID(),
           cookie: member.cookie,
           'content-type': operation === 'transcribe' ? 'audio/wav' : 'application/json',
         },
@@ -353,7 +387,7 @@ test('reviewed sign video matches the entire room message and respects withdrawa
     );
   writeFileSync(join(dir, clip.file), bytes);
   catalog([clip]);
-  const { call, host, guest, roomPath } = await setup(t, { SIGN_CATALOG_DIR: dir });
+  const { call, command, host, guest, roomPath } = await setup(t, { SIGN_CATALOG_DIR: dir });
   const outsider = await guest();
   assert.equal((await call('GET', '/capabilities')).json().reviewedSigns, true);
   const sent = await call('POST', roomPath + '/messages', host.cookie, {
@@ -367,10 +401,10 @@ test('reviewed sign video matches the entire room message and respects withdrawa
   assert.equal((await call('GET', match, host.cookie)).json().status, 'reviewed');
   assert.equal((await call('GET', media, host.cookie)).body, bytes.toString());
   assert.equal((await call('GET', media, outsider.cookie)).statusCode, 404);
-  await call('PATCH', message, host.cookie, { body: 'Bu to‘g‘ri.' });
+  await command('PATCH', message, host.cookie, 1, { body: 'Bu to‘g‘ri.' });
   assert.equal((await call('GET', match, host.cookie)).json().status, 'unavailable');
   assert.equal((await call('GET', media, host.cookie)).statusCode, 404);
-  await call('PATCH', message, host.cookie, { body: 'Bu to‘g‘rimi?' });
+  await command('PATCH', message, host.cookie, 2, { body: 'Bu to‘g‘rimi?' });
   writeFileSync(join(dir, clip.file), 'changed');
   assert.equal((await call('GET', media, host.cookie)).statusCode, 404);
   catalog([{ ...clip, status: 'withdrawn' }]);

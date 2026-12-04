@@ -99,7 +99,7 @@ export async function captionTiming(sender: Page, receiver: Page, manifest: stri
     await sender.getByRole('button', { name: 'Subtitrni boshlash' }).click();
     await sender.getByRole('status').filter({ hasText: 'Mikrofon tinglamoqda' }).waitFor();
     const [result] = await Promise.all([
-      sender.waitForResponse((r) => r.url().endsWith('/speech/transcribe'), { timeout: 25000 }),
+      sender.waitForResponse((r) => r.url().endsWith('/drafts/transcribe'), { timeout: 25000 }),
       sender.evaluate(() => window.dispatchEvent(new Event('lab-speak'))),
     ]);
     if (!result.ok()) throw Error('Worker failed in caption timing run');
@@ -108,14 +108,11 @@ export async function captionTiming(sender: Page, receiver: Page, manifest: stri
     await sender.waitForFunction(() => window.labCaptionAt > 0);
     const end = await sender.evaluate(() => window.labSpeechEnd);
     local.push((await sender.evaluate(() => window.labCaptionAt)) - end);
-    if (transcript.confidence === null || transcript.confidence < 0.78) {
-      reviewed++;
-      await sender.locator('aside form').getByRole('button', { name: 'Bekor qilish' }).click();
-    } else {
-      await receiver.waitForFunction(() => window.labCaptionAt > 0);
-      remote.push((await receiver.evaluate(() => window.labCaptionAt)) - end);
-      await sender.getByRole('button', { name: 'Subtitrni to‘xtatish' }).click();
-    }
+    reviewed++;
+    const approved = await sender.evaluate(() => performance.timeOrigin + performance.now());
+    await sender.getByRole('button', { name: 'Subtitrni yuborish' }).click();
+    await receiver.waitForFunction(() => window.labCaptionAt > 0);
+    remote.push((await receiver.evaluate(() => window.labCaptionAt)) - approved);
     if (local.length === 12) break;
   }
   if (local.length !== 12 || !remote.length || !reviewed) throw Error('Incomplete timing sample');
@@ -130,7 +127,7 @@ export async function captionTiming(sender: Page, receiver: Page, manifest: stri
   console.log(
     JSON.stringify({
       recorded_speech_to_first_visible: summary(local),
-      automatic_to_receiver: summary(remote),
+      approval_click_to_receiver: summary(remote),
       private_reviews: reviewed,
     }),
   );

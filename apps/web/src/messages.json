@@ -1,0 +1,1238 @@
+{
+  "Imkon AI · Suhbat maydoni": {
+    "en": "Imkon AI · Conversation space",
+    "ru": "Imkon AI · Пространство общения"
+  },
+  "Imkon AI — matn, ovoz va video orqali suhbatlashish uchun shaxsiy xona.": {
+    "en": "Imkon AI brings text, voice and video into one private conversation room.",
+    "ru": "Imkon AI объединяет текст, голос и видео в одной закрытой комнате."
+  },
+  "Interfeys tili": {
+    "en": "Interface language",
+    "ru": "Язык интерфейса"
+  },
+  "Asosiy mazmunga o‘tish": {
+    "en": "Skip to main content",
+    "ru": "Перейти к основному содержимому"
+  },
+  "Imkon AI bosh sahifasi": {
+    "en": "Imkon AI home",
+    "ru": "Главная Imkon AI"
+  },
+  "Asosiy menyu": {
+    "en": "Main navigation",
+    "ru": "Основная навигация"
+  },
+  "Imkoniyatlar": {
+    "en": "How it works",
+    "ru": "Возможности"
+  },
+  "Maxfiylik": {
+    "en": "Privacy",
+    "ru": "Конфиденциальность"
+  },
+  "Shaxsiy sozlamalar: {name}": {
+    "en": "Personal settings for {name}",
+    "ru": "Личные настройки для {name}"
+  },
+  "Xonaga qo‘shilish": {
+    "en": "Join a room",
+    "ru": "Войти в комнату"
+  },
+  "Menyu": {
+    "en": "Menu",
+    "ru": "Меню"
+  },
+  "Qayta urinish": {
+    "en": "Try again",
+    "ru": "Попробовать снова"
+  },
+  "Yuklanmoqda…": {
+    "en": "Loading…",
+    "ru": "Загрузка…"
+  },
+  "Maxfiylik qoidalari": {
+    "en": "Privacy information",
+    "ru": "О конфиденциальности"
+  },
+  "Imo-ishorali videoaloqa": {
+    "en": "Sign on video",
+    "ru": "Общение жестами"
+  },
+  "Yuz ifodasi va qo‘l harakatlarini to‘liq ko‘rish uchun kamera orqali suhbatlashing.": {
+    "en": "Use video to keep facial expressions and hand movements in view.",
+    "ru": "Общайтесь по видео, чтобы собеседник видел выражение лица и движения рук."
+  },
+  "Ovoz va subtitrlar": {
+    "en": "Voice and captions",
+    "ru": "Голос и субтитры"
+  },
+  "Nutq xizmati yoqilganda o‘zbekcha nutqni yozuvga aylantiring yoki xabarlarni ovozli tinglang.": {
+    "en": "When the speech service is available, caption Uzbek speech or listen to messages aloud.",
+    "ru": "Когда речевой сервис доступен, получайте субтитры узбекской речи или слушайте сообщения вслух."
+  },
+  "Matn va tezkor iboralar": {
+    "en": "Text and quick phrases",
+    "ru": "Текст и быстрые фразы"
+  },
+  "Xabar yozing yoki tayyor iborani tanlang. Kerakli iboralarni o‘zingiz ham qo‘sha olasiz.": {
+    "en": "Type a message or choose a ready-made phrase. You can save your own phrases too.",
+    "ru": "Напишите сообщение или выберите готовую фразу. Можно добавить и свои фразы."
+  },
+  "Xona ko‘rinishi": {
+    "en": "Room preview",
+    "ru": "Пример комнаты"
+  },
+  "Namuna": {
+    "en": "Example",
+    "ru": "Пример"
+  },
+  "Suhbat oynasi namunasida ayol qo‘lini ko‘tarib salomlashmoqda.": {
+    "en": "A woman raises her hand in greeting in an illustrative conversation window.",
+    "ru": "На иллюстрации окна разговора женщина поднимает руку в знак приветствия."
+  },
+  "Yozilgan xabar": {
+    "en": "Typed message",
+    "ru": "Текстовое сообщение"
+  },
+  "Salom, hammaga!": {
+    "en": "Hello, everyone!",
+    "ru": "Всем привет!"
+  },
+  "Suhbat qanday ishlaydi?": {
+    "en": "How does a conversation work?",
+    "ru": "Как устроено общение?"
+  },
+  "Bir xonada uch xil muloqot usuli. Suhbat davomida ular orasida erkin o‘ting.": {
+    "en": "Three ways to communicate in one room. Switch between them as you talk.",
+    "ru": "Три способа общения в одной комнате. Переходите от одного к другому во время разговора."
+  },
+  "Muloqot qilish uchun {accent} gapirish shart emas.": {
+    "en": "You don’t have to {accent} to connect.",
+    "ru": "Чтобы общаться, необязательно говорить {accent}."
+  },
+  "bir xil tilda": {
+    "en": "speak the same language",
+    "ru": "на одном языке"
+  },
+  "Shaxsiy maydon": {
+    "en": "Your workspace",
+    "ru": "Ваше пространство"
+  },
+  "Mavjud xonani oching yoki yangi suhbat boshlang.": {
+    "en": "Open an existing room or start a new conversation.",
+    "ru": "Откройте доступную комнату или начните новый разговор."
+  },
+  "Suhbatni boshlash": {
+    "en": "Start a conversation",
+    "ru": "Начать разговор"
+  },
+  "Taklif bilan kirish": {
+    "en": "Join with an invite",
+    "ru": "Войти по приглашению"
+  },
+  "Ishtirokchilar soni: {count}": {
+    "en": "Participants: {count}",
+    "ru": "Участников: {count}"
+  },
+  "Siz yaratgansiz": {
+    "en": "You are the host",
+    "ru": "Вы организатор"
+  },
+  "Siz a’zosiz": {
+    "en": "You are a member",
+    "ru": "Вы участник"
+  },
+  "Faol xonalar hozircha yo‘q": {
+    "en": "No active rooms yet",
+    "ru": "Пока нет активных комнат"
+  },
+  "Xona yarating yoki suhbatdoshingiz yuborgan taklif havolasini oching.": {
+    "en": "Create a room or open an invitation from someone you want to talk to.",
+    "ru": "Создайте комнату или откройте приглашение от собеседника."
+  },
+  "Inklyuziv muloqot platformasi": {
+    "en": "Accessible communication",
+    "ru": "Платформа доступного общения"
+  },
+  "Imo-ishora, ovoz va matn bitta shaxsiy xonada. Har kim o‘ziga qulay usulda suhbatga qo‘shiladi.": {
+    "en": "Sign, speak or type in one private room. Everyone can take part in the way that works for them.",
+    "ru": "Жесты, голос и текст в одной закрытой комнате. Каждый может выбрать удобный способ общения."
+  },
+  "Qanday ishlaydi?": {
+    "en": "See how it works",
+    "ru": "Как это работает?"
+  },
+  "2–5 kishi": {
+    "en": "2–5 people",
+    "ru": "2–5 человек"
+  },
+  "Taklif orqali kirish": {
+    "en": "Join by invitation",
+    "ru": "Вход по приглашению"
+  },
+  "Suhbat sizning nazoratingizda": {
+    "en": "You control your conversation",
+    "ru": "Вы управляете разговором"
+  },
+  "Kamera va mikrofonni o‘zingiz yoqasiz. Xona yakunlanganda xabarlar o‘chiriladi.": {
+    "en": "You decide when to turn on your camera and microphone. Messages are deleted when the room closes.",
+    "ru": "Вы сами включаете камеру и микрофон. При закрытии комнаты сообщения удаляются."
+  },
+  "Maxfiylik haqida": {
+    "en": "About privacy",
+    "ru": "Подробнее о приватности"
+  },
+  "Xona yaratish": {
+    "en": "Create a room",
+    "ru": "Создать комнату"
+  },
+  "Xona nomi": {
+    "en": "Room name",
+    "ru": "Название комнаты"
+  },
+  "Masalan, Oilaviy suhbat": {
+    "en": "For example, Family chat",
+    "ru": "Например, Семейный разговор"
+  },
+  "Taklif havolasi yoki kod": {
+    "en": "Invitation link or code",
+    "ru": "Ссылка или код приглашения"
+  },
+  "Ismingiz": {
+    "en": "Your name",
+    "ru": "Ваше имя"
+  },
+  "Suhbatda ko‘rinadigan ism": {
+    "en": "Name shown in the room",
+    "ru": "Имя, видимое в комнате"
+  },
+  "Profil 12 soatgacha, xona va xabarlar 4 soatgacha saqlanadi. Kamera, mikrofon va nutqni qayta ishlashni o‘zingiz yoqasiz.": {
+    "en": "Your profile lasts up to 12 hours. Rooms and messages last up to 4 hours. You choose when to enable the camera, microphone and speech processing.",
+    "ru": "Профиль хранится до 12 часов, комната и сообщения — до 4 часов. Камеру, микрофон и обработку речи вы включаете сами."
+  },
+  "Ismim va xabarlarim shu muddatga saqlanishiga roziman.": {
+    "en": "I agree to my name and messages being stored for this period.",
+    "ru": "Я согласен на хранение моего имени и сообщений в течение этого срока."
+  },
+  "{name} sifatida kirasiz. Kamera va mikrofon o‘chiq bo‘ladi.": {
+    "en": "You’ll join as {name}. Your camera and microphone will be off.",
+    "ru": "Вы войдёте как {name}. Камера и микрофон будут выключены."
+  },
+  "Kutilmoqda…": {
+    "en": "Please wait…",
+    "ru": "Подождите…"
+  },
+  "Xonani yaratish": {
+    "en": "Create room",
+    "ru": "Создать комнату"
+  },
+  "Xonaga kirish": {
+    "en": "Enter room",
+    "ru": "Войти в комнату"
+  },
+  "Ismingiz va xabarlaringiz xonadagi ishtirokchilarga ko‘rinadi. Xona taklifini o‘zingiz ishongan odamlarga yuboring.": {
+    "en": "People in the room can see your name and messages. Share the invitation with people you trust.",
+    "ru": "Участники комнаты видят ваше имя и сообщения. Отправляйте приглашение людям, которым доверяете."
+  },
+  "Mehmon profili 12 soatgacha, xona 4 soatgacha yashaydi. Xona tugashi bilan suhbat tarixi o‘chiriladi. Profilingizni sozlamalardan oldinroq o‘chirishingiz mumkin.": {
+    "en": "A guest profile lasts up to 12 hours and a room up to 4 hours. Closing the room deletes the conversation history. You can delete your profile earlier in settings.",
+    "ru": "Профиль гостя действует до 12 часов, комната — до 4 часов. После закрытия комнаты история удаляется. Профиль можно удалить раньше в настройках."
+  },
+  "Server qo‘ng‘iroqlarni yozmaydi. Ovozdan subtitr olish va xabarni ovozli o‘qish uchun alohida rozilik berasiz. Ovoz xizmati yuborilgan bo‘laklarni xotirada qayta ishlaydi.": {
+    "en": "Calls are not recorded. Captions and reading aloud require separate consent. The speech service processes submitted audio segments in memory.",
+    "ru": "Сервер не записывает звонки. Для субтитров и чтения вслух требуется отдельное согласие. Речевой сервис обрабатывает переданные фрагменты в памяти."
+  },
+  "Tushunarli": {
+    "en": "Got it",
+    "ru": "Понятно"
+  },
+  "Yopish": {
+    "en": "Close",
+    "ru": "Закрыть"
+  },
+  "Bu xonaga kirish uchun taklif havolasi kerak.": {
+    "en": "An invitation link is required to enter this room.",
+    "ru": "Для входа в эту комнату нужна ссылка-приглашение."
+  },
+  "To‘liq taklif havolasi yoki 32 belgili kodni kiriting.": {
+    "en": "Enter the full invitation link or the 32-character code.",
+    "ru": "Введите полную ссылку или код из 32 символов."
+  },
+  "Matn": {
+    "en": "Text",
+    "ru": "Текст"
+  },
+  "Imo-ishora": {
+    "en": "Signing",
+    "ru": "Жесты"
+  },
+  "Nutq": {
+    "en": "Speech",
+    "ru": "Речь"
+  },
+  "Ovoz": {
+    "en": "Audio",
+    "ru": "Звук"
+  },
+  "Subtitr": {
+    "en": "Captions",
+    "ru": "Субтитры"
+  },
+  "Xabar yozishga o‘tish": {
+    "en": "Go to the message field",
+    "ru": "Перейти к вводу сообщения"
+  },
+  "Imo-ishora uchun kameraga o‘tish": {
+    "en": "Go to the camera for signing",
+    "ru": "Перейти к камере для общения жестами"
+  },
+  "Nutqni matnga aylantirishga o‘tish": {
+    "en": "Go to speech captions",
+    "ru": "Перейти к субтитрам речи"
+  },
+  "Ovozli aloqaga o‘tish": {
+    "en": "Go to the audio call",
+    "ru": "Перейти к голосовому звонку"
+  },
+  "Suhbat matniga o‘tish": {
+    "en": "Go to the transcript",
+    "ru": "Перейти к тексту разговора"
+  },
+  "Suhbatda qulay usulingiz": {
+    "en": "Your preferred way to communicate",
+    "ru": "Удобный для вас способ общения"
+  },
+  "Suhbatlarim": {
+    "en": "My conversations",
+    "ru": "Мои разговоры"
+  },
+  "Suhbat xonasi": {
+    "en": "Conversation room",
+    "ru": "Комната общения"
+  },
+  "Xona yuklanmoqda…": {
+    "en": "Loading room…",
+    "ru": "Загрузка комнаты…"
+  },
+  "Ulanmoqda": {
+    "en": "Connecting",
+    "ru": "Подключение"
+  },
+  "Ulangan": {
+    "en": "Connected",
+    "ru": "Подключено"
+  },
+  "Yopilgan": {
+    "en": "Closed",
+    "ru": "Закрыто"
+  },
+  "Qayta ulanmoqda": {
+    "en": "Reconnecting",
+    "ru": "Переподключение"
+  },
+  "{count}/5 kishi": {
+    "en": "{count}/5 people",
+    "ru": "Участников: {count}/5"
+  },
+  "Taklif qilish": {
+    "en": "Invite someone",
+    "ru": "Пригласить"
+  },
+  "Xona sozlamalari": {
+    "en": "Room settings",
+    "ru": "Настройки комнаты"
+  },
+  "Xonani yakunlash": {
+    "en": "Close the room",
+    "ru": "Завершить разговор"
+  },
+  "Xonadan chiqish": {
+    "en": "Leave the room",
+    "ru": "Выйти из комнаты"
+  },
+  "Birinchi xabar shu yerda ko‘rinadi.": {
+    "en": "The first message will appear here.",
+    "ru": "Здесь появится первое сообщение."
+  },
+  "Suhbat": {
+    "en": "Conversation",
+    "ru": "Разговор"
+  },
+  "Ovozni to‘xtatish": {
+    "en": "Stop playback",
+    "ru": "Остановить воспроизведение"
+  },
+  "Suhbatni boshlang. Matn yozing yoki quyidagi iboralardan foydalaning.": {
+    "en": "Start the conversation by typing a message or choosing a phrase below.",
+    "ru": "Чтобы начать разговор, напишите сообщение или выберите фразу ниже."
+  },
+  "Suhbat xabarlari": {
+    "en": "Conversation messages",
+    "ru": "Сообщения разговора"
+  },
+  "Tahrirlangan": {
+    "en": "Edited",
+    "ru": "Изменено"
+  },
+  "Tinglash: {text}": {
+    "en": "Listen to: {text}",
+    "ru": "Прослушать: {text}"
+  },
+  "Tahrirlash: {text}": {
+    "en": "Edit: {text}",
+    "ru": "Изменить: {text}"
+  },
+  "O‘chirish: {text}": {
+    "en": "Delete: {text}",
+    "ru": "Удалить: {text}"
+  },
+  "Xabarni tahrirlash": {
+    "en": "Edit message",
+    "ru": "Изменить сообщение"
+  },
+  "Xabaringiz": {
+    "en": "Your message",
+    "ru": "Ваше сообщение"
+  },
+  "Xabaringizni yozing…": {
+    "en": "Type your message…",
+    "ru": "Напишите сообщение…"
+  },
+  "Tahrirni saqlash": {
+    "en": "Save changes",
+    "ru": "Сохранить изменения"
+  },
+  "Yuborish": {
+    "en": "Send",
+    "ru": "Отправить"
+  },
+  "Bekor qilish": {
+    "en": "Cancel",
+    "ru": "Отмена"
+  },
+  "Tinglab ko‘rish": {
+    "en": "Listen to draft",
+    "ru": "Прослушать черновик"
+  },
+  "Tezkor iboralar": {
+    "en": "Quick phrases",
+    "ru": "Быстрые фразы"
+  },
+  "Javob": {
+    "en": "Replies",
+    "ru": "Ответы"
+  },
+  "Shaxsiy": {
+    "en": "Personal",
+    "ru": "Личные"
+  },
+  "Ibora qo‘shish": {
+    "en": "Add a phrase",
+    "ru": "Добавить фразу"
+  },
+  "Salom!": {
+    "en": "Hello!",
+    "ru": "Привет!"
+  },
+  "Iltimos, takrorlang.": {
+    "en": "Please repeat that.",
+    "ru": "Повторите, пожалуйста."
+  },
+  "Biroz sekinroq.": {
+    "en": "A little slower, please.",
+    "ru": "Немного медленнее, пожалуйста."
+  },
+  "Rahmat!": {
+    "en": "Thank you!",
+    "ru": "Спасибо!"
+  },
+  "Ha.": {
+    "en": "Yes.",
+    "ru": "Да."
+  },
+  "Yo‘q.": {
+    "en": "No.",
+    "ru": "Нет."
+  },
+  "Tushundim.": {
+    "en": "I understand.",
+    "ru": "Понятно."
+  },
+  "Bir daqiqa.": {
+    "en": "One moment.",
+    "ru": "Одну минуту."
+  },
+  "Ishtirokchilar": {
+    "en": "Participants",
+    "ru": "Участники"
+  },
+  "Xona egasi": {
+    "en": "Host",
+    "ru": "Организатор"
+  },
+  "Ishtirokchi": {
+    "en": "Participant",
+    "ru": "Участник"
+  },
+  "Siz": {
+    "en": "You",
+    "ru": "Вы"
+  },
+  "{name}ni xonadan chiqarish": {
+    "en": "Remove {name} from the room",
+    "ru": "Удалить участника {name} из комнаты"
+  },
+  "Xona {time} gacha ochiq. Oxirgi 200 ta xabar saqlanadi. Xona yakunlanganda ular o‘chiriladi.": {
+    "en": "This room is open until {time}. The last 200 messages are kept until the room closes.",
+    "ru": "Комната открыта до {time}. Последние 200 сообщений хранятся до закрытия комнаты."
+  },
+  "Suhbatga taklif": {
+    "en": "Invite to the conversation",
+    "ru": "Приглашение в разговор"
+  },
+  "Havola yoki QR kodni suhbatdoshingizga bering.": {
+    "en": "Share the link or QR code with your conversation partner.",
+    "ru": "Передайте собеседнику ссылку или QR-код."
+  },
+  "Xonaga qo‘shilish QR kodi": {
+    "en": "QR code to join the room",
+    "ru": "QR-код для входа в комнату"
+  },
+  "Taklif havolasi": {
+    "en": "Invitation link",
+    "ru": "Ссылка-приглашение"
+  },
+  "Havolani nusxalash": {
+    "en": "Copy invitation link",
+    "ru": "Скопировать ссылку"
+  },
+  "Nusxalandi": {
+    "en": "Copied",
+    "ru": "Скопировано"
+  },
+  "Yangi havola yaratilganda oldingisi bekor bo‘ladi.": {
+    "en": "Creating a new link invalidates the previous one.",
+    "ru": "При создании новой ссылки прежняя перестанет действовать."
+  },
+  "Yangi havola yaratish": {
+    "en": "Create a new link",
+    "ru": "Создать новую ссылку"
+  },
+  "Xabar o‘chirilsinmi?": {
+    "en": "Delete this message?",
+    "ru": "Удалить сообщение?"
+  },
+  "Ishtirokchi chiqarilsinmi?": {
+    "en": "Remove this participant?",
+    "ru": "Удалить участника?"
+  },
+  "Xonani yakunlaysizmi?": {
+    "en": "Close this room?",
+    "ru": "Завершить разговор?"
+  },
+  "Xonadan chiqasizmi?": {
+    "en": "Leave this room?",
+    "ru": "Выйти из комнаты?"
+  },
+  "Xabar hamma uchun o‘chiriladi.": {
+    "en": "This message will be deleted for everyone.",
+    "ru": "Сообщение будет удалено у всех."
+  },
+  "Ishtirokchi uziladi va avvalgi taklif havolasi bekor bo‘ladi.": {
+    "en": "The participant will be disconnected and the previous invitation link will expire.",
+    "ru": "Участник будет отключён, а прежняя ссылка-приглашение перестанет действовать."
+  },
+  "Suhbat hamma uchun tugaydi va xona tarixi o‘chiriladi.": {
+    "en": "The conversation will end for everyone and its history will be deleted.",
+    "ru": "Разговор завершится для всех, а его история будет удалена."
+  },
+  "Xabarlaringiz xona tugaguncha saqlanadi.": {
+    "en": "Your messages will remain until the room closes.",
+    "ru": "Ваши сообщения сохранятся до закрытия комнаты."
+  },
+  "Xabarni o‘chirish": {
+    "en": "Delete message",
+    "ru": "Удалить сообщение"
+  },
+  "Chiqarish": {
+    "en": "Remove participant",
+    "ru": "Удалить участника"
+  },
+  "Chiqish": {
+    "en": "Leave",
+    "ru": "Выйти"
+  },
+  "Shaxsiy sozlamalar": {
+    "en": "Personal settings",
+    "ru": "Личные настройки"
+  },
+  "12 tagacha ibora kiriting. Har biri 120 belgigacha bo‘lsin.": {
+    "en": "Enter up to 12 phrases with up to 120 characters each.",
+    "ru": "Введите до 12 фраз, не более 120 символов в каждой."
+  },
+  "O‘qish va tinglash": {
+    "en": "Reading and listening",
+    "ru": "Чтение и прослушивание"
+  },
+  "Katta yozuv": {
+    "en": "Large text",
+    "ru": "Крупный текст"
+  },
+  "So‘nggi xabarni subtitrda ko‘rsatish": {
+    "en": "Show the latest message as a caption",
+    "ru": "Показывать последнее сообщение в субтитрах"
+  },
+  "Ovoz va matnni nutq xizmatida qayta ishlashga roziman": {
+    "en": "I agree to the speech service processing my audio and text",
+    "ru": "Я соглашаюсь на обработку голоса и текста речевым сервисом"
+  },
+  "Nutq xizmati shu platformada ishlaydi. Ovoz vaqtincha qayta ishlanadi. Yuborilgan subtitrlar xona tarixiga qo‘shiladi.": {
+    "en": "The speech service runs on this platform. Audio is processed temporarily. Sent captions become part of the room history.",
+    "ru": "Речевой сервис работает на этой платформе. Звук обрабатывается временно. Отправленные субтитры добавляются в историю комнаты."
+  },
+  "Boshqalarning yangi xabarlarini ovozli o‘qish": {
+    "en": "Read new messages from others aloud",
+    "ru": "Читать вслух новые сообщения других участников"
+  },
+  "O‘qish tezligi": {
+    "en": "Playback speed",
+    "ru": "Скорость чтения"
+  },
+  "Shaxsiy iboralar": {
+    "en": "My phrases",
+    "ru": "Мои фразы"
+  },
+  "Har bir iborani yangi qatorga yozing": {
+    "en": "Write each phrase on a new line",
+    "ru": "Введите каждую фразу с новой строки"
+  },
+  "Saqlash": {
+    "en": "Save",
+    "ru": "Сохранить"
+  },
+  "Profilingiz, xabarlaringiz va siz yaratgan barcha xonalar o‘chiriladi.": {
+    "en": "Your profile, messages and all rooms you created will be deleted.",
+    "ru": "Ваш профиль, сообщения и все созданные вами комнаты будут удалены."
+  },
+  "Ha, profilimni o‘chirish": {
+    "en": "Yes, delete my profile",
+    "ru": "Да, удалить мой профиль"
+  },
+  "Mehmon profilini o‘chirish": {
+    "en": "Delete guest profile",
+    "ru": "Удалить профиль гостя"
+  },
+  "Audio va video": {
+    "en": "Audio and video",
+    "ru": "Аудио и видео"
+  },
+  "Mikrofon": {
+    "en": "Microphone",
+    "ru": "Микрофон"
+  },
+  "Kamera": {
+    "en": "Camera",
+    "ru": "Камера"
+  },
+  "Qo‘ng‘iroqdan chiqish": {
+    "en": "Leave call",
+    "ru": "Выйти из звонка"
+  },
+  "Kirishda kamera va mikrofon o‘chiq. Ularni o‘zingiz yoqasiz.": {
+    "en": "Your camera and microphone are off when you join. Turn them on when you are ready.",
+    "ru": "При входе камера и микрофон выключены. Вы сами включаете их, когда будете готовы."
+  },
+  "Bu serverda audio va video aloqa sozlanmagan.": {
+    "en": "Audio and video calls are unavailable on this server.",
+    "ru": "Аудио- и видеосвязь на этом сервере недоступна."
+  },
+  "Qo‘ng‘iroqqa kirish": {
+    "en": "Join call",
+    "ru": "Присоединиться к звонку"
+  },
+  "Nutqdan subtitr": {
+    "en": "Speech captions",
+    "ru": "Субтитры речи"
+  },
+  "Pauza qilganingizda jumla suhbatga yuboriladi. Noaniq natijani avval o‘zingiz tekshirasiz.": {
+    "en": "When you pause, your phrase is sent to the conversation. You review uncertain captions first.",
+    "ru": "Во время паузы фраза отправляется в разговор. Сначала вы проверяете результаты с низкой уверенностью."
+  },
+  "O‘zbekcha nutqni tanish xizmati hozir ulanmagan.": {
+    "en": "Uzbek speech recognition is currently unavailable.",
+    "ru": "Распознавание узбекской речи сейчас недоступно."
+  },
+  "Subtitrni tekshiring": {
+    "en": "Review the caption",
+    "ru": "Проверьте субтитр"
+  },
+  "Subtitrni yuborish": {
+    "en": "Send caption",
+    "ru": "Отправить субтитр"
+  },
+  "Subtitrni to‘xtatish": {
+    "en": "Stop captions",
+    "ru": "Остановить субтитры"
+  },
+  "Subtitrni boshlash": {
+    "en": "Start captions",
+    "ru": "Включить субтитры"
+  },
+  "Mikrofon tinglamoqda.": {
+    "en": "Microphone is listening.",
+    "ru": "Микрофон слушает."
+  },
+  "Mikrofon tayyorlanmoqda.": {
+    "en": "Preparing the microphone.",
+    "ru": "Подготовка микрофона."
+  },
+  "Ovoz oqimi tezlashdi. Keyingi jumlani sekinroq takrorlang.": {
+    "en": "Audio arrived too quickly. Please repeat the next phrase more slowly.",
+    "ru": "Звук поступает слишком быстро. Повторите следующую фразу медленнее."
+  },
+  "Nutq aniqlanmadi. Qayta gapiring yoki yozing.": {
+    "en": "No speech was detected. Speak again or type a message.",
+    "ru": "Речь не распознана. Повторите фразу или напишите сообщение."
+  },
+  "Ishonch past. Yuborishdan oldin subtitrni tekshiring.": {
+    "en": "Recognition is uncertain. Review the caption before sending.",
+    "ru": "Распознавание неточное. Проверьте субтитр перед отправкой."
+  },
+  "Subtitr yuborildi.": {
+    "en": "Caption sent.",
+    "ru": "Субтитр отправлен."
+  },
+  "Ko‘rib chiqilgan imo-ishora videosi": {
+    "en": "Reviewed sign-language video",
+    "ru": "Проверенное видео на жестовом языке"
+  },
+  "Bu gap uchun tekshirilgan video hozircha yo‘q.": {
+    "en": "There is no reviewed video for this sentence yet.",
+    "ru": "Проверенного видео для этой фразы пока нет."
+  },
+  "Videoni yuklab bo‘lmadi.": {
+    "en": "The video could not be loaded.",
+    "ru": "Не удалось загрузить видео."
+  },
+  "Imo-ishora tarjimasi": {
+    "en": "Sign-language translation",
+    "ru": "Перевод на жестовый язык"
+  },
+  "Kamera orqali erkin gapni o‘zbekchaga avtomatik tarjima qilish tadqiqot bosqichida. Suhbatdoshingiz sizni videoaloqada ko‘ra oladi.": {
+    "en": "Automatic translation of free signing into Uzbek is under research. Others can see you signing on video.",
+    "ru": "Автоматический перевод свободной жестовой речи на узбекский находится на стадии исследования. Собеседник может видеть ваши жесты по видеосвязи."
+  },
+  "Ishora videosini yopish": {
+    "en": "Close sign video",
+    "ru": "Закрыть видео с жестами"
+  },
+  "So‘nggi xabarni imo-ishorada ko‘rish": {
+    "en": "View the latest message in sign language",
+    "ru": "Посмотреть последнее сообщение на жестовом языке"
+  },
+  "Video qidirilmoqda…": {
+    "en": "Looking for a video…",
+    "ru": "Поиск видео…"
+  },
+  "Xabarning imo-ishoradagi tarjimasi": {
+    "en": "Sign-language version of the message",
+    "ru": "Сообщение на жестовом языке"
+  },
+  "Video hozir mavjud emas.": {
+    "en": "This video is currently unavailable.",
+    "ru": "Сейчас видео недоступно."
+  },
+  "O‘zbekcha gaplar uchun mutaxassis tasdiqlagan ishora videolari hozircha mavjud emas.": {
+    "en": "Expert-reviewed sign videos for Uzbek sentences are not yet available.",
+    "ru": "Проверенные специалистом видео для узбекских фраз пока недоступны."
+  },
+  "Taklif eskirgan yoki bekor qilingan. Yangi havola so‘rang.": {
+    "en": "This invitation has expired or was revoked. Ask for a new link.",
+    "ru": "Приглашение истекло или отозвано. Попросите новую ссылку."
+  },
+  "Xona yopilgan yoki unga kirish huquqingiz tugagan.": {
+    "en": "The room has closed or your access has expired.",
+    "ru": "Комната закрыта или срок вашего доступа истёк."
+  },
+  "Xonada besh kishi bor. Joy bo‘shaganda yana urinib ko‘ring.": {
+    "en": "There are five people in the room. Try again when a place opens up.",
+    "ru": "В комнате уже пять человек. Попробуйте снова, когда освободится место."
+  },
+  "Avval foydalanilmayotgan xonalaringizdan birini yakunlang.": {
+    "en": "Close one of your unused rooms first.",
+    "ru": "Сначала закройте одну из неиспользуемых комнат."
+  },
+  "Kiritilgan ma’lumotni tekshiring.": {
+    "en": "Check the information you entered.",
+    "ru": "Проверьте введённые данные."
+  },
+  "Mehmon sessiyasi tugadi. Qayta kiring.": {
+    "en": "Your guest session has expired. Please rejoin.",
+    "ru": "Сеанс гостя завершён. Войдите снова."
+  },
+  "So‘rovlar ko‘payib ketdi. Biroz kutib, yana urinib ko‘ring.": {
+    "en": "Too many requests. Wait a moment and try again.",
+    "ru": "Слишком много запросов. Подождите немного и попробуйте снова."
+  },
+  "Ovoz xizmati hozir ishlamayapti. Matn orqali davom etishingiz mumkin.": {
+    "en": "The speech service is unavailable. You can continue by typing.",
+    "ru": "Речевой сервис недоступен. Вы можете продолжить текстом."
+  },
+  "Sozlamalarda ovozga ishlov berishga rozilik bering.": {
+    "en": "Enable speech processing consent in settings.",
+    "ru": "Дайте согласие на обработку речи в настройках."
+  },
+  "Qo‘ng‘iroq boshqa oynada ochiq.": {
+    "en": "The call is open in another tab.",
+    "ru": "Звонок открыт в другой вкладке."
+  },
+  "Ovoz formatini o‘qib bo‘lmadi.": {
+    "en": "The audio format could not be read.",
+    "ru": "Не удалось прочитать формат аудио."
+  },
+  "Bu amalni xona egasi bajara oladi.": {
+    "en": "Only the host can do this.",
+    "ru": "Это действие доступно только организатору."
+  },
+  "Sayt manzili server sozlamasiga mos kelmadi.": {
+    "en": "The site address does not match the server configuration.",
+    "ru": "Адрес сайта не соответствует настройкам сервера."
+  },
+  "Mikrofon yoki kamera ruxsatini brauzer sozlamalarida tekshiring.": {
+    "en": "Check microphone or camera permissions in your browser settings.",
+    "ru": "Проверьте разрешения камеры и микрофона в настройках браузера."
+  },
+  "Ulanish amalga oshmadi. Qayta urinib ko‘ring.": {
+    "en": "Could not connect. Please try again.",
+    "ru": "Не удалось подключиться. Попробуйте снова."
+  },
+  "Media ulanmadi. Qo‘ng‘iroqdan chiqib qayta kiring.": {
+    "en": "Media could not connect. Leave the call and rejoin.",
+    "ru": "Не удалось подключить медиа. Выйдите из звонка и войдите снова."
+  },
+  "Media ulanmadi. Qayta kiring.": {
+    "en": "Media could not connect. Please rejoin.",
+    "ru": "Не удалось подключить медиа. Войдите в звонок снова."
+  },
+  "Media ulanishida xatolik. Qayta kiring.": {
+    "en": "The media connection failed. Please rejoin.",
+    "ru": "Ошибка медиасоединения. Войдите в звонок снова."
+  },
+  "Imkon AI · Imo-ishora sinovi": {
+    "en": "Imkon AI · Sign-language review",
+    "ru": "Imkon AI · Проверка жестовой речи"
+  },
+  "Tadqiqot": {
+    "en": "Research",
+    "ru": "Исследование"
+  },
+  "Imo-ishora modelini sinash": {
+    "en": "Sign-language model review",
+    "ru": "Проверка модели жестового языка"
+  },
+  "Bu 12 ta yozuvda Ozarbayjon imo-ishora tili ishlatilgan. Uchta gap va modelning taxminlarini solishtiring. Sahifa videolarni shu qurilmadagi fayllardan ochadi.": {
+    "en": "Compare reference and predicted sentences across 12 recordings of three sentences in Azerbaijani Sign Language. The videos are read from this device.",
+    "ru": "Сравните эталонные фразы с предсказаниями модели на 12 записях трёх предложений азербайджанского жестового языка. Видео открываются с этого устройства."
+  },
+  "Videodan gapni tanish": {
+    "en": "Recognise a sentence from video",
+    "ru": "Распознавание фразы по видео"
+  },
+  "Sinov yozuvi": {
+    "en": "Test recording",
+    "ru": "Тестовая запись"
+  },
+  "Tanlangan sinov yozuvi": {
+    "en": "Selected recording",
+    "ru": "Выбранная тестовая запись"
+  },
+  "Mualliflar bergan gap": {
+    "en": "Reference sentence",
+    "ru": "Эталонная фраза"
+  },
+  "Model tanlagan gap": {
+    "en": "Model prediction",
+    "ru": "Выбор модели"
+  },
+  "Neyron model chiqargan glosslar": {
+    "en": "Predicted glosses",
+    "ru": "Глоссы, выданные моделью"
+  },
+  "Gapdan asl ishora videosiga": {
+    "en": "Find the original signing video",
+    "ru": "Поиск исходного видео по фразе"
+  },
+  "Ozarbayjoncha to‘liq gap": {
+    "en": "Full sentence in Azerbaijani",
+    "ru": "Полная фраза на азербайджанском"
+  },
+  "Videoni topish": {
+    "en": "Find video",
+    "ru": "Найти видео"
+  },
+  "Gapga mos asl video": {
+    "en": "Original video for this sentence",
+    "ru": "Исходное видео для этой фразы"
+  },
+  "Korpus va CC BY 4.0 shartlari": {
+    "en": "Corpus and CC BY 4.0 licence",
+    "ru": "Корпус и условия CC BY 4.0"
+  },
+  "Manba": {
+    "en": "Source",
+    "ru": "Источник"
+  },
+  "Model shu yozuv uchun mos gapni tanladi.": {
+    "en": "The model selected the matching sentence for this recording.",
+    "ru": "Модель выбрала подходящую фразу для этой записи."
+  },
+  "Model bu yozuv uchun boshqa gapni tanladi.": {
+    "en": "The model selected a different sentence for this recording.",
+    "ru": "Модель выбрала другую фразу для этой записи."
+  },
+  "Gloss chiqmadi.": {
+    "en": "No glosses were produced.",
+    "ru": "Глоссы не получены."
+  },
+  "Bu gap uchun korpusda mos video yo‘q.": {
+    "en": "There is no matching video for this sentence in the corpus.",
+    "ru": "В корпусе нет видео для этой фразы."
+  },
+  "Mualliflarning shu gapga mos yozuvi topildi.": {
+    "en": "The authors’ recording for this sentence was found.",
+    "ru": "Найдена авторская запись для этой фразы."
+  },
+  "To‘siqlarsiz muloqot": {
+    "en": "Communication Without Barriers",
+    "ru": "Общение без барьеров"
+  },
+  "Bosh sahifaga qaytish": {
+    "en": "Return to the home page",
+    "ru": "Вернуться на главную"
+  },
+  "Bir dona chipta, iltimos.": {
+    "en": "One ticket, please.",
+    "ru": "Один билет, пожалуйста."
+  },
+  "Bu amal avval boshqa mazmun bilan bajarilgan. Tarixni tekshiring.": {
+    "en": "This action already used different text. Check the conversation.",
+    "ru": "Это действие уже выполнено с другим текстом. Проверьте историю."
+  },
+  "Bu navbat ishlatildi. Yangi navbatni boshlang.": {
+    "en": "This turn has been used. Start a new turn.",
+    "ru": "Эта реплика уже обработана. Начните новую."
+  },
+  "Bu qurilmadagi suhbat matni va ovoz ruxsatlari tozalanadi.": {
+    "en": "The conversation text and voice permissions on this device will be cleared.",
+    "ru": "Текст разговора и разрешения на обработку речи будут очищены на этом устройстве."
+  },
+  "Bu yozuv boshqa oynada o‘zgargan. Joriy matnni tekshiring.": {
+    "en": "This item changed in another tab. Review the current version.",
+    "ru": "Запись изменилась в другой вкладке. Проверьте текущую версию."
+  },
+  "Davom etish uchun sahifani yangilang. Yozma suhbat ochiq.": {
+    "en": "Refresh the page to continue. Text chat is available.",
+    "ru": "Обновите страницу, чтобы продолжить. Текстовый чат доступен."
+  },
+  "Ekrandagi tasdiqlangan matn ovoz chiqarish uchun Imkon AI serveriga yuboriladi. Atrofdagilar ham eshitishi mumkin.": {
+    "en": "The approved text on screen will be sent to the Imkon AI server to be read aloud. People nearby may hear it.",
+    "ru": "Подтверждённый текст будет отправлен на сервер Imkon AI для озвучивания. Его могут услышать окружающие."
+  },
+  "Gapni matnga olish": {
+    "en": "Turn speech into text",
+    "ru": "Записать речь текстом"
+  },
+  "Gapni tugatish": {
+    "en": "Finish speaking",
+    "ru": "Закончить реплику"
+  },
+  "Har bir jumlani avval tekshirasiz. Tasdiqlangan matn xonaga yuboriladi.": {
+    "en": "Review each sentence before sharing it with the room.",
+    "ru": "Проверьте каждую фразу перед отправкой в комнату."
+  },
+  "Hozirgi navbat": {
+    "en": "Current turn",
+    "ru": "Сейчас отвечает"
+  },
+  "Ikki kishi, bitta telefon.": {
+    "en": "Two people, one phone.",
+    "ru": "Два человека, один телефон."
+  },
+  "Iltimos, yozib ko‘rsating.": {
+    "en": "Please write it down for me.",
+    "ru": "Пожалуйста, напишите и покажите."
+  },
+  "Internet uzilgan. Yozish va ko‘rsatish ishlaydi.": {
+    "en": "You’re offline. You can still write and show text.",
+    "ru": "Нет интернета. Можно писать и показывать текст."
+  },
+  "Javob berish": {
+    "en": "Reply",
+    "ru": "Ответить"
+  },
+  "Javob berish usullari": {
+    "en": "Ways to reply",
+    "ru": "Способы ответа"
+  },
+  "Joriy matn": {
+    "en": "Current text",
+    "ru": "Текущий текст"
+  },
+  "Joriy sozlamalarni olish": {
+    "en": "Load current settings",
+    "ru": "Загрузить текущие настройки"
+  },
+  "Joriy tahrir asosida davom etish": {
+    "en": "Continue from this version",
+    "ru": "Продолжить с этой версии"
+  },
+  "Juda ko‘p ochiq qoralama bor. Avvalgisini yoping.": {
+    "en": "There are too many open drafts. Close an earlier one.",
+    "ru": "Слишком много открытых черновиков. Закройте предыдущий."
+  },
+  "Kamerangiz o‘chiq": {
+    "en": "Your camera is off",
+    "ru": "Ваша камера выключена"
+  },
+  "Katta qilib ko‘rsatish": {
+    "en": "Show in large text",
+    "ru": "Показать крупно"
+  },
+  "Matn tayyorlanmoqda…": {
+    "en": "Preparing text…",
+    "ru": "Готовим текст…"
+  },
+  "Matnni ovoz chiqarish uchun yuborishga roziman": {
+    "en": "I agree to send text to be read aloud",
+    "ru": "Разрешаю отправлять текст для озвучивания"
+  },
+  "Media ruxsati yangilanmoqda. Kamera va mikrofonni qayta yoqishingiz mumkin.": {
+    "en": "Renewing call access. You can turn your camera and microphone back on.",
+    "ru": "Обновляется доступ к звонку. Камеру и микрофон можно включить снова."
+  },
+  "Mikrofon boshqa suhbatda ishlayapti. Yozing yoki avval mikrofonni bo‘shating.": {
+    "en": "Another conversation is using the microphone. Write a reply or release the microphone first.",
+    "ru": "Микрофон занят другим разговором. Напишите ответ или сначала освободите микрофон."
+  },
+  "Muallif tasdiqladi, ko‘rsatish": {
+    "en": "The speaker confirmed. Show it",
+    "ru": "Автор подтвердил. Показать"
+  },
+  "Narxi qancha?": {
+    "en": "How much is it?",
+    "ru": "Сколько это стоит?"
+  },
+  "Navbatni almashtirish": {
+    "en": "Switch speaker",
+    "ru": "Сменить собеседника"
+  },
+  "Navbatni berish": {
+    "en": "Pass the turn",
+    "ru": "Передать очередь"
+  },
+  "Nima demoqchisiz?": {
+    "en": "What would you like to say?",
+    "ru": "Что вы хотите сказать?"
+  },
+  "Oldingi gapni ko‘rish": {
+    "en": "View the previous turn",
+    "ru": "Посмотреть предыдущую реплику"
+  },
+  "Ovoz chiqarib o‘qish": {
+    "en": "Read aloud",
+    "ru": "Прочитать вслух"
+  },
+  "Ovoz o‘qilmoqda.": {
+    "en": "Reading aloud.",
+    "ru": "Идёт озвучивание."
+  },
+  "Ovoz uchun ruxsat muddati tugadi. Qayta tanlang yoki yozing.": {
+    "en": "Voice permission expired. Choose it again or write a reply.",
+    "ru": "Разрешение истекло. Выберите озвучивание снова или напишите ответ."
+  },
+  "Ovoz uchun ruxsat o‘zgardi. Yangi navbatni boshlang.": {
+    "en": "Voice permission changed. Start a new turn.",
+    "ru": "Разрешение на обработку речи изменилось. Начните новую реплику."
+  },
+  "Ovoz xizmati band. Birozdan keyin qayta urining yoki yozing.": {
+    "en": "The speech service is busy. Try again shortly or type.",
+    "ru": "Сервис речи занят. Попробуйте чуть позже или напишите ответ."
+  },
+  "Ovoz xizmati ulanmoqda…": {
+    "en": "Connecting to the speech service…",
+    "ru": "Подключаем сервис речи…"
+  },
+  "Ovozga ruxsat": {
+    "en": "Voice permission",
+    "ru": "Разрешение на обработку речи"
+  },
+  "Ovozimni matnga olishga roziman": {
+    "en": "I agree to have my speech transcribed",
+    "ru": "Разрешаю преобразовывать мою речь в текст"
+  },
+  "Ovozli o‘qish": {
+    "en": "Read-aloud audio",
+    "ru": "Озвучивание текста"
+  },
+  "Qabul qilish usullari": {
+    "en": "Ways to receive messages",
+    "ru": "Способы получения сообщений"
+  },
+  "Qoralama bekor qilinsinmi?": {
+    "en": "Discard this draft?",
+    "ru": "Удалить черновик?"
+  },
+  "Qoralama muddati uzaytirildi.": {
+    "en": "Draft time extended.",
+    "ru": "Время работы с черновиком продлено."
+  },
+  "Qoralama muddati yoki ruxsati tugagan. Qayta ayting yoki yozing.": {
+    "en": "The draft or its permission expired. Say it again or type it.",
+    "ru": "Срок черновика или разрешения истёк. Повторите или напишите."
+  },
+  "Roziman, mikrofonni yoqish": {
+    "en": "I agree. Turn on the microphone",
+    "ru": "Разрешаю включить микрофон"
+  },
+  "Roziman, shu gapni o‘qish": {
+    "en": "I agree. Read this sentence",
+    "ru": "Разрешаю озвучить эту фразу"
+  },
+  "Shaxsiy telefon. Fonda suhbatni pauzada saqlash.": {
+    "en": "Personal phone. Pause this conversation when I switch away.",
+    "ru": "Личный телефон. При сворачивании ставить разговор на паузу."
+  },
+  "Soat nechada?": {
+    "en": "At what time?",
+    "ru": "В котором часу?"
+  },
+  "Son, vaqt va inkorni tekshiring. Yordam berayotgan bo‘lsangiz, gapni muallifga ko‘rsating va uning tasdig‘ini kuting.": {
+    "en": "Check numbers, times and negative words. If you're helping, show the sentence to the speaker and wait for confirmation.",
+    "ru": "Проверьте числа, время и отрицания. Если вы помогаете, покажите фразу автору и дождитесь подтверждения."
+  },
+  "So‘zlovchi matnni tekshirsin": {
+    "en": "Speaker review",
+    "ru": "Автор проверяет текст"
+  },
+  "So‘zlovchining ovozi matn olish uchun Imkon AI serveriga yuboriladi. Bu navbat uchun so‘zlovchi rozi bo‘lsa davom eting.": {
+    "en": "The speaker’s voice will be sent to the Imkon AI server for transcription. Continue with the speaker’s permission for this turn.",
+    "ru": "Голос будет отправлен на сервер Imkon AI для распознавания. Продолжайте с согласия говорящего на эту реплику."
+  },
+  "Subtitr faqat sizga ko‘rinadi. Matnni tekshiring.": {
+    "en": "Only you can see this caption. Review the text.",
+    "ru": "Субтитр виден только вам. Проверьте текст."
+  },
+  "Suhbat pauzada": {
+    "en": "Conversation paused",
+    "ru": "Разговор на паузе"
+  },
+  "Suhbatdosh": {
+    "en": "Conversation partner",
+    "ru": "Собеседник"
+  },
+  "Suhbatdoshning asl ovozi": {
+    "en": "Original call audio",
+    "ru": "Голос собеседника"
+  },
+  "Suhbatni davom ettirish": {
+    "en": "Resume conversation",
+    "ru": "Продолжить разговор"
+  },
+  "Suhbatni yakunlash": {
+    "en": "End conversation",
+    "ru": "Завершить разговор"
+  },
+  "Suhbatni yakunlaysizmi?": {
+    "en": "End this conversation?",
+    "ru": "Завершить этот разговор?"
+  },
+  "Tarix yangilanmoqda": {
+    "en": "Updating conversation history",
+    "ru": "Обновляем историю"
+  },
+  "Tasdiqlab ko‘rsatish": {
+    "en": "Confirm and show",
+    "ru": "Подтвердить и показать"
+  },
+  "Tasdiqlangan gap": {
+    "en": "Approved sentence",
+    "ru": "Подтверждённая фраза"
+  },
+  "Tekshirilgan ishora videosi": {
+    "en": "Reviewed sign video",
+    "ru": "Проверенное видео на жестовом языке"
+  },
+  "Telefon egasi": {
+    "en": "Phone owner",
+    "ru": "Владелец телефона"
+  },
+  "Tozalash va chiqish": {
+    "en": "Clear and exit",
+    "ru": "Очистить и выйти"
+  },
+  "To‘xtatish": {
+    "en": "Stop",
+    "ru": "Остановить"
+  },
+  "Tuzatish": {
+    "en": "Correct",
+    "ru": "Исправить"
+  },
+  "Umumiy qurilmada boshqa oynaga o‘tganda suhbat tozalanadi.": {
+    "en": "On a shared device, switching away clears the conversation.",
+    "ru": "На общем устройстве при переходе в другое окно разговор очищается."
+  },
+  "Vaqtni uzaytirish": {
+    "en": "Extend review time",
+    "ru": "Продлить время проверки"
+  },
+  "Xabar endi mavjud emas. Tarixni yangilang.": {
+    "en": "This message is no longer available. Refresh the conversation.",
+    "ru": "Сообщение больше недоступно. Обновите историю."
+  },
+  "Xonadagi amallar chegarasiga yetildi.": {
+    "en": "The room’s action limit has been reached.",
+    "ru": "Достигнут лимит действий в комнате."
+  },
+  "Xonaga qayta kirilgani sabab avvalgi amal bekor qilindi.": {
+    "en": "You rejoined the room. The earlier action was cancelled.",
+    "ru": "Вы снова вошли в комнату. Предыдущее действие отменено."
+  },
+  "Yangi suhbat": {
+    "en": "New conversation",
+    "ru": "Новый разговор"
+  },
+  "Yonma-yon suhbat": {
+    "en": "Face-to-face conversation",
+    "ru": "Разговор рядом"
+  },
+  "Yozilayotgan gap o‘chadi va navbat boshqa odamga o‘tadi.": {
+    "en": "This draft will be cleared and the other person will have the turn.",
+    "ru": "Черновик будет очищен, и очередь перейдёт к собеседнику."
+  },
+  "Yuborilganini tekshirish": {
+    "en": "Check delivery",
+    "ru": "Проверить отправку"
+  },
+  "Asosiy suhbatdosh": {
+    "en": "Featured participant",
+    "ru": "Основной собеседник"
+  },
+  "Barcha ishtirokchilar": {
+    "en": "All participants",
+    "ru": "Все участники"
+  },
+  "Xabar yozish": {
+    "en": "Write a message",
+    "ru": "Написать сообщение"
+  },
+  "Avvalgi amal uchun javob kelmadi. Yangi qoralamangiz saqlanadi.": {
+    "en": "The previous action has no response yet. Your next draft stays here.",
+    "ru": "Ответ на предыдущее действие не получен. Новый черновик сохранится здесь."
+  },
+  "Qo‘ng‘iroqda": {
+    "en": "In the call",
+    "ru": "В звонке"
+  }
+}

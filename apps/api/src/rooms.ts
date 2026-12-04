@@ -1,15 +1,8 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import {
-  ROOM_HOURS,
-  ROOM_LIMIT,
-  HISTORY_LIMIT,
-  createRoom,
-  joinRoom,
-  messageInput,
-  editInput,
-} from '@muloqot/contracts';
+import { ROOM_HOURS, ROOM_LIMIT, createRoom, joinRoom } from '@muloqot/contracts';
 import { Store, Fault, digest } from './store.ts';
+import { messageRoutes } from './messages.ts';
 import type { RoomEvents } from './realtime.ts';
 
 export function routes(app: FastifyInstance, store: Store, events: RoomEvents, cookie: string) {
@@ -89,7 +82,10 @@ export function routes(app: FastifyInstance, store: Store, events: RoomEvents, c
     events.changed(id);
     return { room: store.room(id, guest.id) };
   });
-  app.get<{ Params: { id: string } }>('/rooms/:id', (req) => store.snapshot(member(req).room));
+  app.get<{ Params: { id: string } }>('/rooms/:id', (req) => {
+    const { room, guest } = member(req);
+    return store.snapshot(room, guest.id);
+  });
   app.post<{ Params: { id: string } }>('/rooms/:id/invite', (req) => {
     const { room, guest } = owner(req);
     const invite = secret();
@@ -114,6 +110,7 @@ export function routes(app: FastifyInstance, store: Store, events: RoomEvents, c
       )
         throw new Fault(404, 'member_missing');
       store.run('UPDATE rooms SET invite_hash=? WHERE id=?', digest(invite), room.id);
+      store.run('DELETE FROM private_drafts WHERE room_id=? AND author_id=?', room.id, target);
       store.audit(guest.id, 'remove', room.id);
     });
     events.changed(room.id);
@@ -135,71 +132,5 @@ export function routes(app: FastifyInstance, store: Store, events: RoomEvents, c
     events.changed(room.id);
     return reply.code(204).send();
   });
-  app.post<{ Params: { id: string } }>('/rooms/:id/messages', (req, reply) => {
-    const { room, guest } = member(req);
-    const m = messageInput.parse(req.body);
-    if (m.kind === 'caption' && !guest.preferences.speechConsent)
-      throw new Fault(403, 'speech_consent_required');
-    const prior = store.one<{ id: string; body: string }>(
-      'SELECT id,body FROM messages WHERE room_id=? AND author_id=? AND client_id=?',
-      room.id,
-      guest.id,
-      m.clientId,
-    );
-    if (prior) return m.kind === 'caption' ? prior : { id: prior.id };
-    const id = randomUUID();
-    store.transaction(() => {
-      store.run(
-        'INSERT INTO messages (id,room_id,author_id,client_id,body,kind,confidence,created_at) VALUES (?,?,?,?,?,?,?,?)',
-        id,
-        room.id,
-        guest.id,
-        m.clientId,
-        m.body,
-        m.kind,
-        m.kind === 'caption' ? (m.confidence ?? null) : null,
-        Date.now(),
-      );
-      store.run(
-        'DELETE FROM messages WHERE room_id=? AND seq <= (SELECT seq FROM messages WHERE room_id=? ORDER BY seq DESC LIMIT 1 OFFSET ?)',
-        room.id,
-        room.id,
-        HISTORY_LIMIT,
-      );
-    });
-    events.changed(room.id);
-    return reply.code(201).send({ id });
-  });
-  type MessagePath = { Params: { id: string; messageId: string } };
-  app.patch<MessagePath>('/rooms/:id/messages/:messageId', (req, reply) => {
-    const { room, guest } = member(req);
-    const { body } = editInput.parse(req.body);
-    if (
-      !store.run(
-        'UPDATE messages SET body=?,edited_at=? WHERE room_id=? AND id=? AND author_id=?',
-        body,
-        Date.now(),
-        room.id,
-        req.params.messageId,
-        guest.id,
-      ).changes
-    )
-      throw new Fault(404, 'message_missing');
-    events.changed(room.id);
-    return reply.code(204).send();
-  });
-  app.delete<MessagePath>('/rooms/:id/messages/:messageId', (req, reply) => {
-    const { room, guest } = member(req);
-    if (
-      !store.run(
-        'DELETE FROM messages WHERE room_id=? AND id=? AND author_id=?',
-        room.id,
-        req.params.messageId,
-        guest.id,
-      ).changes
-    )
-      throw new Fault(404, 'message_missing');
-    events.changed(room.id);
-    return reply.code(204).send();
-  });
+  messageRoutes(app, store, events, cookie);
 }

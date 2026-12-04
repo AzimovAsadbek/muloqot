@@ -98,7 +98,11 @@ export class RoomEvents {
       const peers = this.roomPeers(c);
       if (input.type === 'call-join') {
         if (c.inCall) return;
-        if (peers.some((p) => p.guestId === guestId)) {
+        if (
+          [...this.clients.values()].some(
+            (p) => p.inCall && p.guestId === guestId && p.expiresAt > Date.now(),
+          )
+        ) {
           this.send(c, { type: 'error', code: 'call_open_elsewhere' });
           return;
         }

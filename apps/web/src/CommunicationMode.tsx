@@ -1,3 +1,4 @@
+import { useLocale } from './locale';
 import type { CommunicationMode } from '@muloqot/contracts';
 
 export const modeOptions = {
@@ -15,13 +16,14 @@ export function ModeSelect({
   value: CommunicationMode;
   change: (mode: CommunicationMode) => void;
 }) {
+  const { t } = useLocale();
   return (
     <label>
-      Suhbatda qulay usulingiz
+      {t('Suhbatda qulay usulingiz')}
       <select value={value} onChange={(e) => change(e.target.value as CommunicationMode)}>
         {Object.entries(modeOptions).map(([id, option]) => (
           <option key={id} value={id}>
-            {option.label}
+            {t(option.label)}
           </option>
         ))}
       </select>

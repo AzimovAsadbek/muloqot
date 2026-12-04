@@ -7,6 +7,9 @@ class Utterance extends AudioWorkletProcessor {
     this.size = 0;
     this.silence = 0;
     this.speaking = false;
+    this.port.onmessage = (event) => {
+      if (event.data === 'finish') this.flush();
+    };
   }
   process(inputs) {
     const frame = inputs[0]?.[0];
@@ -30,17 +33,20 @@ class Utterance extends AudioWorkletProcessor {
       this.silence = loud ? 0 : this.silence + copy.length;
     }
     if (this.silence >= sampleRate * 0.55 || this.size >= sampleRate * 6) {
-      const pcm = new Int16Array(this.size);
-      let pos = 0;
-      for (const part of this.parts)
-        for (const value of part)
-          pcm[pos++] = Math.max(-32768, Math.min(32767, Math.round(value * 32768)));
-      this.port.postMessage(pcm.buffer, [pcm.buffer]);
-      this.parts = [];
-      this.size = 0;
-      this.speaking = false;
+      this.flush();
     }
     return true;
+  }
+  flush() {
+    const pcm = new Int16Array(this.size);
+    let pos = 0;
+    for (const part of this.parts)
+      for (const value of part)
+        pcm[pos++] = Math.max(-32768, Math.min(32767, Math.round(value * 32768)));
+    this.port.postMessage(pcm.buffer, [pcm.buffer]);
+    this.parts = [];
+    this.size = 0;
+    this.speaking = false;
   }
 }
 registerProcessor('utterance', Utterance);

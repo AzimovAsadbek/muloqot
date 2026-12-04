@@ -6,7 +6,14 @@ import serveStatic from '@fastify/static';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defaults, guestInput, SESSION_HOURS, updateGuest, ZodError } from '@muloqot/contracts';
+import {
+  changeCommunication,
+  defaults,
+  guestInput,
+  SESSION_HOURS,
+  updateGuest,
+  ZodError,
+} from '@muloqot/contracts';
 import type { Settings } from './config.ts';
 import { Store, Fault, digest } from './store.ts';
 import { RoomEvents } from './realtime.ts';
@@ -96,11 +103,17 @@ export async function buildApp(config: Settings, logging = false) {
   });
   await app.register(
     async (api) => {
-      api.get('/capabilities', async () => ({
-        ...(await speechStatus(config.speechUrl)),
-        calls,
-        reviewedSigns: await hasReviewedSigns(config.signDirectory),
-      }));
+      api.get('/capabilities', async () => {
+        const voice = await speechStatus(config.speechUrl);
+        return {
+          transcription: config.asrEnabled && voice.transcription,
+          synthesis: config.ttsEnabled && voice.synthesis,
+          calls,
+          messageProtocol: 2,
+          sourceRevision: config.sourceRevision,
+          reviewedSigns: await hasReviewedSigns(config.signDirectory),
+        };
+      });
       api.get('/session', (req) => {
         try {
           return { guest: store.guest(req.cookies[cookie]) };
@@ -153,16 +166,35 @@ export async function buildApp(config: Settings, logging = false) {
             JSON.stringify(data.preferences),
             guest.id,
           );
-          if (guest.preferences.speechConsent !== data.preferences.speechConsent)
-            store.audit(
+          // An old client's explicit withdrawal also closes both new scopes. A legacy grant never opens either.
+          if (data.communication)
+            store.setCommunication(
               guest.id,
-              data.preferences.speechConsent ? 'speech_consent_v1' : 'speech_revoked',
+              data.communication.baseRevision,
+              data.communication.changes,
             );
+          else if (
+            !data.preferences.speechConsent &&
+            (guest.communication.asr || guest.communication.tts)
+          )
+            store.setCommunication(guest.id, guest.communication.revision, {
+              asr: false,
+              tts: false,
+            });
         });
         if (guest.name !== data.name) events.changed();
         const updated = store.guest(req.cookies[cookie]);
         events.profile(updated);
         return { guest: updated };
+      });
+      api.get('/me/communication', (req) => store.guest(req.cookies[cookie]).communication);
+      api.patch('/me/communication', (req) => {
+        const guest = store.guest(req.cookies[cookie]);
+        const { baseRevision, changes } = changeCommunication.parse(req.body);
+        store.transaction(() => store.setCommunication(guest.id, baseRevision, changes));
+        const updated = store.guest(req.cookies[cookie]);
+        events.profile(updated);
+        return updated.communication;
       });
       api.delete('/me', (req, reply) => {
         const guest = store.guest(req.cookies[cookie]);
@@ -172,7 +204,15 @@ export async function buildApp(config: Settings, logging = false) {
       });
       routes(api, store, events, cookie);
       registerSigns(api, store, cookie, config.signDirectory);
-      registerSpeech(api, store, cookie, config.speechUrl);
+      registerSpeech(
+        api,
+        store,
+        cookie,
+        config.speechUrl,
+        config.localSpeech,
+        config.asrEnabled,
+        config.ttsEnabled,
+      );
       api.get<{ Params: { id: string } }>('/rooms/:id/ice', (req) => {
         const guest = store.guest(req.cookies[cookie]);
         const room = store.room(req.params.id, guest.id);
@@ -192,6 +232,7 @@ export async function buildApp(config: Settings, logging = false) {
             },
           ],
           iceTransportPolicy: 'relay',
+          expiresAt: expiry * 1000,
         };
       });
       api.get<{ Params: { id: string } }>(
@@ -218,7 +259,7 @@ export async function buildApp(config: Settings, logging = false) {
     app.setNotFoundHandler((req, reply) => {
       if (
         req.method === 'GET' &&
-        (req.url.startsWith('/room/') || req.url.split('?')[0] === '/join')
+        (req.url.startsWith('/room/') || ['/join', '/yonma-yon'].includes(req.url.split('?')[0]))
       )
         return reply.sendFile('index.html');
       return reply.code(404).send({ error: 'not_found' });

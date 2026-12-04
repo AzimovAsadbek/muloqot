@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { CircleAlert, X } from 'lucide-react';
+import { BrandMark } from './Brand';
+import { useLocale } from './locale';
 export function Dialog({
   title,
   close,
@@ -9,6 +11,7 @@ export function Dialog({
   close: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   const ref = useRef<HTMLDialogElement>(null),
     titleId = useId();
   useEffect(() => {
@@ -31,8 +34,9 @@ export function Dialog({
       }}
     >
       <div className="dialog-heading">
-        <h2 id={titleId}>{title}</h2>
-        <button className="icon" aria-label="Yopish" onClick={close}>
+        <BrandMark size={34} />
+        <h2 id={titleId}>{t(title)}</h2>
+        <button className="icon" aria-label={t('Yopish')} onClick={close}>
           <X />
         </button>
       </div>
@@ -41,9 +45,10 @@ export function Dialog({
   );
 }
 export function ErrorText({ text }: { text: string }) {
+  const { t } = useLocale();
   return text ? (
     <p className="error" role="alert">
-      {text}
+      <CircleAlert aria-hidden="true" /> <span>{t(text)}</span>
     </p>
   ) : null;
 }

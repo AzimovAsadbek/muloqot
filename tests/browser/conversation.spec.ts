@@ -1,6 +1,8 @@
 import { test, expect, chromium, type Browser, type Page } from '@playwright/test';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
 import { createHash } from 'node:crypto';
 import { join as joinPath } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
@@ -140,68 +142,86 @@ test('two browsers establish a real WebRTC track and stop capture on leaving', a
     await ctx.close();
   }
 });
-test('Uzbek playback and microphone captions cross the consent-checked API', async ({ page }) => {
+test('Uzbek playback and microphone captions cross the consent-checked API', async ({
+  page,
+  browser,
+}) => {
   test.skip(
     !process.env.TEST_SPEECH_URL,
     'Set TEST_SPEECH_URL to run against the private speech worker.',
   );
   await create(page);
   await page.getByRole('button', { name: 'Subtitrni boshlash' }).click();
-  await page.getByLabel('Ovoz va matnni nutq xizmatida qayta ishlashga roziman').check();
+  await page.getByLabel('Ovozimni matnga olishga roziman').check();
+  await page.getByLabel('Matnni ovoz chiqarish uchun yuborishga roziman').check();
   await page.getByRole('button', { name: 'Saqlash', exact: true }).click();
-  // Render the real recording worklet on an offline sample clock so this synthetic
-  // integration check also works on headless machines without an audio device.
-  await page.evaluate(async () => {
-    const path = '/api/v1/rooms/' + location.pathname.split('/').pop() + '/speech/synthesize';
-    const r = await fetch(path, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text: 'Salom. Bugun havo yaxshi.', rate: 1 }),
+  const { other, ctx } = await join(page, browser);
+  try {
+    // Render the real recording worklet on an offline sample clock so this synthetic
+    // integration check also works on headless machines without an audio device.
+    await page.evaluate(async () => {
+      const path = '/api/v1/rooms/' + location.pathname.split('/').pop() + '/speech/synthesize';
+      const roomPath = path.split('/speech/')[0];
+      const { memberGeneration } = await (await fetch(roomPath)).json();
+      const { ttsEpoch } = await (await fetch('/api/v1/me/communication')).json();
+      const r = await fetch(path, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-member-generation': memberGeneration,
+          'x-consent-epoch': String(ttsEpoch),
+        },
+        body: JSON.stringify({ text: 'Salom. Bugun havo yaxshi.', rate: 1 }),
+      });
+      if (!r.ok || !r.headers.get('content-type')?.includes('audio/wav'))
+        throw Error('Synthesis failed');
+      const wav = await r.arrayBuffer(),
+        decoder = new OfflineAudioContext(1, 16000, 16000);
+      const audio = await decoder.decodeAudioData(wav);
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: async () => new MediaStream(),
+      });
+      Object.defineProperty(window, 'AudioContext', {
+        value: class extends OfflineAudioContext {
+          constructor() {
+            super(1, audio.length + audio.sampleRate, audio.sampleRate);
+          }
+          createMediaStreamSource() {
+            const source = this.createBufferSource();
+            const padded = this.createBuffer(1, this.length, this.sampleRate);
+            padded.copyToChannel(audio.getChannelData(0), 0);
+            source.buffer = padded;
+            source.start(0);
+            return source;
+          }
+          async resume() {
+            window.addEventListener('test-speak', () => void this.startRendering(), { once: true });
+          }
+          async close() {
+            // The finite offline render closes itself after the trailing silence.
+          }
+        },
+      });
     });
-    if (!r.ok || !r.headers.get('content-type')?.includes('audio/wav'))
-      throw Error('Synthesis failed');
-    const wav = await r.arrayBuffer(),
-      decoder = new OfflineAudioContext(1, 16000, 16000);
-    const audio = await decoder.decodeAudioData(wav);
-    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-      value: async () => new MediaStream(),
-    });
-    Object.defineProperty(window, 'AudioContext', {
-      value: class extends OfflineAudioContext {
-        constructor() {
-          super(1, audio.length + audio.sampleRate, audio.sampleRate);
-        }
-        createMediaStreamSource() {
-          const source = this.createBufferSource();
-          const padded = this.createBuffer(1, this.length, this.sampleRate);
-          padded.copyToChannel(audio.getChannelData(0), 0);
-          source.buffer = padded;
-          source.start(0);
-          return source;
-        }
-        async resume() {
-          window.addEventListener('test-speak', () => void this.startRendering(), { once: true });
-        }
-        async close() {
-          // The finite offline render closes itself after the trailing silence.
-        }
-      },
-    });
-  });
-  const recognition = page.waitForResponse((r) => r.url().endsWith('/speech/transcribe'));
-  await page.getByRole('button', { name: 'Subtitrni boshlash' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Mikrofon tinglamoqda' })).toBeVisible();
-  await page.evaluate(() => window.dispatchEvent(new Event('test-speak')));
-  const result = await recognition;
-  expect(result.ok()).toBe(true);
-  const transcript = await result.json();
-  expect(transcript.text.length).toBeGreaterThan(0);
-  if (transcript.confidence === null || transcript.confidence < 0.78) {
-    await expect(page.getByRole('log')).not.toContainText(transcript.text);
+    const recognition = page.waitForResponse((r) => r.url().endsWith('/drafts/transcribe'));
+    await page.getByRole('button', { name: 'Subtitrni boshlash' }).click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Mikrofon tinglamoqda' }),
+    ).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('test-speak')));
+    const result = await recognition;
+    expect(result.ok()).toBe(true);
+    const transcript = await result.json();
+    expect(transcript.text.length).toBeGreaterThan(0);
+    await expect(page.getByLabel('Subtitrni tekshiring')).toHaveValue(transcript.text);
+    await expect(other.getByRole('log').locator('li')).toHaveCount(0);
     await page.getByLabel('Subtitrni tekshiring').fill('Salom. Bugun havo yaxshi.');
     await page.getByRole('button', { name: 'Subtitrni yuborish' }).click();
-    await expect(page.getByRole('log')).toContainText('Salom. Bugun havo yaxshi.');
-  } else await expect(page.getByRole('log')).toContainText(transcript.text);
+    await expect(other.getByRole('log').locator('li')).toHaveCount(1);
+    await expect(other.getByRole('log')).toContainText('Salom. Bugun havo yaxshi.');
+  } finally {
+    await ctx.close();
+  }
 });
 
 test('a delayed send preserves the next AAC draft and keyboard focus', async ({ page }) => {
@@ -282,7 +302,7 @@ test('withdrawing consent in a second tab releases a live caption microphone', a
   context,
 }) => {
   await context.route('**/api/v1/capabilities', (r) =>
-    r.fulfill({ json: { calls: true, transcription: true, synthesis: true } }),
+    r.fulfill({ json: { calls: true, transcription: true, synthesis: true, messageProtocol: 2 } }),
   );
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
@@ -301,7 +321,7 @@ test('withdrawing consent in a second tab releases a live caption microphone', a
   });
   await create(page);
   await page.getByRole('button', { name: 'Subtitrni boshlash' }).click();
-  const consent = 'Ovoz va matnni nutq xizmatida qayta ishlashga roziman';
+  const consent = 'Ovozimni matnga olishga roziman';
   await page.getByLabel(consent).check();
   await page.getByRole('button', { name: 'Saqlash', exact: true }).click();
   await page.getByRole('button', { name: 'Subtitrni boshlash' }).click();
@@ -328,64 +348,87 @@ test('withdrawing consent in a second tab releases a live caption microphone', a
   );
 });
 
-test('keyboard caption review can correct a committed message after acknowledgement loss', async ({
+test('keyboard caption review recovers an acknowledged version once after response loss', async ({
   page,
+  browser,
 }) => {
-  await page.route('**/capabilities', (r) =>
-    r.fulfill({ json: { transcription: true, synthesis: true, calls: true } }),
-  );
-  await page.route('**/speech/transcribe', (r) =>
-    r.fulfill({ json: { text: 'Sinov', confidence: 0.4 } }),
-  );
-  await create(page);
-  const trigger = page.getByRole('button', { name: 'Subtitrni boshlash' });
-  await trigger.click();
-  await page.getByLabel('Ovoz va matnni nutq xizmatida qayta ishlashga roziman').check();
-  await page.getByRole('button', { name: 'Saqlash', exact: true }).click();
-  await page.evaluate(() => {
-    const Original = window.AudioWorkletNode;
-    window.AudioWorkletNode = class extends Original {
-      constructor(context: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions) {
-        super(context, name, options);
-        window.addEventListener(
-          'test-utterance',
-          () => {
-            this.port.dispatchEvent(new MessageEvent('message', { data: new ArrayBuffer(3200) }));
-          },
-          { once: true },
-        );
-        document.body.dataset.testWorklet = 'ready';
-      }
-    };
-    navigator.mediaDevices.getUserMedia = async () => {
-      return new AudioContext().createMediaStreamDestination().stream;
-    };
+  const worker = createServer((req, res) => {
+    res.setHeader('content-type', 'application/json');
+    res.end(
+      JSON.stringify(
+        req.url === '/health'
+          ? { transcription: true, synthesis: false }
+          : { text: 'Sinov', confidence: 1 },
+      ),
+    );
   });
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await trigger.focus();
-  await expect(trigger).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('body')).toHaveAttribute('data-test-worklet', 'ready');
-  await page.evaluate(() => window.dispatchEvent(new Event('test-utterance')));
-  const review = page.getByLabel('Subtitrni tekshiring');
-  await expect(review).toBeFocused();
-  await expect(page.getByRole('log')).not.toContainText('Sinov');
-  let first = true;
-  await page.route('**/rooms/*/messages', async (route) => {
-    if (!first) return route.continue();
-    first = false;
-    await route.fetch();
-    await route.abort('failed');
+  worker.listen(0, '127.0.0.1');
+  await once(worker, 'listening');
+  const address = worker.address();
+  if (!address || typeof address === 'string') throw Error('worker');
+  const cfg = configuration({
+    DATABASE_PATH: ':memory:',
+    SPEECH_URL: 'http://127.0.0.1:' + address.port,
   });
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('alert')).toBeVisible();
-  await review.fill('Tuzatilgan subtitr');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('log').locator('li')).toHaveCount(1);
-  await expect(page.getByRole('log')).toContainText('Tuzatilgan subtitr');
-  await expect(trigger).toBeFocused();
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  await create(page, cfg.origin);
+  const { other, ctx } = await join(page, browser);
+  try {
+    const trigger = page.getByRole('button', { name: 'Subtitrni boshlash' });
+    await trigger.click();
+    await page.getByLabel('Ovozimni matnga olishga roziman').check();
+    await page.getByRole('button', { name: 'Saqlash', exact: true }).click();
+    await page.evaluate(() => {
+      const Original = window.AudioWorkletNode;
+      window.AudioWorkletNode = class extends Original {
+        constructor(context: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions) {
+          super(context, name, options);
+          window.addEventListener(
+            'test-utterance',
+            () => {
+              this.port.dispatchEvent(new MessageEvent('message', { data: new ArrayBuffer(3200) }));
+            },
+            { once: true },
+          );
+          document.body.dataset.testWorklet = 'ready';
+        }
+      };
+      navigator.mediaDevices.getUserMedia = async () => {
+        return new AudioContext().createMediaStreamDestination().stream;
+      };
+    });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await trigger.focus();
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('body')).toHaveAttribute('data-test-worklet', 'ready');
+    await page.evaluate(() => window.dispatchEvent(new Event('test-utterance')));
+    const review = page.getByLabel('Subtitrni tekshiring');
+    await expect(review).toBeFocused();
+    await expect(page.getByRole('log')).not.toContainText('Sinov');
+    let first = true;
+    await expect(other.getByRole('log').locator('li')).toHaveCount(0);
+    await review.fill('Tuzatilgan subtitr');
+    await page.route('**/drafts/*/approve', async (route) => {
+      if (!first) return route.continue();
+      first = false;
+      await route.fetch();
+      await route.abort('failed');
+    });
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(other.getByRole('log')).toContainText('Tuzatilgan subtitr');
+    await page.getByRole('button', { name: 'Yuborilganini tekshirish' }).click();
+    await expect(other.getByRole('log').locator('li')).toHaveCount(1);
+    await expect(trigger).toBeFocused();
+  } finally {
+    await ctx.close();
+    await app.close();
+    worker.closeAllConnections();
+    await new Promise<void>((resolve) => worker.close(() => resolve()));
+  }
 });
 
 if (process.env.LAB_CAPTION_MANIFEST)
@@ -395,7 +438,7 @@ if (process.env.LAB_CAPTION_MANIFEST)
     const { other, ctx } = await join(page, browser);
     try {
       await page.getByRole('button', { name: 'Subtitrni boshlash' }).click();
-      await page.getByLabel('Ovoz va matnni nutq xizmatida qayta ishlashga roziman').check();
+      await page.getByLabel('Ovozimni matnga olishga roziman').check();
       await page.getByRole('button', { name: 'Saqlash', exact: true }).click();
       await captionTiming(page, other, process.env.LAB_CAPTION_MANIFEST!);
     } finally {
@@ -537,6 +580,19 @@ test('touch layout preserves portrait signing frames and large captions in both 
     await expect(page.locator('main')).toHaveClass(/large/);
     const large = await band.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(large).toBeGreaterThan(normal);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const geometry = await page.evaluate(() => {
+      const bottom = (selector: string) =>
+        Math.round(document.querySelector(selector)!.getBoundingClientRect().bottom);
+      return {
+        video: bottom('.media-panel figure video'),
+        controls: bottom('.media-panel .actions'),
+        caption: bottom('.caption-band p'),
+      };
+    });
+    console.log('390x844 call bounds', JSON.stringify(geometry));
+    expect(Math.max(geometry.video, geometry.controls, geometry.caption)).toBeLessThanOrEqual(844);
     for (const viewport of [
       { width: 320, height: 720 },
       { width: 740, height: 360 },
@@ -694,5 +750,163 @@ test('a recipient can play a reviewed whole message and editing it clears the re
     await receiver.close();
     await app.close();
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a second room cannot take the first call, and original audio is a recipient choice', async ({
+  page,
+  context,
+  browser,
+}) => {
+  const cfg = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  await create(page, cfg.origin);
+  const { other, ctx } = await join(page, browser);
+  try {
+    for (const tab of [page, other])
+      await tab.getByRole('button', { name: 'Qo‘ng‘iroqqa kirish' }).click();
+    await page.getByRole('button', { name: 'Kamera', exact: true }).click();
+    const remote = other.locator('video[aria-label="Mezbon"]');
+    await expect(remote).toBeVisible();
+    expect(await remote.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true);
+    await other.getByRole('button', { name: 'Xona sozlamalari' }).click();
+    await other.getByLabel('Suhbatdoshning asl ovozi').check();
+    await other.getByRole('button', { name: 'Saqlash', exact: true }).click();
+    await expect.poll(() => remote.evaluate((v: HTMLVideoElement) => v.muted)).toBe(false);
+    const second = await context.newPage();
+    await second.goto(cfg.origin);
+    await expect(second.getByRole('heading', { name: 'Suhbatlarim' })).toBeVisible();
+    await second.getByRole('button', { name: 'Suhbatni boshlash' }).click();
+    await second.getByLabel('Xona nomi').fill('Other room');
+    await second.getByRole('button', { name: 'Xonani yaratish' }).click();
+    await second.getByRole('button', { name: 'Qo‘ng‘iroqqa kirish' }).click();
+    await expect(second.getByRole('alert')).toContainText('boshqa oynada');
+    await second.getByLabel('Xabaringiz').fill('Still writing');
+    await second.getByLabel('Xabaringiz').press('Control+Enter');
+    await expect(second.getByRole('log')).toContainText('Still writing');
+    await expect(page.getByRole('button', { name: 'Kamera', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  } finally {
+    await ctx.close();
+    await app.close();
+  }
+});
+test('reconnect waits for an authorized snapshot, replays history silently and reads only the next new message', async ({
+  page,
+  browser,
+}) => {
+  const cfg = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  await create(page, cfg.origin);
+  const { other, ctx } = await join(page, browser);
+  const spoken: string[] = [];
+  try {
+    await other.route('**/capabilities', (r) =>
+      r.fulfill({
+        json: { messageProtocol: 2, calls: true, transcription: false, synthesis: true },
+      }),
+    );
+    await other.route('**/messages/*/voice', (r) => {
+      spoken.push(r.request().url());
+      return r.fulfill({ status: 503, json: { error: 'speech_unavailable' } });
+    });
+    await other.addInitScript(() => {
+      const Native = WebSocket;
+      window.WebSocket = class extends Native {
+        constructor(url: string | URL, protocols?: string | string[]) {
+          super(url, protocols);
+          window.addEventListener('lab-drop', () => this.close(), { once: true });
+        }
+      };
+    });
+    await other.reload();
+    await other.getByRole('button', { name: 'Xona sozlamalari' }).click();
+    await other.getByLabel('Ovozli o‘qish', { exact: true }).check();
+    await other.getByLabel('Matnni ovoz chiqarish uchun yuborishga roziman').check();
+    await other.getByLabel('Boshqalarning yangi xabarlarini ovozli o‘qish').check();
+    await other.getByRole('button', { name: 'Saqlash', exact: true }).click();
+    await expect(other.getByRole('dialog')).toHaveCount(0);
+    await expect(other.getByText('Ulangan', { exact: false })).toBeVisible();
+    await ctx.setOffline(true);
+    await other.evaluate(() => window.dispatchEvent(new Event('lab-drop')));
+    await expect(other.getByText('Qayta ulanmoqda', { exact: false })).toBeVisible();
+    for (const line of ['Tarix bir', 'Tarix ikki', 'Tarix uch']) {
+      await page.getByLabel('Xabaringiz').fill(line);
+      await page.getByLabel('Xabaringiz').press('Control+Enter');
+      await expect(page.getByRole('log')).toContainText(line);
+    }
+    await page.getByRole('button', { name: 'Tahrirlash: Tarix bir' }).click();
+    await page.getByLabel('Xabarni tahrirlash').fill('Yangilangan');
+    await page.getByRole('button', { name: 'Tahrirni saqlash' }).click();
+    const delay = Promise.withResolvers<void>();
+    await other.route(/\/api\/v1\/rooms\/[\w-]+$/, async (r) => {
+      await delay.promise;
+      await r.continue();
+    });
+    await ctx.setOffline(false);
+    try {
+      await expect(other.getByText('Tarix yangilanmoqda', { exact: false })).toBeVisible();
+      expect(spoken).toHaveLength(0);
+    } finally {
+      delay.resolve();
+    }
+    await expect(other.getByRole('log')).toContainText('Yangilangan');
+    await expect(
+      other.locator('[aria-live="polite"]').filter({ hasText: 'Tarix ikki' }),
+    ).toHaveCount(0);
+    await page.getByLabel('Xabaringiz').fill('Yangi xabar');
+    await page.getByLabel('Xabaringiz').press('Control+Enter');
+    await expect(other.getByRole('log')).toContainText('Yangi xabar');
+    await expect.poll(() => spoken.length).toBe(1);
+    const last = await other.evaluate(async () => {
+      const r = await (
+        await fetch('/api/v1' + location.pathname.replace('/room/', '/rooms/'))
+      ).json();
+      return r.messages.at(-1).id;
+    });
+    expect(spoken[0]).toContain('/' + last + '/voice');
+  } finally {
+    await ctx.close();
+    await app.close();
+  }
+});
+
+test('a missing send response can be checked without sending the next draft', async ({ page }) => {
+  const cfg = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  try {
+    await create(page, cfg.origin);
+    const held = Promise.withResolvers<void>(),
+      drop = Promise.withResolvers<void>();
+    await page.route(
+      '**/rooms/*/messages',
+      async (r) => {
+        const res = await r.fetch();
+        if (!res.ok()) throw Error('fixture');
+        held.resolve();
+        await drop.promise;
+        await r.abort('failed');
+      },
+      { times: 1 },
+    );
+    const input = page.getByLabel('Xabaringiz');
+    await input.fill('Birinchi');
+    await input.press('Control+Enter');
+    await held.promise;
+    await input.fill('Keyingisi');
+    drop.resolve();
+    await page.getByRole('button', { name: 'Yuborilganini tekshirish' }).click();
+    await expect(input).toHaveValue('Keyingisi');
+    await expect(page.getByRole('log').locator('li')).toHaveCount(1);
+    await expect(page.getByRole('log')).not.toContainText('Keyingisi');
+    await page.getByRole('button', { name: 'Yuborish', exact: true }).click();
+    await expect(page.getByRole('log').locator('li')).toHaveCount(2);
+  } finally {
+    await app.close();
   }
 });

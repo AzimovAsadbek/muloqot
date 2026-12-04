@@ -16,6 +16,7 @@ const entry = z
     displayLicenseRef: reference,
     annotator: reference,
     nativeReviewer: reference,
+    displayUntil: z.iso.datetime().optional(),
     status: z.enum(['approved', 'withdrawn']),
   })
   .strict();
@@ -47,7 +48,11 @@ async function catalog(directory: string) {
     for (const clip of doc.entries) {
       if (ids.has(clip.id)) return null;
       ids.add(clip.id);
-      if (clip.status === 'withdrawn') continue;
+      if (
+        clip.status === 'withdrawn' ||
+        (clip.displayUntil && Date.parse(clip.displayUntil) <= Date.now())
+      )
+        continue;
       if (clip.annotator === clip.nativeReviewer) return null;
       for (const text of clip.utterances) {
         const key = normalize(text);
@@ -72,33 +77,60 @@ export function registerSigns(
   directory: string,
 ) {
   type Params = { id: string; message: string };
-  async function match(token: string | undefined, params: Params) {
+  async function match(
+    token: string | undefined,
+    params: Params,
+    revision?: string,
+    version?: string,
+  ) {
     const guest = store.guest(token);
     store.room(params.id, guest.id);
-    const message = store.one<{ body: string }>(
-      'SELECT m.body FROM messages m JOIN guests g ON g.id=m.author_id WHERE m.room_id=? AND m.id=? AND g.expires_at>?',
+    const library = await catalog(directory);
+    store.room(params.id, store.guest(token).id);
+    const message = store.one<{ body: string; revision: number }>(
+      'SELECT m.body,m.revision FROM messages m JOIN guests g ON g.id=m.author_id WHERE m.room_id=? AND m.id=? AND g.expires_at>?',
       params.id,
       params.message,
       Date.now(),
     );
     if (!message) throw new Fault(404, 'message_unavailable');
-    const library = await catalog(directory);
-    return { library, clip: library?.byText.get(normalize(message.body)) };
+    if (revision !== undefined && message.revision !== Number(revision))
+      throw new Fault(409, 'stale_revision');
+    if (version !== undefined && library?.version !== version)
+      throw new Fault(404, 'sign_unavailable');
+    return {
+      library,
+      messageRevision: message.revision,
+      clip: library?.byText.get(normalize(message.body)),
+    };
   }
   const route = '/rooms/:id/messages/:message/sign';
-  api.get<{ Params: Params }>(route, async (req) => {
-    const { library, clip } = await match(req.cookies[cookie], req.params);
+  api.get<{ Params: Params; Querystring: { revision?: string } }>(route, async (req) => {
+    const { library, clip, messageRevision } = await match(
+      req.cookies[cookie],
+      req.params,
+      req.query.revision,
+    );
     if (!library || !clip) return { status: 'unavailable' };
     return {
       status: 'reviewed',
       clipId: clip.id,
+      messageRevision,
       language: library.language,
       version: library.version,
     };
   });
-  api.get<{ Params: Params & { clip: string } }>(route + '/:clip', async (req, reply) => {
+  api.get<{
+    Params: Params & { clip: string };
+    Querystring: { revision?: string; catalog?: string };
+  }>(route + '/:clip', async (req, reply) => {
     // Recheck the message, membership and current approval on every playback, including replay.
-    const { clip } = await match(req.cookies[cookie], req.params);
+    const { clip } = await match(
+      req.cookies[cookie],
+      req.params,
+      req.query.revision,
+      req.query.catalog,
+    );
     if (!clip || clip.id !== req.params.clip) throw new Fault(404, 'sign_unavailable');
     const root = await realpath(directory);
     const path = await realpath(resolve(root, clip.file)).catch(() => '');
@@ -112,7 +144,12 @@ export function registerSigns(
       const bytes = await handle.readFile();
       if (createHash('sha256').update(bytes).digest('hex') !== clip.sha256)
         throw new Fault(404, 'sign_unavailable');
-      const current = await match(req.cookies[cookie], req.params);
+      const current = await match(
+        req.cookies[cookie],
+        req.params,
+        req.query.revision,
+        req.query.catalog,
+      );
       if (current.clip?.id !== clip.id || current.clip.sha256 !== clip.sha256)
         throw new Fault(404, 'sign_unavailable');
       return reply.type('video/mp4').send(bytes);

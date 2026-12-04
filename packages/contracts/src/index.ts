@@ -5,7 +5,6 @@ export const ROOM_LIMIT = 5;
 export const HISTORY_LIMIT = 200;
 export const SESSION_HOURS = 12;
 export const ROOM_HOURS = 4;
-export const CAPTION_THRESHOLD = 0.78;
 
 const name = z.string().trim().min(1).max(48);
 const body = z.string().trim().min(1).max(1000);
@@ -34,7 +33,7 @@ export const defaults: Preferences = {
   rate: 1,
   phrases: [],
 };
-export const updateGuest = z.object({ name, preferences }).strict();
+
 export const createRoom = z.object({ title: z.string().trim().min(1).max(64) }).strict();
 export const joinRoom = z.object({ invite: z.string().regex(/^[A-Za-z0-9_-]{32}$/) }).strict();
 export const messageInput = z
@@ -74,6 +73,7 @@ export interface Guest {
   id: string;
   name: string;
   preferences: Preferences;
+  communication: Communication;
   expiresAt: number;
 }
 export interface RoomSummary {
@@ -88,6 +88,7 @@ export interface Member {
   name: string;
 }
 export interface Message {
+  revision: number;
   id: string;
   authorId: string;
   authorName: string;
@@ -98,6 +99,7 @@ export interface Message {
   editedAt: number | null;
 }
 export interface RoomState {
+  memberGeneration: string;
   room: RoomSummary;
   members: Member[];
   messages: Message[];
@@ -116,6 +118,7 @@ export type ServerEvent =
   | { type: 'peer-left'; id: string }
   | { type: 'signal'; from: string; signal: Signal };
 export interface Capabilities {
+  messageProtocol?: number;
   reviewedSigns?: boolean;
   transcription: boolean;
   synthesis: boolean;
@@ -125,3 +128,62 @@ export interface Transcript {
   text: string;
   confidence: number | null;
 }
+
+export const responseMode = z.enum(['text', 'phrase', 'speech', 'sign']);
+export const receiveMode = z.enum(['text', 'captions', 'originalAudio', 'tts', 'verifiedSign']);
+const unique = (items: string[]) => new Set(items).size === items.length;
+export const communicationChoices = z
+  .object({
+    responseModes: z.array(responseMode).min(1).max(4).refine(unique),
+    receiveModes: z.array(receiveMode).min(1).max(5).refine(unique),
+    asr: z.boolean(),
+    tts: z.boolean(),
+  })
+  .strict();
+export type Choices = z.infer<typeof communicationChoices>;
+export const positiveRevision = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+export const changeCommunication = z
+  .object({ baseRevision: positiveRevision, changes: communicationChoices.partial() })
+  .strict();
+export interface Communication extends Choices {
+  schemaVersion: 2;
+  revision: number;
+  asrEpoch: number;
+  ttsEpoch: number;
+}
+export const initialChoices: Choices = {
+  responseModes: ['text'],
+  receiveModes: ['text'],
+  asr: false,
+  tts: false,
+};
+export const reviseDraft = z.union([
+  z.object({ body, baseRevision: positiveRevision }).strict(),
+  z.object({ extend: z.literal(true), baseRevision: positiveRevision }).strict(),
+]);
+export const approveDraft = z
+  .object({ body, baseRevision: positiveRevision, opId: z.uuid() })
+  .strict();
+export const messageVoice = playbackInput
+  .omit({ text: true })
+  .extend({ messageRevision: positiveRevision })
+  .strict();
+export interface Draft extends Transcript {
+  draftId: string;
+  draftRevision: number;
+  expiresAt: number;
+}
+export const localGrant = z
+  .object({
+    role: z.enum(['owner', 'partner']),
+    purpose: z.enum(['asr', 'tts']),
+    turnId: z.uuid(),
+    expectedConsentEpoch: z.number().int().nonnegative(),
+  })
+  .strict();
+export type LocalGrant = z.infer<typeof localGrant>;
+export const operationId = z.uuid();
+
+export const updateGuest = z
+  .object({ name, preferences, communication: changeCommunication.optional() })
+  .strict();

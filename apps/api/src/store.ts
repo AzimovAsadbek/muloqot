@@ -2,8 +2,21 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { HISTORY_LIMIT, preferences } from '@muloqot/contracts';
-import type { Guest, Member, Message, RoomState, RoomSummary } from '@muloqot/contracts';
+import {
+  HISTORY_LIMIT,
+  preferences,
+  communicationChoices,
+  initialChoices,
+} from '@muloqot/contracts';
+import type {
+  Communication,
+  Choices,
+  Guest,
+  Member,
+  Message,
+  RoomState,
+  RoomSummary,
+} from '@muloqot/contracts';
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export class Fault extends Error {
@@ -65,7 +78,51 @@ export class Store {
         Date.now(),
       );
     if (!row) throw new Fault(401, 'guest_required');
-    return { ...row, preferences: preferences.parse(JSON.parse(row.preferences)) };
+    return {
+      ...row,
+      preferences: preferences.parse(JSON.parse(row.preferences)),
+      communication: this.communication(row.id),
+    };
+  }
+  communication(id: string): Communication {
+    const row = this.one<{ choices: string; revision: number; asrEpoch: number; ttsEpoch: number }>(
+      'SELECT choices,revision,asr_epoch AS asrEpoch,tts_epoch AS ttsEpoch FROM guest_communication WHERE guest_id=?',
+      id,
+    );
+    const choices = row ? communicationChoices.parse(JSON.parse(row.choices)) : initialChoices;
+    return {
+      ...choices,
+      schemaVersion: 2,
+      revision: row?.revision ?? 1,
+      asrEpoch: row?.asrEpoch ?? 1,
+      ttsEpoch: row?.ttsEpoch ?? 1,
+    };
+  }
+  setCommunication(id: string, baseRevision: number, changes: Partial<Choices>) {
+    const current = this.communication(id);
+    if (current.revision !== baseRevision) throw new Fault(409, 'stale_revision');
+    const { responseModes, receiveModes, asr, tts } = current;
+    const next = communicationChoices.parse({ responseModes, receiveModes, asr, tts, ...changes });
+    this.run(
+      'INSERT OR REPLACE INTO guest_communication VALUES (?,?,?,?,?)',
+      id,
+      JSON.stringify(next),
+      baseRevision + 1,
+      current.asrEpoch + Number(asr !== next.asr),
+      current.ttsEpoch + Number(tts !== next.tts),
+    );
+    if (asr && !next.asr) this.run('DELETE FROM private_drafts WHERE author_id=?', id);
+    if (asr !== next.asr) this.audit(id, next.asr ? 'asr_granted' : 'asr_revoked');
+    if (tts !== next.tts) this.audit(id, next.tts ? 'tts_granted' : 'tts_revoked');
+  }
+  generation(roomId: string, guestId: string) {
+    const row = this.one<{ generation: string }>(
+      'SELECT generation FROM members WHERE room_id=? AND guest_id=? AND removed=0',
+      roomId,
+      guestId,
+    );
+    if (!row) throw new Fault(404, 'room_unavailable');
+    return row.generation;
   }
   lists(guestId: string, roomId?: string): RoomSummary[] {
     return this.all<RoomSummary>(
@@ -86,20 +143,20 @@ export class Store {
     if (!room) throw new Fault(404, 'room_unavailable');
     return room;
   }
-  snapshot(room: RoomSummary): RoomState {
+  snapshot(room: RoomSummary, guestId: string): RoomState {
     const members = this.all<Member>(
       'SELECT g.id,g.name FROM members m JOIN guests g ON g.id=m.guest_id WHERE room_id=? AND removed=0 AND g.expires_at>? ORDER BY joined_at,g.id',
       room.id,
       Date.now(),
     );
     const messages = this.all<Message>(
-      `SELECT m.id,author_id AS authorId,g.name AS authorName,body,kind,confidence,m.created_at AS createdAt,edited_at AS editedAt
+      `SELECT m.id,m.revision,author_id AS authorId,g.name AS authorName,body,kind,confidence,m.created_at AS createdAt,edited_at AS editedAt
       FROM messages m JOIN guests g ON g.id=m.author_id WHERE m.room_id=? AND g.expires_at>? ORDER BY seq DESC LIMIT ?`,
       room.id,
       Date.now(),
       HISTORY_LIMIT,
     ).reverse();
-    return { room, members, messages };
+    return { room, members, messages, memberGeneration: this.generation(room.id, guestId) };
   }
   audit(guestId: string, action: string, roomId: string | null = null) {
     this.run(
@@ -112,6 +169,7 @@ export class Store {
   }
   prune() {
     this.transaction(() => {
+      this.run('DELETE FROM private_drafts WHERE expires_at<=?', Date.now());
       this.run('DELETE FROM rooms WHERE expires_at<=?', Date.now());
       this.run('DELETE FROM guests WHERE expires_at<=?', Date.now());
     });

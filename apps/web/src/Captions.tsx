@@ -1,187 +1,240 @@
 import { useEffect, useRef, useState } from 'react';
 import { AudioLines, Square } from 'lucide-react';
-import { CAPTION_THRESHOLD, type Transcript } from '@muloqot/contracts';
+import type { Draft } from '@muloqot/contracts';
+import { useLocale } from './locale';
 import { capture } from './speech';
-import { request, explain } from './api';
+import { api, ApiError, request, explain } from './api';
 import { ErrorText } from './Dialog';
+
 export function Captions({
   id,
+  generation,
   available,
   consent,
+  epoch,
   connected,
-  publish,
   settings,
+  refresh,
 }: {
   id: string;
+  generation: string;
   available: boolean;
   consent: boolean;
+  epoch: number;
   connected: boolean;
-  publish: (
-    body: string,
-    confidence: number | null,
-    key: string,
-    previous?: string,
-  ) => Promise<void>;
   settings: () => void;
+  refresh: () => Promise<void>;
 }) {
-  const controller = useRef<AbortController | null>(null),
-    [active, setActive] = useState(false),
+  const { t } = useLocale();
+  const c = useRef<AbortController | null>(null),
+    mic = useRef<AbortController | null>(null);
+  const [active, setActive] = useState(false),
     [listening, setListening] = useState(false),
     [busy, setBusy] = useState(false);
-  const [pending, setPending] = useState<(Transcript & { key: string; attempted?: string }) | null>(
-      null,
-    ),
-    [error, setError] = useState(''),
+  const [pending, setPending] = useState<
+    (Draft & { original: string; opId: string; uncertain?: boolean }) | null
+  >(null);
+  const [error, setError] = useState(''),
     [notice, setNotice] = useState('');
   const trigger = useRef<HTMLButtonElement>(null),
-    review = useRef<HTMLTextAreaElement>(null);
-  const reviewFocus = useRef(false),
-    returnFocus = useRef(false);
-  const reviewing = pending !== null;
-  useEffect(() => {
-    if (reviewing && reviewFocus.current) review.current?.focus();
-    if (!reviewing && returnFocus.current) trigger.current?.focus();
-    returnFocus.current = false;
-    reviewFocus.current = false;
-  }, [reviewing]);
-  const stop = () => {
-    controller.current?.abort();
-    controller.current = null;
+    review = useRef<HTMLTextAreaElement>(null),
+    focusReview = useRef(false);
+  const root = '/rooms/' + id,
+    headers = { 'X-Member-Generation': generation, 'X-Consent-Epoch': String(epoch) };
+  function stop() {
+    c.current?.abort();
+    c.current = null;
+    mic.current?.abort();
+    mic.current = null;
     setActive(false);
     setListening(false);
-  };
+  }
   useEffect(() => {
-    if (!consent) {
-      stop();
-      setPending(null);
-    }
+    setPending(null);
     return stop;
-  }, [id, consent, connected]);
+  }, [id, generation, consent, epoch]);
+  useEffect(() => {
+    if (!connected) stop();
+  }, [connected]);
+  useEffect(() => {
+    if (pending && focusReview.current) {
+      review.current?.focus();
+      focusReview.current = false;
+    }
+  }, [pending]);
+  function done() {
+    setPending(null);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
   async function start() {
-    if (!connected) return;
+    if (!connected || c.current) return;
     if (!consent) {
       settings();
       return;
     }
-    const c = new AbortController();
-    controller.current = c;
+    const job = new AbortController(),
+      recording = new AbortController();
+    c.current = job;
+    mic.current = recording;
     setActive(true);
-    setError('');
     setNotice('');
-    let chain = Promise.resolve(),
-      queued = 0;
+    setError('');
+    const turn = crypto.randomUUID();
     try {
       await capture((blob) => {
-        if (queued >= 2) {
-          setNotice('Ovoz oqimi tezlashdi. Keyingi jumlani sekinroq takrorlang.');
-          return;
-        }
-        queued++;
-        chain = chain
-          .then(async () => {
-            if (c.signal.aborted) return;
-            const r = await request('/rooms/' + id + '/speech/transcribe', 'POST', blob, c.signal),
-              result: Transcript = await r.json(),
-              t = { ...result, key: crypto.randomUUID() };
-            if (c.signal.aborted) return;
-            if (!t.text) {
+        if (recording.signal.aborted || job.signal.aborted) return;
+        recording.abort();
+        setListening(false);
+        void request(root + '/drafts/transcribe', 'POST', blob, job.signal, {
+          ...headers,
+          'X-Turn-Id': turn,
+        })
+          .then((r) => r.json())
+          .then((r: Draft) => {
+            if (job.signal.aborted) return;
+            if (!r.text) {
               setNotice('Nutq aniqlanmadi. Qayta gapiring yoki yozing.');
               return;
             }
-            if (t.confidence === null || t.confidence < CAPTION_THRESHOLD) {
-              reviewFocus.current = document.activeElement === trigger.current;
-              setPending(t);
-              stop();
-              setNotice('Ishonch past. Yuborishdan oldin subtitrni tekshiring.');
-              return;
-            }
-            try {
-              await publish(t.text, t.confidence, t.key);
-              setNotice('Subtitr yuborildi.');
-            } catch (e) {
-              if (!c.signal.aborted) {
-                reviewFocus.current = document.activeElement === trigger.current;
-                setPending({ ...t, attempted: t.text });
-              }
-              throw e;
-            }
+            focusReview.current = document.activeElement === trigger.current;
+            setPending({ ...r, original: r.text, opId: crypto.randomUUID() });
+            setNotice('Subtitr faqat sizga ko‘rinadi. Matnni tekshiring.');
           })
           .catch((e) => {
-            if (!c.signal.aborted) {
-              setError(explain(e));
-              stop();
-            }
+            if (!job.signal.aborted) setError(explain(e));
           })
           .finally(() => {
-            queued--;
+            if (c.current === job) stop();
           });
-      }, c.signal);
-      if (!c.signal.aborted) setListening(true);
-    } catch {
-      if (!c.signal.aborted) {
-        setError(explain(new Error('not_allowed')));
+      }, recording.signal);
+      if (!recording.signal.aborted) setListening(true);
+    } catch (e) {
+      if (!job.signal.aborted) {
+        setError(explain(e instanceof DOMException ? new Error('not_allowed') : e));
         stop();
       }
+    }
+  }
+  async function approve() {
+    if (!pending || !connected || busy || !pending.text.trim()) return;
+    let d = { ...pending };
+    const path = root + '/drafts/' + d.draftId;
+    setBusy(true);
+    setError('');
+    try {
+      if (d.uncertain) {
+        try {
+          await api(root + '/operations/' + d.opId, 'GET', undefined, headers);
+          await refresh();
+          done();
+          setNotice('Subtitr yuborildi.');
+          return;
+        } catch (e) {
+          if (!(e instanceof ApiError && e.status === 404)) throw e;
+        }
+      }
+      const body = d.text.trim();
+      if (body !== d.original) {
+        const patch = await api<{ draftRevision: number; expiresAt: number }>(
+          path,
+          'PATCH',
+          { baseRevision: d.draftRevision, body },
+          headers,
+        );
+        d = { ...d, ...patch, original: body };
+        setPending(d);
+      }
+      d = { ...d, uncertain: true };
+      setPending(d);
+      await api(
+        path + '/approve',
+        'POST',
+        { opId: d.opId, baseRevision: d.draftRevision, body },
+        headers,
+      );
+      await refresh();
+      done();
+      setNotice('Subtitr yuborildi.');
+    } catch (e) {
+      setError(explain(e));
+    } finally {
+      setBusy(false);
     }
   }
   return (
     <section id="speech-panel" tabIndex={-1} className="panel">
       <div className="panel-title">
         <AudioLines />
-        <h2>Nutqdan subtitr</h2>
+        <h2>{t('Nutqdan subtitr')}</h2>
       </div>
       <p className="hint">
-        {available
-          ? 'Pauza qilganingizda jumla suhbatga yuboriladi. Noaniq natijani avval o‘zingiz tekshirasiz.'
-          : 'O‘zbekcha nutqni tanish xizmati hozir ulanmagan.'}
+        {t(
+          available
+            ? 'Har bir jumlani avval tekshirasiz. Tasdiqlangan matn xonaga yuboriladi.'
+            : 'O‘zbekcha nutqni tanish xizmati hozir ulanmagan.',
+        )}
       </p>
       {pending ? (
         <form
-          onSubmit={async (e) => {
+          onSubmit={(e) => {
             e.preventDefault();
-            if (!pending.text.trim()) return;
-            const form = e.currentTarget;
-            setError('');
-            setBusy(true);
-            try {
-              await publish(pending.text, pending.confidence, pending.key, pending.attempted);
-              returnFocus.current =
-                form.contains(document.activeElement) || document.activeElement === document.body;
-              setPending(null);
-              setNotice('Subtitr yuborildi.');
-            } catch (e) {
-              setPending((current) =>
-                current ? { ...current, attempted: current.attempted ?? pending.text } : null,
-              );
-              setError(explain(e));
-            } finally {
-              setBusy(false);
-            }
+            void approve();
           }}
         >
           <label>
-            Subtitrni tekshiring
+            {t('Subtitrni tekshiring')}
             <textarea
               ref={review}
-              readOnly={busy}
               value={pending.text}
               maxLength={1000}
+              readOnly={busy || pending.uncertain}
               onChange={(e) => setPending({ ...pending, text: e.target.value })}
             />
           </label>
           <div className="actions">
-            <button disabled={busy}>Subtitrni yuborish</button>
+            <button disabled={!connected || busy || !pending.text.trim()}>
+              {t(pending.uncertain ? 'Yuborilganini tekshirish' : 'Subtitrni yuborish')}
+            </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => {
-                returnFocus.current = true;
-                setPending(null);
+                void api(root + '/drafts/' + pending.draftId, 'DELETE', undefined, {
+                  ...headers,
+                  'X-Base-Revision': String(pending.draftRevision),
+                }).catch(() => {});
+                done();
+                setError('');
                 setNotice('');
               }}
             >
-              Bekor qilish
+              {t('Bekor qilish')}
             </button>
+            {!pending.uncertain && (
+              <button
+                type="button"
+                disabled={busy || !connected}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    const r = await api<{ expiresAt: number }>(
+                      root + '/drafts/' + pending.draftId,
+                      'PATCH',
+                      { baseRevision: pending.draftRevision, extend: true },
+                      headers,
+                    );
+                    setPending({ ...pending, expiresAt: r.expiresAt });
+                    setNotice('Qoralama muddati uzaytirildi.');
+                  } catch (e) {
+                    setError(explain(e));
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                {t('Vaqtni uzaytirish')}
+              </button>
+            )}
           </div>
         </form>
       ) : (
@@ -192,12 +245,12 @@ export function Captions({
           onClick={() => (active ? stop() : void start())}
         >
           {active ? <Square /> : <AudioLines />}
-          {active ? 'Subtitrni to‘xtatish' : 'Subtitrni boshlash'}
+          {t(active ? 'Subtitrni to‘xtatish' : 'Subtitrni boshlash')}
         </button>
       )}
       <div className="hint" role="status">
-        {active ? (listening ? 'Mikrofon tinglamoqda. ' : 'Mikrofon tayyorlanmoqda. ') : ''}
-        {notice}
+        {active ? t(listening ? 'Mikrofon tinglamoqda.' : 'Mikrofon tayyorlanmoqda.') + ' ' : ''}
+        {t(notice)}
       </div>
       <ErrorText text={error} />
     </section>

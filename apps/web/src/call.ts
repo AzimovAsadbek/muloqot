@@ -1,4 +1,5 @@
 import type { ClientEvent, Peer, ServerEvent, Signal } from '@muloqot/contracts';
+import { reserveMicrophone } from './microphone';
 interface Link {
   connection: RTCPeerConnection;
   queue: Promise<void>;
@@ -21,6 +22,7 @@ export class Call {
   private update: (streams: RemoteVideo[]) => void;
   private fail: (message: string) => void;
   private closed = false;
+  private releaseMicrophone?: () => void;
   constructor(
     config: RTCConfiguration,
     send: (e: ClientEvent) => void,
@@ -133,20 +135,42 @@ export class Call {
     const current = this.local.getTracks().find((t) => t.kind === kind);
     if (current) {
       current.stop();
+      if (kind === 'audio') this.releaseMicrophone?.();
       this.local.removeTrack(current);
     } else {
-      const capture = await navigator.mediaDevices.getUserMedia({ [kind]: true });
+      const release = kind === 'audio' ? await reserveMicrophone() : undefined;
       if (this.closed) {
-        capture.getTracks().forEach((t) => t.stop());
+        release?.();
         return;
       }
-      this.local.addTrack(capture.getTracks()[0]);
+      if (release) this.releaseMicrophone = release;
+      const capture = await navigator.mediaDevices.getUserMedia({ [kind]: true }).catch((e) => {
+        release?.();
+        throw e;
+      });
+      if (this.closed) {
+        capture.getTracks().forEach((t) => t.stop());
+        release?.();
+        return;
+      }
+      const track = capture.getTracks()[0];
+      track.addEventListener(
+        'ended',
+        () => {
+          release?.();
+          this.local.removeTrack(track);
+          this.emit();
+        },
+        { once: true },
+      );
+      this.local.addTrack(track);
     }
     await Promise.all([...this.links.values()].map((l) => this.applyTracks(l)));
     this.emit();
   }
   close() {
     this.closed = true;
+    this.releaseMicrophone?.();
     for (const l of this.links.values()) l.connection.close();
     this.links.clear();
     this.local.getTracks().forEach((t) => t.stop());

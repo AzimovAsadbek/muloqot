@@ -20,6 +20,19 @@ const errors: Record<string, string> = {
   invalid_audio: 'Ovoz formatini o‘qib bo‘lmadi.',
   owner_required: 'Bu amalni xona egasi bajara oladi.',
   origin_denied: 'Sayt manzili server sozlamasiga mos kelmadi.',
+  stale_revision: 'Bu yozuv boshqa oynada o‘zgargan. Joriy matnni tekshiring.',
+  membership_changed: 'Xonaga qayta kirilgani sabab avvalgi amal bekor qilindi.',
+  operation_conflict: 'Bu amal avval boshqa mazmun bilan bajarilgan. Tarixni tekshiring.',
+  client_update_required: 'Davom etish uchun sahifani yangilang. Yozma suhbat ochiq.',
+  consent_changed: 'Ovoz uchun ruxsat o‘zgardi. Yangi navbatni boshlang.',
+  local_session_expired: 'Ovoz uchun ruxsat muddati tugadi. Qayta tanlang yoki yozing.',
+  draft_unavailable: 'Qoralama muddati yoki ruxsati tugagan. Qayta ayting yoki yozing.',
+  speech_busy: 'Ovoz xizmati band. Birozdan keyin qayta urining yoki yozing.',
+  microphone_busy: 'Mikrofon boshqa suhbatda ishlayapti. Yozing yoki avval mikrofonni bo‘shating.',
+  message_missing: 'Xabar endi mavjud emas. Tarixni yangilang.',
+  operation_limit: 'Xonadagi amallar chegarasiga yetildi.',
+  draft_limit: 'Juda ko‘p ochiq qoralama bor. Avvalgisini yoping.',
+  turn_already_used: 'Bu navbat ishlatildi. Yangi navbatni boshlang.',
   not_allowed: 'Mikrofon yoki kamera ruxsatini brauzer sozlamalarida tekshiring.',
 };
 export function explain(error: unknown) {
@@ -33,14 +46,18 @@ export async function request(
   method = 'GET',
   data?: unknown,
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<Response> {
   const wav = data instanceof Blob;
   const res = await fetch('/api/v1' + path, {
     method,
-    credentials: 'same-origin',
+    credentials: path.startsWith('/in-person/') ? 'omit' : 'same-origin',
     cache: 'no-store',
     signal,
-    headers: data === undefined ? {} : { 'Content-Type': wav ? 'audio/wav' : 'application/json' },
+    headers: {
+      ...(data === undefined ? {} : { 'Content-Type': wav ? 'audio/wav' : 'application/json' }),
+      ...headers,
+    },
     body: data === undefined ? undefined : wav ? data : JSON.stringify(data),
   });
   if (!res.ok) {
@@ -50,8 +67,13 @@ export async function request(
   }
   return res;
 }
-export async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
-  const res = await request(path, method, data);
+export async function api<T>(
+  path: string,
+  method = 'GET',
+  data?: unknown,
+  headers?: Record<string, string>,
+): Promise<T> {
+  const res = await request(path, method, data, undefined, headers);
   return res.status === 204 ? (undefined as T) : (res.json() as Promise<T>);
 }
 export function inviteCode(value: string) {

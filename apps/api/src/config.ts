@@ -3,9 +3,13 @@ import { isIP } from 'node:net';
 
 export interface Settings {
   origin: string;
+  sourceRevision?: string;
   database: string;
   production: boolean;
   speechUrl: string;
+  localSpeech: boolean;
+  asrEnabled: boolean;
+  ttsEnabled: boolean;
   signDirectory: string;
   turnUrls: string[];
   turnSecret: string;
@@ -45,8 +49,14 @@ export function configuration(env = process.env): Settings {
   return {
     origin,
     production,
+    sourceRevision: /^[0-9a-f]{40}$/.test(env.SOURCE_REVISION ?? '')
+      ? env.SOURCE_REVISION
+      : undefined,
     database: env.DATABASE_PATH || resolve('data/muloqot.sqlite'),
     speechUrl,
+    asrEnabled: env.SPEECH_ASR !== '0',
+    ttsEnabled: env.SPEECH_TTS !== '0',
+    localSpeech: env.IN_PERSON_SPEECH === '1' || (!production && env.IN_PERSON_SPEECH !== '0'),
     signDirectory: env.SIGN_CATALOG_DIR || '',
     turnUrls,
     turnSecret,

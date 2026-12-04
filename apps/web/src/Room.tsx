@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { BrandMark } from './Brand';
+import { useLocale } from './locale';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   ArrowLeft,
@@ -19,8 +21,8 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import type { Capabilities, Guest, Message, SendMessage } from '@muloqot/contracts';
-import { api, explain } from './api';
+import type { Capabilities, Guest, Message } from '@muloqot/contracts';
+import { api, ApiError, explain } from './api';
 import { Dialog, ErrorText } from './Dialog';
 import { useRoom } from './useRoom';
 import { modeOptions } from './CommunicationMode';
@@ -33,7 +35,15 @@ const phrases: Record<string, string[]> = {
   Suhbat: ['Salom!', 'Iltimos, takrorlang.', 'Biroz sekinroq.', 'Rahmat!'],
   Javob: ['Ha.', 'Yo‘q.', 'Tushundim.', 'Bir daqiqa.'],
 };
-const clock = new Intl.DateTimeFormat('uz', { hour: '2-digit', minute: '2-digit' });
+interface RoomCommand {
+  id: string;
+  generation: string;
+  method: 'POST' | 'PATCH' | 'DELETE';
+  body: string;
+  kind: 'text' | 'phrase';
+  messageId?: string;
+  baseRevision?: number;
+}
 export function Room({
   id,
   guest,
@@ -53,7 +63,12 @@ export function Room({
   home: () => void;
   settings: () => void;
 }) {
-  const { state, error, connection, send, media, refresh } = useRoom(id, profile);
+  const { t, language } = useLocale();
+  const clock = useMemo(
+    () => new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }),
+    [language],
+  );
+  const { state, error, baseline, connection, send, media, refresh } = useRoom(id, profile);
   const [invite, setInvite] = useState(initialInvite),
     [dialog, setDialog] = useState<'invite' | 'exit' | 'remove' | 'delete' | null>(null);
   const [target, setTarget] = useState(''),
@@ -72,11 +87,33 @@ export function Room({
   const announcementTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(announcementTimer.current), []);
   const composer = useRef<HTMLTextAreaElement>(null),
-    requestId = useRef({ key: '', id: '' }),
     list = useRef<HTMLOListElement>(null),
     stick = useRef(true),
     seen = useRef<Set<string> | null>(null);
-  const playback = usePlayback(id, guest.preferences.speechConsent, guest.preferences.rate);
+  const [callActive, setCallActive] = useState(false),
+    [uncertain, setUncertain] = useState<RoomCommand | null>(null);
+  const choices = guest.communication,
+    generation = state?.memberGeneration;
+  const lastBaseline = useRef(-1),
+    previousMember = useRef<string | undefined>(undefined);
+  const playback = usePlayback(
+    id,
+    generation,
+    Boolean(choices?.tts),
+    choices?.ttsEpoch ?? 0,
+    guest.preferences.rate,
+    state?.messages,
+    connection === 'Ulangan',
+  );
+  useEffect(() => {
+    if (previousMember.current && generation !== previousMember.current) {
+      setDraft('');
+      setEditing(null);
+      setDeleting(null);
+      setUncertain(null);
+    }
+    previousMember.current = generation;
+  }, [generation]);
   const readRef = useRef(playback.read);
   readRef.current = playback.read;
   const link = invite ? location.origin + '/join#' + invite : '',
@@ -95,7 +132,15 @@ export function Room({
     };
   }, [link, dialog]);
   useEffect(() => {
-    if (!state) return;
+    if (!open || lastBaseline.current !== baseline) {
+      seen.current = null;
+      lastBaseline.current = baseline;
+      clearTimeout(announcementTimer.current);
+      announcementTimer.current = undefined;
+      pendingAnnouncements.current.clear();
+      setAnnouncementIds([]);
+    }
+    if (!state || !open) return;
     const ids = new Set(state.messages.map((m) => m.id));
     if (seen.current) {
       const added = state.messages.filter((m) => !seen.current!.has(m.id));
@@ -109,12 +154,29 @@ export function Room({
             announcementTimer.current = undefined;
           }, 250);
       }
-      if (guest.preferences.autoRead && caps.synthesis)
-        for (const m of added) if (m.authorId !== guest.id) void readRef.current(m.body, true);
+      if (
+        guest.preferences.autoRead &&
+        choices?.tts &&
+        choices.receiveModes.includes('tts') &&
+        !(callActive && choices.receiveModes.includes('originalAudio')) &&
+        caps.synthesis
+      )
+        for (const m of added)
+          if (m.authorId !== guest.id)
+            void readRef.current({ id: m.id, revision: m.revision }, true);
     }
     seen.current = ids;
     if (stick.current && list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [state, guest.id, guest.preferences.autoRead, caps.synthesis]);
+  }, [
+    state,
+    guest.id,
+    guest.preferences.autoRead,
+    caps.synthesis,
+    choices,
+    open,
+    baseline,
+    callActive,
+  ]);
   const roomId = state?.room.id;
   useEffect(() => {
     if (roomId) document.getElementById('room-name')?.focus();
@@ -137,45 +199,73 @@ export function Room({
       setBusy(false);
     }
   }
-  async function publish(
+  function command(
+    method: RoomCommand['method'],
     body: string,
-    type: SendMessage['kind'],
-    confidence: number | null = null,
-    clientId: string = crypto.randomUUID(),
-    previous?: string,
-  ) {
-    const path = '/rooms/' + id + '/messages';
-    const saved = await api<{ id: string; body?: string }>(path, 'POST', {
+    kind: RoomCommand['kind'],
+    message?: Message,
+  ): RoomCommand {
+    return {
+      id: crypto.randomUUID(),
+      generation: generation ?? '',
+      method,
       body,
-      kind: type,
-      confidence,
-      clientId,
-    });
-    if (
-      type === 'caption' &&
-      previous !== undefined &&
-      saved.body === previous &&
-      previous !== body
-    )
-      await api(path + '/' + saved.id, 'PATCH', { body });
-    await refresh();
+      kind,
+      messageId: message?.id,
+      baseRevision: message?.revision,
+    };
+  }
+  async function write(cmd: RoomCommand, checkFirst = false) {
+    const root = '/rooms/' + id;
+    const headers: Record<string, string> = cmd.generation
+      ? { 'X-Member-Generation': cmd.generation }
+      : {};
+    if (cmd.generation !== (generation ?? '')) throw new Error('membership_changed');
+    try {
+      let saved = false;
+      if (checkFirst && cmd.generation) {
+        try {
+          await api(root + '/operations/' + cmd.id, 'GET', undefined, headers);
+          saved = true;
+        } catch (e) {
+          if (!(e instanceof ApiError && e.message === 'operation_missing')) throw e;
+        }
+      }
+      if (!saved) {
+        if (cmd.method === 'POST')
+          await api(
+            root + '/messages',
+            'POST',
+            { body: cmd.body, kind: cmd.kind, clientId: cmd.id },
+            headers,
+          );
+        else
+          await api(
+            root + '/messages/' + cmd.messageId,
+            cmd.method,
+            cmd.method === 'PATCH' ? { body: cmd.body } : undefined,
+            { ...headers, 'X-Operation-Id': cmd.id, 'X-Base-Revision': String(cmd.baseRevision) },
+          );
+      }
+      setUncertain(null);
+      await refresh();
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.status >= 500) {
+        setUncertain(cmd);
+        if (cmd.method === 'DELETE') show(null);
+      } else if (checkFirst) setUncertain(null);
+      if (e instanceof ApiError && e.message === 'stale_revision') await refresh();
+      throw e;
+    }
   }
   function submit() {
-    if (!draft.trim() || busy) return;
+    if (!draft.trim() || busy || !open || uncertain) return;
     const originFocus = document.activeElement;
     void action(async () => {
-      if (editing) {
-        await api('/rooms/' + id + '/messages/' + editing.id, 'PATCH', { body: draft });
-        await refresh();
-      } else {
-        const key = kind + '|' + draft;
-        if (requestId.current.key !== key) requestId.current = { key, id: crypto.randomUUID() };
-        await publish(draft, kind, null, requestId.current.id);
-      }
+      await write(command(editing ? 'PATCH' : 'POST', draft, kind, editing ?? undefined));
       setDraft((current) => (current === draft ? '' : current));
       setEditing(null);
       setKind('text');
-      requestId.current = { key: '', id: '' };
       stick.current = true;
       if (document.activeElement === originFocus) composer.current?.focus();
     });
@@ -183,25 +273,34 @@ export function Room({
   if (!state)
     return (
       <main id="main" className="surface">
+        <BrandMark size={52} />
         <button onClick={home}>
           <ArrowLeft />
-          Suhbatlarim
+          {t('Suhbatlarim')}
         </button>
-        <h1>Suhbat xonasi</h1>
-        {error ? <ErrorText text={error} /> : <p role="status">Xona yuklanmoqda…</p>}
+        <h1>{t('Suhbat xonasi')}</h1>
+        {error ? <ErrorText text={error} /> : <p role="status">{t('Xona yuklanmoqda…')}</p>}
       </main>
     );
   return (
-    <main id="main" className={'room-page' + (guest.preferences.largeText ? ' large' : '')}>
+    <main
+      id="main"
+      className={
+        'room-page' +
+        (callActive ? ' active-call' : '') +
+        (guest.preferences.largeText ? ' large' : '')
+      }
+    >
       <button className="plain" onClick={home}>
         <ArrowLeft />
-        Suhbatlarim
+        {t('Suhbatlarim')}
       </button>
       <div className="room-heading">
         <div>
-          <div className="status" role="status">
+          <div className={open ? 'status' : 'status pending'} role="status">
             <span className={'dot' + (open ? '' : ' waiting')} />
-            {connection} <span>·</span> {state.members.length}/5 kishi
+            {t(connection)} <span aria-hidden="true">·</span>{' '}
+            {t('{count}/5 kishi', { count: state.members.length })}
           </div>
           <h1 id="room-name" tabIndex={-1}>
             {state.room.title}
@@ -211,15 +310,21 @@ export function Room({
           {owner && (
             <button className="primary" onClick={() => show('invite')}>
               <Link2 />
-              Taklif qilish
+              {t('Taklif qilish')}
             </button>
           )}
-          <button className="icon" aria-label="Xona sozlamalari" onClick={settings}>
+          <button
+            className="icon"
+            aria-label={t('Xona sozlamalari')}
+            title={t('Xona sozlamalari')}
+            onClick={settings}
+          >
             <Settings2 />
           </button>
           <button
             className="icon"
-            aria-label={owner ? 'Xonani yakunlash' : 'Xonadan chiqish'}
+            aria-label={owner ? t('Xonani yakunlash') : t('Xonadan chiqish')}
+            title={owner ? t('Xonani yakunlash') : t('Xonadan chiqish')}
             onClick={() => show('exit')}
           >
             <DoorOpen />
@@ -227,16 +332,44 @@ export function Room({
         </div>
       </div>
       <a className="how-link" href={'#' + modeOptions[guest.preferences.mode ?? 'text'].target}>
-        {modeOptions[guest.preferences.mode ?? 'text'].action}
+        {t(modeOptions[guest.preferences.mode ?? 'text'].action)}
+        <ChevronRight aria-hidden="true" />
       </a>
+      {choices && choices.responseModes.some((m) => m !== 'text') && (
+        <nav className="chips response-shortcuts" aria-label={t('Javob berish usullari')}>
+          {choices.responseModes.map((m) => {
+            const target = {
+              text: ['message', 'Matn'],
+              phrase: ['phrase-panel', 'Tezkor iboralar'],
+              speech: ['speech-panel', 'Nutq'],
+              sign: ['camera-panel', 'Imo-ishora'],
+            }[m];
+            return (
+              <a className="button secondary" href={'#' + target[0]} key={m}>
+                {t(target[1])}
+              </a>
+            );
+          })}
+        </nav>
+      )}
       <ErrorText text={error || fault || playback.error} />
       <div className="room-grid">
         <div className="conversation">
-          {guest.preferences.showCaptions && (
+          <MediaPanel
+            id={id}
+            calls={caps.calls}
+            originalAudio={choices ? choices.receiveModes.includes('originalAudio') : true}
+            onActive={setCallActive}
+            connected={open}
+            members={state.members}
+            send={send}
+            channel={media}
+          />
+          {(guest.preferences.showCaptions || choices?.receiveModes.includes('captions')) && (
             <section className="caption-band">
               <div>
                 <CaptionIcon />
-                Subtitr
+                {t('Subtitr')}
               </div>
               {last ? (
                 <>
@@ -244,24 +377,24 @@ export function Room({
                   <small>{last.authorName}</small>
                 </>
               ) : (
-                <p className="caption-empty">Birinchi xabar shu yerda ko‘rinadi.</p>
+                <p className="caption-empty">{t('Birinchi xabar shu yerda ko‘rinadi.')}</p>
               )}
             </section>
           )}
           <section id="conversation-panel" tabIndex={-1} className="panel chat">
             <div className="panel-title">
               <MessageSquare />
-              <h2>Suhbat</h2>
+              <h2>{t('Suhbat')}</h2>
               {playback.playing && (
                 <button className="plain" onClick={playback.stop}>
                   <Square />
-                  Ovozni to‘xtatish
+                  {t('Ovozni to‘xtatish')}
                 </button>
               )}
             </div>
             {state.messages.length === 0 && (
               <p className="empty">
-                Suhbatni boshlang. Matn yozing yoki quyidagi iboralardan foydalaning.
+                {t('Suhbatni boshlang. Matn yozing yoki quyidagi iboralardan foydalaning.')}
               </p>
             )}
             <div className="sr-only" aria-live="polite" aria-atomic="false">
@@ -272,7 +405,7 @@ export function Room({
                   .join(' ')}
               </span>
             </div>
-            <div role="log" aria-label="Suhbat xabarlari" aria-live="off">
+            <div role="log" aria-label={t('Suhbat xabarlari')} aria-live="off">
               <ol
                 className="messages"
                 ref={list}
@@ -288,18 +421,18 @@ export function Room({
                       <time dateTime={new Date(m.createdAt).toISOString()}>
                         {clock.format(m.createdAt)}
                       </time>
-                      {m.kind === 'caption' && <span>Subtitr</span>}
-                      {m.editedAt && <span>Tahrirlangan</span>}
+                      {m.kind === 'caption' && <span>{t('Subtitr')}</span>}
+                      {m.editedAt && <span>{t('Tahrirlangan')}</span>}
                     </div>
                     <p>{m.body}</p>
                     <div className="msg-actions">
                       {caps.synthesis && (
                         <button
                           className="icon"
-                          aria-label={'Tinglash: ' + m.body.slice(0, 35)}
+                          aria-label={t('Tinglash: {text}', { text: m.body.slice(0, 35) })}
                           onClick={() =>
-                            guest.preferences.speechConsent
-                              ? void playback.read(m.body)
+                            choices?.tts
+                              ? void playback.read({ id: m.id, revision: m.revision })
                               : settings()
                           }
                         >
@@ -310,7 +443,7 @@ export function Room({
                         <>
                           <button
                             className="icon"
-                            aria-label={'Tahrirlash: ' + m.body.slice(0, 35)}
+                            aria-label={t('Tahrirlash: {text}', { text: m.body.slice(0, 35) })}
                             onClick={() => {
                               setEditing(m);
                               setDraft(m.body);
@@ -321,7 +454,7 @@ export function Room({
                           </button>
                           <button
                             className="icon"
-                            aria-label={'O‘chirish: ' + m.body.slice(0, 35)}
+                            aria-label={t('O‘chirish: {text}', { text: m.body.slice(0, 35) })}
                             onClick={() => {
                               setDeleting(m);
                               show('delete');
@@ -337,7 +470,7 @@ export function Room({
               </ol>
             </div>
             <div className="composer">
-              <label htmlFor="message">{editing ? 'Xabarni tahrirlash' : 'Xabaringiz'}</label>
+              <label htmlFor="message">{editing ? t('Xabarni tahrirlash') : t('Xabaringiz')}</label>
               <textarea
                 id="message"
                 ref={composer}
@@ -345,7 +478,7 @@ export function Room({
                 rows={2}
                 maxLength={1000}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Xabaringizni yozing…"
+                placeholder={t('Xabaringizni yozing…')}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                     e.preventDefault();
@@ -353,10 +486,49 @@ export function Room({
                   }
                 }}
               />
+              {editing &&
+                state.messages.some(
+                  (m) => m.id === editing.id && m.revision !== editing.revision,
+                ) && (
+                  <div className="hint">
+                    <p>
+                      {t('Joriy matn')}: {state.messages.find((m) => m.id === editing.id)?.body}
+                    </p>
+                    <button
+                      onClick={() =>
+                        setEditing(state.messages.find((m) => m.id === editing.id) ?? null)
+                      }
+                    >
+                      {t('Joriy tahrir asosida davom etish')}
+                    </button>
+                  </div>
+                )}
+              {uncertain && (
+                <div className="hint">
+                  <p>{t('Avvalgi amal uchun javob kelmadi. Yangi qoralamangiz saqlanadi.')}</p>
+                  <button
+                    disabled={busy || !open}
+                    onClick={() =>
+                      void action(async () => {
+                        await write(uncertain, true);
+                        if (uncertain.method !== 'DELETE')
+                          setDraft((value) => (value === uncertain.body ? '' : value));
+                        setEditing(null);
+                      })
+                    }
+                  >
+                    {t('Yuborilganini tekshirish')}
+                  </button>
+                </div>
+              )}
               <div className="actions">
-                <button className="primary" disabled={!draft.trim() || busy} onClick={submit}>
+                <button
+                  className="primary"
+                  disabled={!draft.trim() || busy || !open || Boolean(uncertain)}
+                  onClick={submit}
+                >
                   {editing ? <Check /> : <Send />}
-                  {editing ? 'Tahrirni saqlash' : 'Yuborish'}
+                  {editing ? t('Tahrirni saqlash') : t('Yuborish')}
                 </button>
                 {editing && (
                   <button
@@ -365,37 +537,41 @@ export function Room({
                       setDraft('');
                     }}
                   >
-                    Bekor qilish
+                    {t('Bekor qilish')}
                   </button>
                 )}
                 {caps.synthesis && draft.trim() && (
                   <button
                     className="plain"
                     onClick={() =>
-                      guest.preferences.speechConsent ? void playback.read(draft) : settings()
+                      choices?.tts ? void playback.read({ preview: draft }) : settings()
                     }
                   >
                     <Volume2 />
-                    Tinglab ko‘rish
+                    {t('Tinglab ko‘rish')}
                   </button>
                 )}
               </div>
             </div>
           </section>
-          <section className="panel phrase-panel">
+          <section id="phrase-panel" tabIndex={-1} className="panel phrase-panel">
             <div className="panel-title">
               <Plus />
-              <h2>Tezkor iboralar</h2>
+              <h2>{t('Tezkor iboralar')}</h2>
             </div>
             <div className="phrase-tabs">
               {['Suhbat', 'Javob', 'Shaxsiy'].map((g) => (
                 <button key={g} aria-pressed={group === g} onClick={() => setGroup(g)}>
-                  {g}
+                  {group === g && <Check aria-hidden="true" />}
+                  {t(g)}
                 </button>
               ))}
             </div>
             <div className="chips">
-              {(group === 'Shaxsiy' ? guest.preferences.phrases : phrases[group]).map((s, i) => (
+              {(group === 'Shaxsiy'
+                ? guest.preferences.phrases
+                : phrases[group].map((s) => t(s))
+              ).map((s, i) => (
                 <button
                   key={i}
                   onClick={() => {
@@ -411,7 +587,7 @@ export function Room({
               {group === 'Shaxsiy' && !guest.preferences.phrases.length && (
                 <button onClick={settings}>
                   <Plus />
-                  Ibora qo‘shish
+                  {t('Ibora qo‘shish')}
                 </button>
               )}
             </div>
@@ -421,7 +597,7 @@ export function Room({
           <section className="panel">
             <div className="panel-title">
               <Users />
-              <h2>Ishtirokchilar</h2>
+              <h2>{t('Ishtirokchilar')}</h2>
             </div>
             <ul className="members">
               {state.members.map((m) => (
@@ -432,14 +608,14 @@ export function Room({
                   <span>
                     <strong>{m.name}</strong>
                     <small>
-                      {m.id === state.room.ownerId ? 'Xona egasi' : 'Ishtirokchi'}
-                      {m.id === guest.id ? ' · Siz' : ''}
+                      {m.id === state.room.ownerId ? t('Xona egasi') : t('Ishtirokchi')}
+                      {m.id === guest.id ? ' · ' + t('Siz') : ''}
                     </small>
                   </span>
                   {owner && m.id !== guest.id && (
                     <button
                       className="icon"
-                      aria-label={m.name + 'ni xonadan chiqarish'}
+                      aria-label={t('{name}ni xonadan chiqarish', { name: m.name })}
                       onClick={() => {
                         setTarget(m.id);
                         show('remove');
@@ -452,37 +628,34 @@ export function Room({
               ))}
             </ul>
           </section>
-          <MediaPanel
-            id={id}
-            calls={caps.calls}
-            connected={open}
-            members={state.members}
-            send={send}
-            channel={media}
-          />
           <SignOutput
-            key={[id, last?.id, last?.editedAt].join('|')}
+            key={[id, last?.id, last?.revision, open].join('|')}
             room={id}
             message={last}
-            available={Boolean(caps.reviewedSigns)}
+            available={open && Boolean(caps.reviewedSigns)}
           />
           <Captions
+            key={[id, generation, choices?.asrEpoch].join('|')}
             id={id}
-            available={caps.transcription}
-            consent={guest.preferences.speechConsent}
+            generation={generation ?? ''}
+            available={caps.messageProtocol === 2 && caps.transcription}
+            consent={Boolean(choices?.asr)}
+            epoch={choices?.asrEpoch ?? 0}
             connected={open}
             settings={settings}
-            publish={(s, c, key, previous) => publish(s, 'caption', c, key, previous)}
+            refresh={refresh}
           />
           <p className="hint retention">
-            Xona {clock.format(state.room.expiresAt)} gacha ochiq. Oxirgi 200 ta xabar saqlanadi.
-            Xona yakunlanganda ular o‘chiriladi.
+            {t(
+              'Xona {time} gacha ochiq. Oxirgi 200 ta xabar saqlanadi. Xona yakunlanganda ular o‘chiriladi.',
+              { time: clock.format(state.room.expiresAt) },
+            )}
           </p>
         </aside>
       </div>
       {dialog === 'invite' && (
         <Dialog title="Suhbatga taklif" close={() => show(null)}>
-          <p>Havola yoki QR kodni suhbatdoshingizga bering.</p>
+          <p>{t('Havola yoki QR kodni suhbatdoshingizga bering.')}</p>
           {link && (
             <>
               {qr && (
@@ -491,11 +664,11 @@ export function Room({
                   width={216}
                   height={216}
                   src={qr}
-                  alt="Xonaga qo‘shilish QR kodi"
+                  alt={t('Xonaga qo‘shilish QR kodi')}
                 />
               )}
               <label>
-                Taklif havolasi
+                {t('Taklif havolasi')}
                 <input value={link} readOnly onFocus={(e) => e.target.select()} />
               </label>
               <button
@@ -508,11 +681,11 @@ export function Room({
                 }
               >
                 {copied ? <Check /> : <Clipboard />}
-                {copied ? 'Nusxalandi' : 'Havolani nusxalash'}
+                {copied ? t('Nusxalandi') : t('Havolani nusxalash')}
               </button>
             </>
           )}
-          <p className="hint">Yangi havola yaratilganda oldingisi bekor bo‘ladi.</p>
+          <p className="hint">{t('Yangi havola yaratilganda oldingisi bekor bo‘ladi.')}</p>
           <button
             disabled={busy}
             onClick={() =>
@@ -524,7 +697,7 @@ export function Room({
               }, true)
             }
           >
-            Yangi havola yaratish
+            {t('Yangi havola yaratish')}
           </button>
           <ErrorText text={modalError} />
         </Dialog>
@@ -544,23 +717,23 @@ export function Room({
         >
           <p>
             {dialog === 'delete'
-              ? 'Xabar hamma uchun o‘chiriladi.'
+              ? t('Xabar hamma uchun o‘chiriladi.')
               : dialog === 'remove'
-                ? 'Ishtirokchi uziladi va avvalgi taklif havolasi bekor bo‘ladi.'
+                ? t('Ishtirokchi uziladi va avvalgi taklif havolasi bekor bo‘ladi.')
                 : owner
-                  ? 'Suhbat hamma uchun tugaydi va xona tarixi o‘chiriladi.'
-                  : 'Xabarlaringiz xona tugaguncha saqlanadi.'}
+                  ? t('Suhbat hamma uchun tugaydi va xona tarixi o‘chiriladi.')
+                  : t('Xabarlaringiz xona tugaguncha saqlanadi.')}
           </p>
           <ErrorText text={modalError} />
           <div className="actions">
-            <button onClick={() => show(null)}>Bekor qilish</button>
+            <button onClick={() => show(null)}>{t('Bekor qilish')}</button>
             <button
               className="danger"
               disabled={busy}
               onClick={() =>
                 void action(async () => {
                   if (dialog === 'delete' && deleting) {
-                    await api('/rooms/' + id + '/messages/' + deleting.id, 'DELETE');
+                    await write(command('DELETE', '', 'text', deleting));
                     setDeleting(null);
                     await refresh();
                   } else if (dialog === 'remove') {
@@ -580,12 +753,12 @@ export function Room({
               }
             >
               {dialog === 'delete'
-                ? 'Xabarni o‘chirish'
+                ? t('Xabarni o‘chirish')
                 : dialog === 'remove'
-                  ? 'Chiqarish'
+                  ? t('Chiqarish')
                   : owner
-                    ? 'Xonani yakunlash'
-                    : 'Chiqish'}
+                    ? t('Xonani yakunlash')
+                    : t('Chiqish')}
             </button>
           </div>
         </Dialog>
