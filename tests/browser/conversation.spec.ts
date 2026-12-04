@@ -509,7 +509,10 @@ test('a silent signaling socket is replaced before a stalled close event', async
   }
 });
 test('an interrupted member catches up and rejoins receive-only', async ({ page, browser }) => {
-  await create(page);
+  const cfg = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(cfg);
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  await create(page, cfg.origin);
   const { other, ctx } = await join(page, browser);
   await other.addInitScript(() => {
     const Original = window.WebSocket;
@@ -536,8 +539,10 @@ test('an interrupted member catches up and rejoins receive-only', async ({ page,
     await expect(other.getByText('Qayta ulanmoqda', { exact: false })).toBeVisible();
     await page.getByLabel('Xabaringiz').fill('Aloqa tiklandi');
     await page.getByLabel('Xabaringiz').press('Control+Enter');
+    const restored = performance.now();
     await ctx.setOffline(false);
     await expect(other.getByRole('log')).toContainText('Aloqa tiklandi');
+    const snapshotMs = Math.round(performance.now() - restored);
     await expect(other.getByRole('button', { name: 'Kamera', exact: true })).toHaveAttribute(
       'aria-pressed',
       'false',
@@ -549,11 +554,27 @@ test('an interrupted member catches up and rejoins receive-only', async ({ page,
     await expect
       .poll(() => remote.evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 15000 })
       .toBeGreaterThan(0);
+    const receiveMs = Math.round(performance.now() - restored);
+    await other.getByRole('button', { name: 'Kamera', exact: true }).click();
+    const returned = page.locator('video[aria-label="Mehmon"]');
+    await expect
+      .poll(() => returned.evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 15000 })
+      .toBeGreaterThan(0);
+    if (process.env.LAB_RECOVERY === '1')
+      console.log(
+        'Local recovery',
+        JSON.stringify({
+          snapshotMs,
+          receiveMs,
+          twoWayMs: Math.round(performance.now() - restored),
+        }),
+      );
     await other.getByRole('button', { name: 'Qo‘ng‘iroqdan chiqish' }).click();
     await other.evaluate(() => window.dispatchEvent(new Event('test-drop-signaling')));
     await expect(other.getByRole('button', { name: 'Qo‘ng‘iroqqa kirish' })).toBeEnabled();
   } finally {
     await ctx.close();
+    await app.close();
   }
 });
 
