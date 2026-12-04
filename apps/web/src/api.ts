@@ -61,7 +61,8 @@ export async function request(
     body: data === undefined ? undefined : wav ? data : JSON.stringify(data),
   });
   if (!res.ok) {
-    if (res.status === 401) window.dispatchEvent(new Event('guest-expired'));
+    if (res.status === 401 && !path.startsWith('/in-person/'))
+      window.dispatchEvent(new Event('guest-expired'));
     const b = await res.json().catch(() => ({}));
     throw new ApiError(res.status, b.error || 'server_error');
   }

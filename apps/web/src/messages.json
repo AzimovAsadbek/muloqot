@@ -1,4 +1,51 @@
 {
+  "Qisqartirish": { "en": "Show less", "ru": "Свернуть" },
+  "To‘liq matn": { "en": "Read full text", "ru": "Весь текст" },
+  "Media uzildi": { "en": "Media disconnected", "ru": "Медиасвязь прервалась" },
+  "Video kutilmoqda": { "en": "Waiting for video", "ru": "Ожидаем видео" },
+  "Mediani qayta ulash": { "en": "Reconnect media", "ru": "Восстановить медиасвязь" },
+  "Media uzildi. Xabar yozish mumkin.": {
+    "en": "Media disconnected. You can still write a message.",
+    "ru": "Медиасвязь прервалась. Можно написать сообщение."
+  },
+  "Suhbatdoshni kutyapsiz.": { "en": "Waiting for another caller.", "ru": "Ожидаем собеседника." },
+  "Aloqa tiklanmoqda. Kamera va mikrofon o‘chiq.": {
+    "en": "Reconnecting with the camera and microphone off.",
+    "ru": "Восстанавливаем связь. Камера и микрофон выключены."
+  },
+  "Qayta kirildi. Kamera va mikrofonni o‘zingiz yoqasiz.": {
+    "en": "You rejoined. Turn on your camera or microphone when you’re ready.",
+    "ru": "Вы снова в звонке. Камеру и микрофон можно включить вручную."
+  },
+  "Media ruxsati tugadi.": {
+    "en": "Call access has expired.",
+    "ru": "Срок доступа к звонку истёк."
+  },
+  "O‘z kadrimni ko‘rsatish": { "en": "Show my preview", "ru": "Показать мой кадр" },
+  "O‘z kadrimni yashirish": { "en": "Hide my preview", "ru": "Скрыть мой кадр" },
+  "Videoga qaytish": { "en": "Return to video", "ru": "Вернуться к видео" },
+  "Ulanmoqda…": { "en": "Connecting…", "ru": "Подключаемся…" },
+  "Qurilma topilmadi. Xabar yozish mumkin.": {
+    "en": "Device not found. You can still write a message.",
+    "ru": "Устройство не найдено. Можно написать сообщение."
+  },
+  "Qurilma band. Uni bo‘shating yoki xabar yozing.": {
+    "en": "Device in use. Free it up or write a message.",
+    "ru": "Устройство занято. Освободите его или напишите сообщение."
+  },
+  "Internetsiz foydalanish": { "en": "Use without internet", "ru": "Пользоваться без интернета" },
+  "Faqat yozish oynasi va iboralar qurilmaga saqlanadi. Internet uzilganda /yonma-yon manzilini oching.": {
+    "en": "Saves the writing screen and built-in phrases on this device. When offline, open /yonma-yon.",
+    "ru": "На устройстве сохранятся окно ввода и готовые фразы. Без интернета откройте /yonma-yon."
+  },
+  "Oflayn paketni o‘chirish": { "en": "Remove offline package", "ru": "Удалить офлайн-пакет" },
+  "Oflayn paketni saqlash": { "en": "Save offline package", "ru": "Сохранить офлайн-пакет" },
+  "Paketni o‘zgartirib bo‘lmadi. Qayta urining.": {
+    "en": "Couldn’t update the package. Try again.",
+    "ru": "Не удалось обновить пакет. Попробуйте ещё раз."
+  },
+  "Paket tayyorlanmoqda…": { "en": "Preparing the package…", "ru": "Подготавливаем пакет…" },
+  "Oflayn paket tayyor.": { "en": "Offline package ready.", "ru": "Офлайн-пакет готов." },
   "Imkon AI · Suhbat maydoni": {
     "en": "Imkon AI · Conversation space",
     "ru": "Imkon AI · Пространство общения"

@@ -966,6 +966,20 @@ dialog > button + .hint {
 .caption-band small {
   color: #ccd7eb;
 }
+.caption-band .caption-short,
+.caption-band .caption-full {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.caption-short {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.caption-band .plain {
+  margin-inline-start: 0.5rem;
+}
 .caption-band .caption-empty {
   font-size: 1.04rem;
   color: #e0e7f2;
@@ -1410,6 +1424,21 @@ dialog > button + .hint {
 }
 .encounter .hint:empty {
   margin: 0;
+}
+.encounter-offline {
+  margin-block: 0.75rem;
+}
+.encounter-offline summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  font-weight: 650;
+}
+.encounter-offline [role='status']:empty {
+  display: none;
+}
+.frames figure[hidden] {
+  display: none;
 }
 .room-page:not(.active-call) .media-panel {
   order: 3;

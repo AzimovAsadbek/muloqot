@@ -19,6 +19,18 @@ export default ts.config(
     rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
   {
+    files: ['apps/web/offline-worker.js'],
+    languageOptions: {
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        URL: 'readonly',
+        Request: 'readonly',
+        fetch: 'readonly',
+      },
+    },
+  },
+  {
     files: ['apps/web/public/*.js'],
     languageOptions: {
       globals: {

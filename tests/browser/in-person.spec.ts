@@ -10,6 +10,89 @@ async function say(page: Page, line: string) {
   await page.getByRole('button', { name: 'Katta qilib ko‘rsatish' }).click();
   await expect(page.getByRole('heading', { name: line, exact: true })).toBeVisible();
 }
+test('the opt-in offline package cold-starts in a new tab and retains only public assets', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.goto('/yonma-yon');
+  expect(await page.evaluate(() => caches.keys())).toEqual([]);
+  const privateLine = 'Old conversation fixture 112';
+  await page.getByLabel('Nima demoqchisiz?').fill(privateLine);
+  await page.getByText('Internetsiz foydalanish', { exact: true }).click();
+  await page.getByRole('button', { name: 'Oflayn paketni saqlash' }).click();
+  await expect(page.getByText('Oflayn paket tayyor.', { exact: true })).toBeVisible();
+  const stored = await page.evaluate(async () => {
+    const [cacheName] = await caches.keys(),
+      cache = await caches.open(cacheName);
+    return (await cache.keys()).map((r) => new URL(r.url).pathname);
+  });
+  expect(stored.length).toBeGreaterThan(4);
+  expect(
+    stored.every((p) =>
+      /^\/(encounter-[a-f0-9]+\.html$|assets\/|fonts\/|brand\/|site\.webmanifest$|favicon\.ico$)/.test(
+        p,
+      ),
+    ),
+  ).toBe(true);
+  const roomURL = baseURL + '/room/11111111-1111-1111-1111-111111111111';
+  expect(
+    await page.evaluate(
+      (url) => navigator.serviceWorker.getRegistration(url).then(Boolean),
+      roomURL,
+    ),
+  ).toBe(false);
+  await page.close();
+  await context.setOffline(true);
+  const cold = await context.newPage();
+  await cold.goto(baseURL + '/yonma-yon');
+  await expect(cold.getByLabel('Nima demoqchisiz?')).toHaveValue('');
+  await expect(cold.getByText(privateLine)).toHaveCount(0);
+  await say(cold, 'Internetsiz savol');
+  await cold.getByRole('button', { name: 'Javob berish' }).click();
+  await say(cold, 'Internetsiz javob');
+  await expect(cold.getByRole('button', { name: 'Ovoz chiqarib o‘qish' })).toBeDisabled();
+  expect(
+    await cold.evaluate(() =>
+      fetch('/api/v1/session').then(
+        () => true,
+        () => false,
+      ),
+    ),
+  ).toBe(false);
+  await cold.getByText('Internetsiz foydalanish', { exact: true }).click();
+  await cold.getByRole('button', { name: 'Oflayn paketni o‘chirish' }).click();
+  await expect.poll(() => cold.evaluate(() => caches.keys())).toEqual([]);
+  await cold.close();
+  const unprepared = await context.newPage();
+  await expect(unprepared.goto(baseURL + '/yonma-yon')).rejects.toThrow();
+});
+
+test('a damaged offline asset leaves no partial installation and can be retried', async ({
+  page,
+}) => {
+  const cfg = configuration({ DATABASE_PATH: ':memory:' });
+  const { app } = await buildApp(cfg);
+  let damaged = true;
+  app.addHook('onRequest', async (req, reply) => {
+    if (damaged && req.url === '/brand/icon-512.png')
+      return reply.type('image/png').send('fixture');
+  });
+  cfg.origin = await app.listen({ host: '127.0.0.1', port: 0 });
+  try {
+    await page.goto(cfg.origin + '/yonma-yon');
+    await page.getByText('Internetsiz foydalanish', { exact: true }).click();
+    const save = page.getByRole('button', { name: 'Oflayn paketni saqlash' });
+    await save.click();
+    await expect(page.getByText('Paketni o‘zgartirib bo‘lmadi. Qayta urining.')).toBeVisible();
+    expect(await page.evaluate(() => caches.keys())).toEqual([]);
+    damaged = false;
+    await save.click();
+    await expect(page.getByText('Oflayn paket tayyor.')).toBeVisible();
+  } finally {
+    await app.close();
+  }
+});
 test('one shared phone exchanges a ticket time offline without any session, microphone or network content', async ({
   page,
   context,
@@ -209,11 +292,21 @@ for (const [engine, type] of Object.entries({ webkit, firefox }))
     // These text-only engines must not inherit Chromium's fake media device flags.
     const browser = await type.launch({ args: [], channel: undefined });
     try {
-      const page = await browser.newPage();
+      const context = await browser.newContext();
+      const page = await context.newPage();
       await page.goto(baseURL + '/yonma-yon');
+      await page.getByText('Internetsiz foydalanish', { exact: true }).click();
+      await page.getByRole('button', { name: 'Oflayn paketni saqlash' }).click();
+      await expect(page.getByText('Oflayn paket tayyor.')).toBeVisible();
       await say(page, 'Soat 11:00.');
-      await page.getByRole('button', { name: 'Javob berish' }).click();
-      await say(page, 'Rahmat!');
+      await page.close();
+      await context.setOffline(true);
+      const next = await context.newPage();
+      await next.goto(baseURL + '/yonma-yon');
+      await expect(next.getByLabel('Nima demoqchisiz?')).toHaveValue('');
+      await say(next, 'Narxi qancha?');
+      await next.getByRole('button', { name: 'Javob berish' }).click();
+      await say(next, 'Rahmat!');
     } finally {
       await browser.close();
     }

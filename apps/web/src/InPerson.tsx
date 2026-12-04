@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { LocalGrant, Transcript } from '@muloqot/contracts';
 import { BrandLogo, LanguageSelect } from './Brand';
+import { OfflineEncounter } from './OfflineEncounter';
 import { useLocale } from './locale';
 import { Dialog, ErrorText } from './Dialog';
 import { explain, request } from './api';
@@ -500,6 +501,7 @@ export function InPerson({ home }: { home: () => void }) {
             <p className="hint">
               {t('Umumiy qurilmada boshqa oynaga o‘tganda suhbat tozalanadi.')}
             </p>
+            <OfflineEncounter online={online} />
             <button onClick={askToEnd}>
               <ArrowLeft />
               {t('Suhbatni yakunlash')}
