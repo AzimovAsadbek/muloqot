@@ -108,6 +108,10 @@ export async function buildApp(config: Settings, logging = false) {
         return {
           transcription: config.asrEnabled && voice.transcription,
           synthesis: config.ttsEnabled && voice.synthesis,
+          inPersonTranscription:
+            config.localSpeech && config.asrEnabled && config.localAsr && voice.transcription,
+          inPersonSynthesis:
+            config.localSpeech && config.ttsEnabled && config.localTts && voice.synthesis,
           calls,
           messageProtocol: 2,
           sourceRevision: config.sourceRevision,
@@ -204,15 +208,7 @@ export async function buildApp(config: Settings, logging = false) {
       });
       routes(api, store, events, cookie);
       registerSigns(api, store, cookie, config.signDirectory);
-      registerSpeech(
-        api,
-        store,
-        cookie,
-        config.speechUrl,
-        config.localSpeech,
-        config.asrEnabled,
-        config.ttsEnabled,
-      );
+      registerSpeech(api, store, cookie, config);
       api.get<{ Params: { id: string } }>('/rooms/:id/ice', (req) => {
         const guest = store.guest(req.cookies[cookie]);
         const room = store.room(req.params.id, guest.id);

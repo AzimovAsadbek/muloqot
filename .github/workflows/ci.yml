@@ -57,6 +57,7 @@ jobs:
       - run: python -m pip install ruff==0.17.6
       - run: ruff check apps/ai tests/validation && ruff format --check apps/ai tests/validation
       - run: python -m unittest discover -s apps/ai -p test_evaluate.py
+      - run: python -m unittest discover -s tests/validation -p test_pilot_slo.py
       - run: python apps/ai/fetch_model.py
       - name: Build the non-root speech worker from private-mode sources
         run: git -c tar.umask=0077 archive "$GITHUB_SHA:apps/ai" | docker build --build-arg SOURCE_REVISION="$GITHUB_SHA" -t muloqot-speech:ci -

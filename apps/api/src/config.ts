@@ -8,6 +8,8 @@ export interface Settings {
   production: boolean;
   speechUrl: string;
   localSpeech: boolean;
+  localAsr: boolean;
+  localTts: boolean;
   asrEnabled: boolean;
   ttsEnabled: boolean;
   signDirectory: string;
@@ -57,6 +59,8 @@ export function configuration(env = process.env): Settings {
     asrEnabled: env.SPEECH_ASR !== '0',
     ttsEnabled: env.SPEECH_TTS !== '0',
     localSpeech: env.IN_PERSON_SPEECH === '1' || (!production && env.IN_PERSON_SPEECH !== '0'),
+    localAsr: env.IN_PERSON_ASR !== '0',
+    localTts: env.IN_PERSON_TTS !== '0',
     signDirectory: env.SIGN_CATALOG_DIR || '',
     turnUrls,
     turnSecret,

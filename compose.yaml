@@ -14,6 +14,8 @@ services:
       SPEECH_ASR: ${SPEECH_ASR:-1}
       SPEECH_TTS: ${SPEECH_TTS:-1}
       IN_PERSON_SPEECH: ${IN_PERSON_SPEECH:-0}
+      IN_PERSON_ASR: ${IN_PERSON_ASR:-1}
+      IN_PERSON_TTS: ${IN_PERSON_TTS:-1}
       SPEECH_URL: http://speech:8000
       TURN_URL: ${TURN_URL:-}
       TURN_URLS: ${TURN_URLS:-}

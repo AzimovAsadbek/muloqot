@@ -9,6 +9,7 @@ import {
   type Transcript,
 } from '@muloqot/contracts';
 import { Fault, Store, digest } from './store.ts';
+import type { Settings } from './config.ts';
 import { createDraft, scope, type Scope } from './messages.ts';
 
 export async function speechStatus(url: string) {
@@ -44,11 +45,13 @@ export function registerSpeech(
   app: FastifyInstance,
   store: Store,
   cookie: string,
-  url: string,
-  localEnabled: boolean,
-  asrEnabled: boolean,
-  ttsEnabled: boolean,
+  settings: Settings,
 ) {
+  const { speechUrl: url, asrEnabled, ttsEnabled } = settings;
+  const local = {
+    asr: settings.localSpeech && settings.localAsr && asrEnabled,
+    tts: settings.localSpeech && settings.localTts && ttsEnabled,
+  };
   app.addContentTypeParser(
     'audio/wav',
     { parseAs: 'buffer', bodyLimit: 330000 },
@@ -58,8 +61,18 @@ export function registerSpeech(
   async function run(op: Operation, body: Uint8Array<ArrayBuffer> | string) {
     if (!url || (op === 'transcribe' ? !asrEnabled : !ttsEnabled))
       throw new Fault(503, 'speech_unavailable');
-    if (active >= 2) throw new Fault(429, 'speech_busy');
+    const start = performance.now();
+    const record = (outcome: string) =>
+      app.log.info(
+        { operation: op, outcome, ms: Math.round(performance.now() - start) },
+        'speech_operation',
+      );
+    if (active >= 2) {
+      record('busy');
+      throw new Fault(429, 'speech_busy');
+    }
     active++;
+    let outcome = 'unavailable';
     try {
       const res = await fetch(url + '/' + op, {
         method: 'POST',
@@ -69,12 +82,18 @@ export function registerSpeech(
       });
       if (!res.ok) {
         await res.body?.cancel();
+        if (res.status === 429) throw new Fault(429, 'speech_busy');
         throw new Fault(
           [400, 422].includes(res.status) ? 400 : 503,
           [400, 422].includes(res.status) ? 'invalid_audio' : 'speech_unavailable',
         );
       }
-      if (op === 'synthesize') return Buffer.from(await res.arrayBuffer());
+      if (op === 'synthesize') {
+        const bytes = Buffer.from(await res.arrayBuffer());
+        if (!bytes.length) throw new Fault(502, 'speech_unavailable');
+        outcome = 'ok';
+        return bytes;
+      }
       const b: Transcript = await res.json();
       if (
         !b ||
@@ -85,12 +104,18 @@ export function registerSpeech(
         )
       )
         throw new Fault(502, 'speech_unavailable');
-      return { text: b.text.trim().slice(0, 1000), confidence: b.confidence };
+      const text = b.text.trim().slice(0, 1000);
+      outcome = text ? 'ok' : 'empty';
+      return { text, confidence: b.confidence };
     } catch (e) {
+      if (e instanceof Fault && e.message === 'speech_busy') outcome = 'busy';
+      if (e instanceof Fault && e.message === 'invalid_audio') outcome = 'invalid';
+      if (e instanceof Error && e.name === 'TimeoutError') outcome = 'timeout';
       if (e instanceof Fault) throw e;
       throw new Fault(503, 'speech_unavailable');
     } finally {
       active--;
+      record(outcome);
     }
   }
   type Room = { Params: { id: string } };
@@ -162,7 +187,7 @@ export function registerSpeech(
   };
   const root = '/in-person';
   app.post(root + '/session', budget, async (_req, reply) => {
-    if (!localEnabled || !url) throw new Fault(503, 'speech_unavailable');
+    if ((!local.asr && !local.tts) || !url) throw new Fault(503, 'speech_unavailable');
     collect();
     if (sessions.size >= 256) throw new Fault(429, 'speech_busy');
     const key = randomBytes(32).toString('base64url');
@@ -172,8 +197,7 @@ export function registerSpeech(
   app.patch(root + '/session', budget, (req) => {
     const s = session(req),
       grant = localGrant.parse(req.body);
-    if ((grant.purpose === 'asr' && !asrEnabled) || (grant.purpose === 'tts' && !ttsEnabled))
-      throw new Fault(503, 'speech_unavailable');
+    if (!local[grant.purpose]) throw new Fault(503, 'speech_unavailable');
     if (s.epoch !== grant.expectedConsentEpoch) throw new Fault(409, 'consent_changed');
     s.epoch++;
     s.touched = Date.now();
